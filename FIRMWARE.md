@@ -169,6 +169,12 @@ zero, so you can't knock the cursor while typing.
 `boards/shields/nipboard/nipboard.keymap`. Key positions are named in
 `include/nipboard_keys.h`.
 
+![nipboard keymap, all layers](images/nipboard_keymap.svg)
+
+In the drawing, the small keys arranged in a plus are the 5-way switches, the
+single key next to the thumbs is the encoder press, and a red key is the one
+you hold to reach that layer.
+
 Layers (same as the do52): Base, Game, Game Mouse, Nav, Number, Symbol,
 Media, Function, Configuration, Mouse, Scroll.
 
