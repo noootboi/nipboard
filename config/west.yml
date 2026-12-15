@@ -1,0 +1,32 @@
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: badjeff
+      url-base: https://github.com/badjeff
+    - name: urob
+      url-base: https://github.com/urob
+
+  projects:
+    # ZMK, pinned to the v0.3 release (Zephyr 3.5).
+    # ZMK `main` moved to Zephyr 4.1 and renamed the nice!nano board, so an
+    # unpinned `main` can break builds without warning. Bump this and the tag in
+    # .github/workflows/build.yml together when you upgrade.
+    - name: zmk
+      remote: zmkfirmware
+      revision: v0.3
+      import: app/west.yml
+
+    # PS/2 mouse & TrackPoint driver (same module as the do52 config),
+    # pinned to a known commit (badjeff/main, 2026-10-17).
+    - name: kb_zmk_ps2_mouse_trackpoint_driver
+      remote: badjeff
+      revision: 5ff0b24863ab74390adcc447b0575fcd78442514
+
+    # urob's helpers (same module as the do52 config), pinned to its v0.3 tag.
+    - name: zmk-helpers
+      remote: urob
+      revision: v0.3
+
+  self:
+    path: config

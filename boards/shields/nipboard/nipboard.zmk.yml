@@ -1,0 +1,15 @@
+file_format: "1"
+id: nipboard
+name: nipboard
+type: shield
+url: https://github.com/noootboi/nipboard
+requires: [pro_micro]
+features:
+  - keys
+  - display
+  - encoder
+  - pointer
+  - studio
+siblings:
+  - nipboard_left
+  - nipboard_right

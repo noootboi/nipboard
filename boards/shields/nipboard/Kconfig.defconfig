@@ -1,0 +1,23 @@
+# Central side
+#
+# The left half is the central. Both halves have a TrackPoint: the left one is
+# read directly by the central, the right one is forwarded from the peripheral
+# over the split link (zmk,input-split, see nipboard.dtsi).
+
+if SHIELD_NIPBOARD_LEFT
+
+config ZMK_KEYBOARD_NAME
+    default "nipboard"
+
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+
+endif # SHIELD_NIPBOARD_LEFT
+
+# Options for both halves
+if SHIELD_NIPBOARD_LEFT || SHIELD_NIPBOARD_RIGHT
+
+config ZMK_SPLIT
+    default y
+
+endif # SHIELD_NIPBOARD_LEFT || SHIELD_NIPBOARD_RIGHT

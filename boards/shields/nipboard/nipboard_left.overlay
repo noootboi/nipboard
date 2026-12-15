@@ -1,0 +1,77 @@
+/*
+ * nipboard left half (central)
+ */
+
+#include "nipboard.dtsi"
+#include "nipboard-ps2.dtsi"
+#include "include/nipboard_layers.h"
+
+#include <input/processors.dtsi>
+#include <dt-bindings/zmk/input_transform.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+&kscan0 {
+    col-gpios
+        = <&pro_micro 0  GPIO_ACTIVE_HIGH>   // col 0: outer pinky column
+        , <&pro_micro 4  GPIO_ACTIVE_HIGH>   // col 1
+        , <&pro_micro 5  GPIO_ACTIVE_HIGH>   // col 2
+        , <&pro_micro 6  GPIO_ACTIVE_HIGH>   // col 3
+        , <&pro_micro 14 GPIO_ACTIVE_HIGH>   // col 4
+        , <&pro_micro 18 GPIO_ACTIVE_HIGH>   // col 5: inner index column
+        ;
+};
+
+&left_encoder {
+    status = "okay";
+};
+
+/*
+ * TrackPoint listeners, both on the central.
+ *
+ * Same behaviour as the yk_do52pro trackpoint_listener: the TrackPoint is
+ * scaled to zero on every layer except MOUSE (pointer moves) and SCROLL_TP
+ * (TrackPoint scrolls). Hold the MOUSE / SCROLL_TP layer-taps on the right
+ * pinky and ring finger (P, /, O, =, ', \) to use it.
+ *
+ * If one TrackPoint moves the wrong way (they are mounted mirrored), change
+ * the INPUT_TRANSFORM_* flags for that listener only.
+ */
+/ {
+    tp_left_listener: tp_left_listener {
+        compatible = "zmk,input-listener";
+        device = <&mouse_ps2>;
+        input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>, <&zip_xy_scaler 0 1>;
+
+        scroller {
+            layers = <SCROLL_TP>;
+            input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>,
+                               <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT)>,
+                               <&zip_xy_scaler 1 8>,
+                               <&zip_xy_to_scroll_mapper>;
+        };
+
+        mouse {
+            layers = <MOUSE>;
+            input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>;
+        };
+    };
+
+    tp_right_listener: tp_right_listener {
+        compatible = "zmk,input-listener";
+        device = <&tp_right_split>;
+        input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>, <&zip_xy_scaler 0 1>;
+
+        scroller {
+            layers = <SCROLL_TP>;
+            input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>,
+                               <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT)>,
+                               <&zip_xy_scaler 1 8>,
+                               <&zip_xy_to_scroll_mapper>;
+        };
+
+        mouse {
+            layers = <MOUSE>;
+            input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>;
+        };
+    };
+};

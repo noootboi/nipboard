@@ -1,0 +1,223 @@
+# nipboard firmware and wiring
+
+ZMK firmware for both halves. It follows the yk_do52pro setup in
+[noootboi/zmk-config](https://github.com/noootboi/zmk-config): same layers,
+home-row mods, thumb layer-taps, 5-way bindings, TrackPoint driver and
+TrackPoint behaviour.
+
+| Feature | Left half | Right half |
+| --- | --- | --- |
+| Role | central (connects to the computer) | peripheral |
+| Keys | 18 + 2 thumbs | 18 + 2 thumbs |
+| nice!view | yes | yes |
+| Rotary encoder (with push switch) | yes | yes |
+| 5-way switch | yes | yes |
+| TrackPoint (PS/2) | yes, read directly | yes, forwarded to the left half |
+| ZMK Studio | yes (USB) | - |
+
+## Versions
+
+Everything is pinned so the build can't change under you:
+
+- ZMK **v0.3** (`config/west.yml` and `.github/workflows/build.yml`).
+  ZMK's `main` has moved to Zephyr 4.1, where `nice_nano_v2` is renamed
+  `nice_nano//zmk`, so an unpinned config breaks without warning.
+- badjeff's PS/2 TrackPoint driver at commit `5ff0b24` (the same module the
+  do52 uses).
+- urob's zmk-helpers at tag `v0.3`.
+
+Board: `nice_nano_v2`, which is also correct for nice!nano v2 clones.
+
+## Getting the firmware
+
+Every push that touches the firmware files builds it with GitHub Actions
+(**Actions** tab → latest run → **firmware** artifact). The zip contains:
+
+| File | Flash to |
+| --- | --- |
+| `nipboard_left-nice_view-nice_nano_v2-zmk.uf2` | left half |
+| `nipboard_right-nice_view-nice_nano_v2-zmk.uf2` | right half |
+| `settings_reset-nice_nano_v2-zmk.uf2` | either half, to wipe its pairing and settings |
+
+To flash a half, plug it in over USB and double-tap its reset button. A drive
+called `NICENANO` appears. Copy the matching `.uf2` onto it.
+
+The first time, or if the halves won't pair: flash `settings_reset` to both
+halves, then flash the left and right files, then reset both halves at the
+same time.
+
+## Pin map
+
+Both halves use exactly the same pins. Every side pin of the nice!nano is in
+use, so nothing is left for a TrackPoint reset line.
+
+| Function | nice!nano pin | nRF52840 pin |
+| --- | --- | --- |
+| Row 0 (top letter row) | D19 | P0.02 |
+| Row 1 (home row) | D8 | P1.04 |
+| Row 2 (bottom letter row) | D9 | P1.06 |
+| Row 3 (thumbs + encoder push) | D21 | P0.31 |
+| Row 4 (5-way switch) | D7 | P0.11 |
+| Col 0 (outer pinky column) | D0 | P0.08 |
+| Col 1 | D4 | P0.22 |
+| Col 2 | D5 | P0.24 |
+| Col 3 | D6 | P1.00 |
+| Col 4 | D14 | P1.11 |
+| Col 5 (inner index column) | D18 | P1.15 |
+| nice!view CS | D1 | P0.06 |
+| nice!view SDA (MOSI) | D2 | P0.17 |
+| nice!view SCL (SCK) | D3 | P0.20 |
+| Encoder A | D10 | P0.09 |
+| Encoder B | D20 | P0.29 |
+| TrackPoint CLK | D16 | P0.10 |
+| TrackPoint DATA | D15 | P1.13 |
+
+The TrackPoint pins are the same as on the do52 (D16 clock, D15 data).
+The nice!view pins are the standard nice!view adapter pins for a nice!nano.
+
+## Key matrix
+
+Diode direction is **col2row**: each switch connects its column to its row
+through a diode whose **band (cathode) points towards the row**. Use 1N4148 or
+similar.
+
+Columns count from the outside in on **both** halves: col 0 is the outer
+pinky column (far left on the left half, far right on the right half) and
+col 5 is the inner index column.
+
+|  | col 0 (D0) | col 1 (D4) | col 2 (D5) | col 3 (D6) | col 4 (D14) | col 5 (D18) |
+| --- | --- | --- | --- | --- | --- | --- |
+| row 0 (D19) | top row | top row | top row | top row | top row | top row |
+| row 1 (D8) | home row | home row | home row | home row | home row | home row |
+| row 2 (D9) | bottom row | bottom row | bottom row | bottom row | bottom row | bottom row |
+| row 3 (D21) | - | - | - | encoder push | outer thumb | inner thumb |
+| row 4 (D7) | 5-way left | 5-way down | 5-way press | 5-way up | 5-way right | - |
+
+The outer thumb key is the one next to the letter keys; the inner thumb key
+is the one towards the middle of the keyboard.
+
+### 5-way switch
+
+The 5-way switch has one common (COM) pin and one pin per direction.
+
+- COM → row 4 (D7).
+- Each direction pin → a diode → its column (left → col 0, down → col 1,
+  press → col 2, up → col 3, right → col 4). The diode's **band points
+  towards the 5-way pin**: current flows from the column, through the diode
+  and the switch, to COM and the row.
+
+"Left / down / up / right" are the directions the keymap expects. If a
+direction comes out wrong after mounting, swap the bindings in the keymap
+(positions `LJ_*` / `RJ_*` in `include/nipboard_keys.h`) instead of re-wiring.
+
+### Rotary encoder (EC11)
+
+- A → D10, B → D20, C (the middle pin of the three) → GND.
+- Push switch: one pin → col 3 (D6), the other pin → diode → row 3 (D21),
+  band towards the row.
+
+If turning the knob goes the wrong way, swap A and B (or swap the two
+values in `sensor-bindings` in the keymap).
+
+## nice!view
+
+The nice!view uses the OLED-style header plus one extra pin:
+
+| nice!view pin | nice!nano |
+| --- | --- |
+| GND | GND |
+| VCC | VCC |
+| SCL | D3 |
+| SDA | D2 |
+| CS | D1 |
+
+## TrackPoint
+
+| TrackPoint pad | nice!nano |
+| --- | --- |
+| VCC | VCC |
+| GND | GND |
+| CLK | D16 |
+| DATA | D15 |
+| RESET | reset circuit (below) |
+
+- **Reset:** there is no free pin, so each TrackPoint needs a power-on-reset
+  RC circuit, as on the do52. Build it as described in
+  [alonswartz/trackpoint: Create the reset circuit](https://github.com/alonswartz/trackpoint#2-create-the-reset-circuit-rc).
+- **Pull-ups:** the driver uses CLK and DATA without the nRF's internal
+  pull-ups (same as the do52). If your module doesn't pull CLK and DATA up to
+  VCC itself, add a pull-up resistor on each.
+- **Direction:** the two TrackPoints are mounted mirrored. If one moves the
+  wrong way, change the `INPUT_TRANSFORM_*` flags in that TrackPoint's
+  listener (`tp_left_listener` / `tp_right_listener` in
+  `boards/shields/nipboard/nipboard_left.overlay`).
+
+As on the do52, the TrackPoint only moves the pointer while the MOUSE layer
+is held (right pinky on P or /) and scrolls on the SCROLL layer (right ring
+or pinky on O, =, ' or \). On every other layer its movement is scaled to
+zero, so you can't knock the cursor while typing.
+
+## Power
+
+- Battery (755060, 3000 mAh) → 2-pin JST → on/off switch → nice!nano B+ / B-.
+  Battery level is read by the nice!nano itself and shown on the nice!view;
+  the left half also reports the right half's level.
+- Reset button: between RST and GND.
+
+## Keymap
+
+`boards/shields/nipboard/nipboard.keymap`. Key positions are named in
+`include/nipboard_keys.h`.
+
+Layers (same as the do52): Base, Game, Game Mouse, Nav, Number, Symbol,
+Media, Function, Configuration, Mouse, Scroll.
+
+Thumbs (base layer):
+
+| Key | Tap | Hold |
+| --- | --- | --- |
+| Left outer thumb | Tab | Nav |
+| Left inner thumb | Space | Number |
+| Right inner thumb | Backspace | Nav |
+| Right outer thumb | Enter | Configuration |
+| Left encoder press | Esc | Function |
+| Right encoder press | Delete | Media |
+
+- Hold **Space + Backspace** together for the Symbol layer.
+- Left 5-way: arrows, press = Print Screen. Right 5-way: Home / Page Down /
+  Insert / Page Up / End (same as the do52 DPADs).
+- Encoders: left = volume, right = mouse wheel. On the Media layer: left =
+  screen brightness, right = previous / next track.
+- Bluetooth profiles 0-4, USB/BLE output, `&studio_unlock`, reset and
+  bootloader are on the Configuration layer (hold Enter).
+
+The comment block at the top of the keymap lists every change from the do52.
+
+## ZMK Studio
+
+The left half is built with ZMK Studio over USB, so you can remap keys live at
+[zmk.studio](https://zmk.studio). Unlock with `&studio_unlock` (Configuration
+layer, top-left key).
+
+## Building locally
+
+You need ZMK's local toolchain (see ZMK's docs). Set up a workspace in an
+empty folder outside this repo, then build each half:
+
+```
+mkdir nipboard-ws && cd nipboard-ws
+cp -r /path/to/nipboard/config .
+west init -l config && west update && west zephyr-export
+
+# left half (central, with ZMK Studio)
+west build -s zmk/app -d build/left -b nice_nano_v2 -S studio-rpc-usb-uart -- \
+  -DSHIELD="nipboard_left nice_view" -DZMK_CONFIG=$PWD/config \
+  -DZMK_EXTRA_MODULES=/path/to/nipboard -DCONFIG_ZMK_STUDIO=y
+
+# right half
+west build -s zmk/app -d build/right -b nice_nano_v2 -- \
+  -DSHIELD="nipboard_right nice_view" -DZMK_CONFIG=$PWD/config \
+  -DZMK_EXTRA_MODULES=/path/to/nipboard
+```
+
+The firmware ends up in `build/left/zephyr/zmk.uf2` and `build/right/zephyr/zmk.uf2`.

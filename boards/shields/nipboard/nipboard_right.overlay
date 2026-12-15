@@ -1,0 +1,32 @@
+/*
+ * nipboard right half (peripheral)
+ */
+
+#include "nipboard.dtsi"
+#include "nipboard-ps2.dtsi"
+
+&default_transform {
+    col-offset = <6>;
+};
+
+// Same pins as the left half. Listed inner column first so the matrix
+// transform reads the right half from the middle of the keyboard outwards.
+&kscan0 {
+    col-gpios
+        = <&pro_micro 18 GPIO_ACTIVE_HIGH>   // col 5: inner index column
+        , <&pro_micro 14 GPIO_ACTIVE_HIGH>   // col 4
+        , <&pro_micro 6  GPIO_ACTIVE_HIGH>   // col 3
+        , <&pro_micro 5  GPIO_ACTIVE_HIGH>   // col 2
+        , <&pro_micro 4  GPIO_ACTIVE_HIGH>   // col 1
+        , <&pro_micro 0  GPIO_ACTIVE_HIGH>   // col 0: outer pinky column
+        ;
+};
+
+&right_encoder {
+    status = "okay";
+};
+
+// Forward this half's TrackPoint to the central (left half).
+&tp_right_split {
+    device = <&mouse_ps2>;
+};

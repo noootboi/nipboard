@@ -27,6 +27,7 @@ A wireless split keyboard with a trackpoint. Only the left half is modeled so fa
 | `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base |
 | `step/nipboard_left_assembly.step` | Plate, case and 5-way parts as one STEP assembly |
 | `images/` | Renders and the annotated top view |
+| `config/`, `boards/shields/nipboard/`, `build.yaml` | ZMK firmware for both halves. See [FIRMWARE.md](FIRMWARE.md) for flashing, the pin map and wiring. |
 
 ## Adjusting the design
 

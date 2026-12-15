@@ -1,0 +1,5 @@
+config SHIELD_NIPBOARD_LEFT
+    def_bool $(shields_list_contains,nipboard_left)
+
+config SHIELD_NIPBOARD_RIGHT
+    def_bool $(shields_list_contains,nipboard_right)

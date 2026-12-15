@@ -1,0 +1,23 @@
+name: Build ZMK firmware
+
+on:
+  push:
+    paths:
+      - "config/**"
+      - "boards/**"
+      - "zephyr/**"
+      - "build.yaml"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "config/**"
+      - "boards/**"
+      - "zephyr/**"
+      - "build.yaml"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Pinned to the same ZMK release as config/west.yml
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
