@@ -22,7 +22,7 @@ jobs:
     container:
       image: docker.io/zmkfirmware/zmk-build-arm:3.5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       # In a folder of its own: this repo has a zephyr/ folder already.
       - name: Get ZMK
         run: |

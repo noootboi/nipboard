@@ -278,6 +278,14 @@ Thumbs (base layer):
 
 The comment block at the top of the keymap lists every change from the do52.
 
+### Keymap tests
+
+Each time the keymap changes, GitHub runs it in ZMK's simulator (**Test keymap**
+in the Actions tab). It presses keys the way you would and checks what the
+computer receives. The cases are at the top of `scripts/test_keymap.py`. If you
+change a key on purpose, update its case too. The encoders, the TrackPoints and
+Bluetooth aren't covered.
+
 ## ZMK Studio
 
 The left half is built with ZMK Studio over USB, so you can remap keys live at

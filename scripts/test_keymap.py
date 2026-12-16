@@ -11,6 +11,8 @@ Each case is what you do, then what the computer should receive.
           Keys are names from nipboard_keys.h or the short names below.
   Expect: "+LSHFT +H -H -LSHFT"   = key down / key up, in order.
           LS(X) is X with a Shift that ZMK adds. LCLK is a mouse button.
+          Caps word marks its Shift on the key down only. ZMK drops an added
+          Shift at any key up, so the computer still sees a plain capital.
 
 Not covered: turning the encoders, the TrackPoints, Bluetooth, the link between
 the halves, and anything electrical.
@@ -76,7 +78,7 @@ CASES = [
      "+LCLK -LCLK +LSHFT -LSHFT"),
     ("caps word ends at Space",
      "Tab+ 320 G+ 40 G- 40 Tab- 200 Q+ 40 Q- 200 Space+ 40 Space- 200 Q+ 40 Q-",
-     "+LS(Q) -LS(Q) +SPACE -SPACE +Q -Q"),
+     "+LS(Q) -Q +SPACE -SPACE +Q -Q"),
     # --- 5-way switches
     ("left 5-way", "LJ_LEFT+ 40 LJ_LEFT- 40 LJ_UP+ 40 LJ_UP-", "+LEFT -LEFT +UP -UP"),
     ("right 5-way", "RJ_DOWN+ 40 RJ_DOWN- 40 RJ_RIGHT+ 40 RJ_RIGHT-", "+PG_DN -PG_DN +END -END"),
