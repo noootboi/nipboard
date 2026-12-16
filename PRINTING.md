@@ -43,7 +43,7 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 - **If the tongues are too tight or loose:** they have no Params cell. Change them in the model or sand them.
 - **If the knob binds on the D-shaft:** raise `Knob_Fit`. If it rubs the bezel: keep `Knob_Relief` under 1.0. If the EC11 travels more than 1.0 mm before it clicks: raise `Knob_Base` to `Plate_T` + 2.
 
-**One-switch clip test:** before filling the plate, press one switch into one cutout. The clips are made for a plate about 1.2 mm thick, and this plate is 2.3 mm. Expect friction only. Pass: the switch stays in when you push it lightly. Fail: it falls out. Whether to add switch-clip pockets under the plate is your decision, not made here.
+**One-switch clip test:** before filling the plate, press one switch into one cutout. Print the plate without supports: the roofs of the clip pockets are only 5 mm wide and bridge on their own. Pass: the switch clicks in, sits flat, and stays put when you push it from below. If it doesn't click, check the pockets for sagging plastic, then lower `Clip_Web` from 1.5 to 1.4. If it clicks but rattles, raise `Clip_Web` to 1.6. To take a switch out, push its two clips inwards through the pockets under the plate.
 
 ### 3. Case (last)
 

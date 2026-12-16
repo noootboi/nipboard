@@ -41,7 +41,7 @@ The 5-way parts and the trackpoint stem extension are the same in both. See [Dis
 | `cad/nipboard_left.FCStd` | Original version: top plate, case, 5-way parts, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). Needs FreeCAD 26.3 or newer. |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
 | `cad/nipboard_right.FCStd`, `cad/nipboard_right_bezel.FCStd` | The right half, in both versions. See [Right half](#right-half). |
-| `cad/scripts/` | Scripts that make the right half, the switch models, the cut keycaps and the pictures |
+| `cad/scripts/` | Scripts that make the right half, the switch-clip pockets, the switch models, the cut keycaps and the pictures |
 | `cad/parts/README.md` | Where each component model comes from, its licence, and how it's placed |
 | `cad/prototype/top_plate.FCStd` | Original prototype (FreeCAD 1.0), unchanged |
 | `stl/nipboard_left_plate.stl` | Original top plate |
@@ -67,6 +67,7 @@ Each model file has a **Params** spreadsheet. Change a value and the model updat
 | Cell | Default | Controls |
 | --- | --- | --- |
 | `Plate_T` | 2.3 | Top plate thickness (mm). Everything cut from the plate's top face follows it. |
+| `Clip_Web` | 1.5 | Plate left above the switch-clip pockets (mm). The clips hook 1.65 mm below the switch flange, so keep this at 1.6 or less. |
 | `TP_X`, `TP_Y` | 87.481, 12.793 | Trackpoint hole centre: where the plate strips cross at the bottom-left corner of the middle-row, rightmost-column key |
 | `TP_Dia` | 4 | Trackpoint hole diameter (mm). Up to about 6.5 still clears the switch cutouts. |
 | `FW_X`, `FW_Y` | 67, -11 | 5-way position: centre of the bottom-front edge of the switch face, on the plate |
@@ -180,7 +181,6 @@ Every part was checked against the plate, the case and the other parts. These ne
 
 | Where | What the model shows | Suggested fix |
 | --- | --- | --- |
-| Switches in the plate | Choc V2 clips are made for a ~1.2 mm plate. In the 2.3 mm plate they can't latch, so each switch is held only by friction. | Pocket the plate underside around each cutout, about 15.5 mm square and 1.1 mm deep, to leave a 1.2 mm web. Or glue the switches. |
 | Encoder legs and pins | They reach z -10.2, 0.7 mm into the case floor. (The support block, `Pad012`, was also too tall. Its top is now at z -6.6 in both versions, so the encoder body fits.) | Trim the legs and pins by 1 mm. |
 | Battery under the keys | The battery top is at z -3.5. The switches' centre posts come down to z -2.9, only 0.6 mm above it (their pins stop 1.4 mm above). | Keep the hand-wiring over the battery flat, or use a thinner cell. |
 | Battery pocket | 62 × 50.5 mm fits a nominal 60 × 50 cell. Some sellers list 755060 cells at up to 62 × 50.5 mm, which would leave no room. | Measure your cell. |
@@ -204,8 +204,11 @@ Two overlaps in the model aren't real:
 - Added the [right half](#right-half), models of the [power switch and reset button](#power-switch-and-reset-button), and cut keycaps for the trackpoint.
 - Added the [display bezel version](#display-bezel-version), with its own plate, case, bezel and encoder knob.
 
+- Added switch-clip pockets under every switch cutout, in all four plates. The plate is 2.3 mm thick, but Choc V2 clips hook 1.65 mm below the switch's flange ([Kailh drawing CPG135301D01](https://github.com/keyboardio/keyswitch_documentation/blob/master/datasheets/Kailh/CPG135301D01.pdf)). Each pocket is 5 mm wide, reaches 1 mm past the cutout and leaves 1.5 mm of plate. All four sides have one, so a switch latches whichever way round it goes in. `cad/scripts/add_clip_pockets.py` makes them.
+
 ## Still to check
 
+- The switch clips haven't been tried in a printed plate. Do the [one-switch clip test](PRINTING.md#2-display-bezel-and-plate-bezel-version-only) first.
 - The T430 module's outline in the model is scaled from photos, and its thickness below the bracket is assumed. Measure yours before printing a case (see [PRINTING.md](PRINTING.md#measure-before-printing-the-case)).
 - Each cut keycap has a small opening (about 3.7 × 2 mm) into its hollow underside, on the side facing the trackpoint. The wall next to it is about 0.8 mm.
 - The bezel and knob haven't been test-printed. In the model, the bezel comes within 0.07 mm of the ends of the nice!nano's pins, so trim any that stick up.

@@ -19,6 +19,8 @@ The right-half files (`cad/nipboard_right.FCStd` and `cad/nipboard_right_bezel.F
 
 **Choc V2 switch.** This is an unofficial mockup drawn from Kailh's datasheet CPG135301D01. Its stem cross (1.30 mm) is wider than the keycap's socket slot (1.17 mm). CAD therefore shows a small overlap at the stem. It is not a real problem.
 
+Its clips are simplified too. They sit 0.25 mm below the flange, but the datasheet puts them 1.65 mm below. They are also on the two sides in line with the main pin, while the datasheet shows them on the other two. So the model's clips overlap the plate in CAD. The pockets under the plate follow the datasheet.
+
 **KLP Lamé keycaps.** The caps are laid out like this:
 
 - Top row: Saddle Tilted, with the high edge away from the home row.
@@ -64,6 +66,7 @@ z = 0 is the underside of the plate. Placements are driven by these cells of the
 | Cell | Value | What it drives |
 |---|---|---|
 | `Plate_T` | 2.3 | Plate thickness. Sets the height of the switches and keycaps. |
+| `Clip_Web` | 1.5 | Plate left above the switch-clip pockets. Pocket depth is `Plate_T` − `Clip_Web`. |
 | `Nano_Z` | 4.18 | Underside of the nice!nano PCB. It is the recess floor (0.3) plus the 3.88 mm stack of Mill-Max 315 low-profile sockets and 3320 pins. |
 | `View_Z` | 7.3 | Underside of the nice!view PCB: a 5 mm socket plus a 2 mm header. |
 | `TP_X`, `TP_Y` | | Trackpoint stick axis. Sets the position of the module, extension, cap and keep-out. |
