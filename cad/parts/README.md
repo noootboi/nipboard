@@ -35,7 +35,7 @@ These have no third-party source:
 - `JST_PH`: a JST PH 2-pin pair, drawn as boxes sized to the holder's 5.85 mm and 4.85 mm gaps.
 - `FiveWaySwitch`: a 10 × 10 × 2.5 mm body with a 3.5 mm stick, sitting in the bezel pocket.
 - The sockets, pins and header (`NanoSocketL`, `NanoSocketR`, `NanoPins`, `ViewSocket`, `ViewHeader`, `ViewPins`).
-- `TrackpointExtension`: a 3.6 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the plate, and a 2.2 mm square pin for the cap.
+- `TrackpointExtension`: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the plate, and a 2.2 mm square pin for the cap.
 - `TrackpointKeepOut`.
 
 ## How they're placed

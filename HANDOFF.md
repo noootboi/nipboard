@@ -38,6 +38,7 @@ Key files:
   - Trackpoint posts in the case (`TPM_*`).
 - Fixed the front ledge (`Pad011`), which pushed 1.2 mm into the plate.
 - Lowered the encoder support block (`Pad012`, length 4.3 → 2.9) in both versions. Its top is now at z −6.6.
+- Widened the trackpoint stem extension's sleeve (`TPExt_Sleeve`) from 3.6 to 5 mm and thickened its top from 0.5 to 1 mm, in both versions. The old sleeve had only 0.17 mm of wall at the corners of its square hole. The print file is `stl/nipboard_left_trackpoint_extension.stl`. It hasn't been test-printed, and the renders still show the old sleeve.
 
 ### Display bezel version
 
@@ -112,8 +113,7 @@ The models sit in the group "Components (reference models, not printed)".
 2. Fix the owner's do52 `zmk-config`? This was offered but not answered.
    - It tracks unpinned ZMK `main`, which breaks `nice_nano_v2`.
    - Its `yk_do52pro.conf` is in the shield folder, where it never loads.
-3. Widen the sleeve of the trackpoint stem extension from 3.6 mm to 5 mm? The current one leaves only about 0.25 mm of wall at the corners of the 2.2 mm square stick. This was offered but not answered. Check the clearance to the switches first.
-4. How far does the owner's EC11 move when pressed? The knob has a 1 mm gap to the plate, which suits about 0.5 mm of travel. With 1.5 mm of travel, `Knob_Base` needs to be about `Plate_T` + 2.
+3. How far does the owner's EC11 move when pressed? The knob has a 1 mm gap to the plate, which suits about 0.5 mm of travel. With 1.5 mm of travel, `Knob_Base` needs to be about `Plate_T` + 2.
 
 ### Remaining work
 

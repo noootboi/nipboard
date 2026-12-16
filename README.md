@@ -30,7 +30,7 @@ There are two versions of the left half. Their plates and cases are **not interc
 | Plate held by | Screws | The press-fit bezel, with a support ledge under the plate (no plate screws) |
 | Encoder axis | 111.885, -5.619 | 113.99, -7.197 (2.6 mm further from the controller) |
 
-The 5-way parts are the same in both. See [Display bezel version](#display-bezel-version) for details.
+The 5-way parts and the trackpoint stem extension are the same in both. See [Display bezel version](#display-bezel-version) for details.
 
 ## Files
 
@@ -46,6 +46,7 @@ The 5-way parts are the same in both. See [Display bezel version](#display-bezel
 | `stl/nipboard_left_case_for_bezel.stl` | Case for the bezel version |
 | `stl/nipboard_left_display_bezel.stl` | Display bezel, turned face down for printing |
 | `stl/nipboard_left_encoder_knob.stl` | Encoder knob, open side down |
+| `stl/nipboard_left_trackpoint_extension.stl` | Trackpoint stem extension, standing on its sleeve (both versions). Resin is best, because the square hole has to be accurate. |
 | `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base (both versions) |
 | `step/nipboard_left_assembly.step` | Original plate, case and 5-way parts as one STEP assembly. There is no STEP of the bezel version. |
 | `images/` | Renders and the annotated top view, all of the original version |
@@ -111,7 +112,9 @@ The trackpoint module (a Lenovo T460s in the model) screws to two posts on the c
 
 - The screws go in from under the case through a 1 mm floor and the 3.5 mm post. Use M2 × 6 mm if the bracket holes are threaded, otherwise M2 × 8 mm with a nut on top of the bracket. The heads sit in 4.2 mm counterbores, flush with the underside.
 - The holes are 19.5 mm apart, either side of the stick, to suit the T460s. The posts are turned to -37.5° so the module's flex and controller board lie flat under the nice!nano. The nearest parts are the JST connector (2.2 mm away) and the switches above (2.4 mm). For a different module, set the `TPM_*` cells to match it.
-- The stem extension (`TrackpointExtension`) has three parts: a 3.6 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the 4 mm plate hole (0.8 mm clearance all round), and a 2.2 mm square pin for the cap. It runs from z -4.5 to 11 and follows `TPM_PostH` and `TPM_CapTop`. A 2.4 mm steel rod with printed or brass end pieces will be stiffer than a printed shaft.
+- The stem extension (`TrackpointExtension`) has three parts: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the 4 mm plate hole (0.8 mm clearance all round), and a 2.2 mm square pin for the cap. It runs from z -4.5 to 11 and follows `TPM_PostH` and `TPM_CapTop`. A 2.4 mm steel rod with printed or brass end pieces will be stiffer than a printed shaft.
+- The sleeve's 2.3 mm square hole leaves 0.87 mm of wall at the corners, and the top of the sleeve is 1 mm thick. It clears the plate by 1 mm and the switches by 1.7 mm. The pictures still show the earlier 3.6 mm sleeve, which had only 0.17 mm of wall at the corners.
+- The sleeve is too wide for the plate hole. Push the extension onto the stick before you fit the plate, then add the cap from above.
 - The cap top is at z 12, about 1 mm above the highest point of the home-row keycaps. The four keycaps around it (F, G, V, B) need their corners cut back to the red keep-out cylinder (radius 4.75 mm). In the model they're shown uncut, so the cap overlaps them.
 
 ![Trackpoint cap between the four keycaps](images/render_trackpoint_closeup.png)
