@@ -1,10 +1,10 @@
 # nipboard
 
-A wireless split keyboard with a trackpoint. Only the left half is modeled so far.
+A wireless split keyboard with a trackpoint. Both halves are modeled. Nothing has been test-printed yet.
+
+![Both halves](images/render_both_halves.png)
 
 ![Top view of the left half](images/layout_top_view.png)
-
-![Assembly with all components](images/render_components_iso.png)
 
 ## Hardware
 
@@ -19,7 +19,7 @@ A wireless split keyboard with a trackpoint. Only the left half is modeled so fa
 
 ## Two versions
 
-There are two versions of the left half. Their plates and cases are **not interchangeable**, so print a matching set:
+There are two versions of each half. Their plates and cases are **not interchangeable**, so print a matching set. This table is for the left half. The right half's files have the same names with `right` in place of `left`.
 
 | | Original | Display bezel |
 | --- | --- | --- |
@@ -32,12 +32,16 @@ There are two versions of the left half. Their plates and cases are **not interc
 
 The 5-way parts and the trackpoint stem extension are the same in both. See [Display bezel version](#display-bezel-version) for details.
 
+> **Before you print a case,** measure your battery, connectors and trackpoint module. The table is in [PRINTING.md](PRINTING.md#measure-before-printing-the-case).
+
 ## Files
 
 | Path | What it is |
 | --- | --- |
 | `cad/nipboard_left.FCStd` | Original version: top plate, case, 5-way parts, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). Needs FreeCAD 26.3 or newer. |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
+| `cad/nipboard_right.FCStd`, `cad/nipboard_right_bezel.FCStd` | The right half, in both versions. See [Right half](#right-half). |
+| `cad/scripts/` | Scripts that make the right half, the switch models, the cut keycaps and the pictures |
 | `cad/parts/README.md` | Where each component model comes from, its licence, and how it's placed |
 | `cad/prototype/top_plate.FCStd` | Original prototype (FreeCAD 1.0), unchanged |
 | `stl/nipboard_left_plate.stl` | Original top plate |
@@ -47,9 +51,12 @@ The 5-way parts and the trackpoint stem extension are the same in both. See [Dis
 | `stl/nipboard_left_display_bezel.stl` | Display bezel, turned face down for printing |
 | `stl/nipboard_left_encoder_knob.stl` | Encoder knob, open side down |
 | `stl/nipboard_left_trackpoint_extension.stl` | Trackpoint stem extension, standing on its sleeve (both versions). Resin is best, because the square hole has to be accurate. |
-| `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base (both versions) |
+| `stl/nipboard_right_*.stl` | Plates, cases, bezel and 5-way parts for the right half |
+| `stl/keycaps/` | F, G, V, B and H, J, N, M keycaps with the corner cut for the trackpoint |
+| `PRINTING.md` | Print order, starting settings, and what to measure first |
+| `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base (left half, both versions) |
 | `step/nipboard_left_assembly.step` | Original plate, case and 5-way parts as one STEP assembly. There is no STEP of the bezel version. |
-| `images/` | Renders and the annotated top view, all of the original version |
+| `images/` | Renders and the annotated top view. `cad/scripts/render_images.py` makes them again. |
 | `concepts/` | Views from designing the display bezel. They predate the encoder knob. |
 | `config/`, `boards/shields/nipboard/`, `build.yaml` | ZMK firmware for both halves. See [FIRMWARE.md](FIRMWARE.md) for flashing, the pin map and wiring. |
 
@@ -66,7 +73,7 @@ Each model file has a **Params** spreadsheet. Change a value and the model updat
 | `FW_Aim` | -15.5 | Direction the 5-way stick points, in degrees (0 = +X). The default aims at the main thumb key. |
 | `FW_RecessDepth` | 0.4 | Depth of the pocket that locates the 5-way base (mm) |
 | `TPM_Spacing` | 19.5 | Distance between the trackpoint module's two mounting holes (mm). 19.5 suits the Lenovo T460s module. |
-| `TPM_Angle` | -37.5 | Angle of the line through those holes (deg). At -37.5 the T460s flex and controller board lie flat under the nice!nano without hitting anything. |
+| `TPM_Angle` | -49 | Angle of the line through those holes (deg). At -49 the T460s board fits between the power switch and the right wall. The two board reliefs in the case are fixed, so they don't follow this cell. The right half uses 104.5. |
 | `TPM_OffAlong`, `TPM_OffAcross` | 0, 0 | Shift of the hole pair from the stick axis, along and across that line (mm) |
 | `TPM_PostH` | 3.5 | Post height above the case floor (mm). The module's underside sits on the posts. |
 | `TPM_PostOD` | 5 | Post outer diameter (mm) |
@@ -81,9 +88,9 @@ The 5-way recess, its wire hole and the reference 5-way parts all follow `FW_X`,
 
 ## Display bezel version
 
-![Display bezel, before the encoder knob was added](concepts/flush_bezel.png)
+![Display bezel and encoder knob](images/render_bezel_version.png)
 
-A bezel covers the nice!view and sits flush with the right and back sides of the case. The picture was taken before the encoder moved and the knob was added.
+A bezel covers the nice!view and sits flush with the right and back sides of the case.
 
 - **Fit:** four tongues press into the plate and two into the right case wall, with 0.05 mm clearance per side. Print the bezel and plate first to test the fit before printing the case.
 - **Plate:** the five plate screw holes are gone. A 1.2 mm ledge in the case supports the plate along the thumb and right side. The two trackpoint module screws stay.
@@ -111,11 +118,11 @@ The bezel's basic shape is fixed. Only its cutout for the knob follows the cells
 The trackpoint module (a Lenovo T460s in the model) screws to two posts on the case floor, directly under the plate's trackpoint hole. A stem extension carries the stick up through the plate and between the keycaps to the red cap.
 
 - The screws go in from under the case through a 1 mm floor and the 3.5 mm post. Use M2 × 6 mm if the bracket holes are threaded, otherwise M2 × 8 mm with a nut on top of the bracket. The heads sit in 4.2 mm counterbores, flush with the underside.
-- The holes are 19.5 mm apart, either side of the stick, to suit the T460s. The posts are turned to -37.5° so the module's flex and controller board lie flat under the nice!nano. The nearest parts are the JST connector (2.2 mm away) and the switches above (2.4 mm). For a different module, set the `TPM_*` cells to match it.
+- The holes are 19.5 mm apart, either side of the stick, to suit the T460s. On the left half the posts are turned to -49°, so the module's flex and controller board lie flat under the nice!nano. Two small reliefs make room for the board: one in the back inner wall (2.9 mm of wall left) and one in the right wall (1.6 mm left). The board clears the case by 0.4 mm, the power switch by 1.0 mm, the JST connector by 2.4 mm and the switches above by 2.5 mm. For a different module, set the `TPM_*` cells to match it.
 - The stem extension (`TrackpointExtension`) has three parts: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the 4 mm plate hole (0.8 mm clearance all round), and a 2.2 mm square pin for the cap. It runs from z -4.5 to 11 and follows `TPM_PostH` and `TPM_CapTop`. A 2.4 mm steel rod with printed or brass end pieces will be stiffer than a printed shaft.
-- The sleeve's 2.3 mm square hole leaves 0.87 mm of wall at the corners, and the top of the sleeve is 1 mm thick. It clears the plate by 1 mm and the switches by 1.7 mm. The pictures still show the earlier 3.6 mm sleeve, which had only 0.17 mm of wall at the corners.
+- The sleeve's 2.3 mm square hole leaves 0.87 mm of wall at the corners, and the top of the sleeve is 1 mm thick. It clears the plate by 1 mm and the switches by 1.7 mm.
 - The sleeve is too wide for the plate hole. Push the extension onto the stick before you fit the plate, then add the cap from above.
-- The cap top is at z 12, about 1 mm above the highest point of the home-row keycaps. The four keycaps around it (F, G, V, B) need their corners cut back to the red keep-out cylinder (radius 4.75 mm). In the model they're shown uncut, so the cap overlaps them.
+- The cap top is at z 12, about 1 mm above the highest point of the home-row keycaps. The four keycaps around it (F, G, V, B) need their corners cut back to the red keep-out cylinder (radius 4.75 mm). Print them from `stl/keycaps/`. In the FreeCAD files they're still shown uncut, so the cap overlaps them there.
 
 ![Trackpoint cap between the four keycaps](images/render_trackpoint_closeup.png)
 
@@ -136,10 +143,37 @@ Everything sits in the **Components** group. Each part is placed where it goes i
 - **Battery**: a 755060 cell in the floor pocket, with its leads through the wall notch.
 - **JST connector**: a basic JST PH 2-pin pair in the holder, sized to its 5.85 mm and 4.85 mm slots.
 - **5-way switch**: a basic 10 × 10 mm switch in the bezel pocket.
+- **Power switch and reset button**: see [below](#power-switch-and-reset-button).
 
 Sources and licences are in [cad/parts/README.md](cad/parts/README.md). Some models are CC BY-NC-SA, so the file is for non-commercial use.
 
 ![Controller, display and encoder](images/render_controller_closeup.png)
+
+## Power switch and reset button
+
+![Back edge with the USB-C notch, power switch and reset button](images/render_back_edge.png)
+
+The case already had a pocket for each, next to the USB-C port. The models are nominal parts, so check yours against them.
+
+- **Power switch:** an SS12D00 slide switch with a 3 mm lever. The body is 8.6 × 3.6 × 3.5 mm in an 8.7 × 3.7 mm pocket. The lever sticks out 1.9 mm and clears the window by 0.6 mm at both ends of its travel.
+- **Reset button:** a 6 × 6 mm tactile button, 5 mm tall. It sits in a 6.5 × 6.5 mm pocket, and the plunger sticks out 0.46 mm.
+
+`cad/scripts/add_switches.py` makes both models.
+
+## Right half
+
+The right half is the left one mirrored across x = 0. The left parts stay in each right-half file, hidden, and the printed parts are live mirrors of them. After changing a left file, build the right files and their STLs again. In PowerShell, from the repo folder:
+
+```powershell
+$env:NIP_RIGHT=1; & "C:\Program Files\FreeCAD 26.3\bin\freecadcmd.exe" cad\scripts\make_right_half.py
+```
+
+This overwrites the right-half files.
+
+- **Trackpoint posts:** these are not a plain mirror. The trackpoint board sticks out to one side and can't be mirrored, so it would hit the case. `TPM_Angle` is 104.5 in the right-half files. The board then clears the original case by 0.5 mm, and every other part by 2 mm or more.
+- **Bezel case:** has a small extra pocket in the side rib for the corner of the trackpoint board, which leaves a 0.3 mm gap. At least 1.6 mm of outer wall is left there.
+- **Shared parts:** the encoder knob and the trackpoint extension are symmetric, so print the left files again. The 5-way base is not, so use the right-hand file.
+- **Keycaps:** J is the homing key.
 
 ## Fit check
 
@@ -149,10 +183,8 @@ Every part was checked against the plate, the case and the other parts. These ne
 | --- | --- | --- |
 | Switches in the plate | Choc V2 clips are made for a ~1.2 mm plate. In the 2.3 mm plate they can't latch, so each switch is held only by friction. | Pocket the plate underside around each cutout, about 15.5 mm square and 1.1 mm deep, to leave a 1.2 mm web. Or glue the switches. |
 | Encoder legs and pins | They reach z -10.2, 0.7 mm into the case floor. (The support block, `Pad012`, was also too tall. Its top is now at z -6.6 in both versions, so the encoder body fits.) | Trim the legs and pins by 1 mm. |
-| USB-C notch | With the usual socket stack, the nano's USB-C receptacle spans z 2.6 to 5.8. A plug centred in it bottoms out about 0.1 mm below the notch floor at z 3.0. | Lower the notch floor to about z 2.4, or raise the nano with taller sockets (`Nano_Z` about 4.6). |
 | Battery under the keys | The battery top is at z -3.5. The switches' centre posts come down to z -2.9, only 0.6 mm above it (their pins stop 1.4 mm above). | Keep the hand-wiring over the battery flat, or use a thinner cell. |
 | Battery pocket | 62 × 50.5 mm fits a nominal 60 × 50 cell. Some sellers list 755060 cells at up to 62 × 50.5 mm, which would leave no room. | Measure your cell. |
-| Trackpoint keycaps | The cap overlaps the corners of the F, G, V and B caps. | Cut those corners back to a 4.75 mm radius around the stick (the red keep-out). |
 
 Two overlaps in the model aren't real:
 
@@ -167,14 +199,19 @@ Two overlaps in the model aren't real:
 - The ledge under the plate's front edge stood 1.2 mm too tall and pushed into the plate. It now stops at the plate's underside.
 - Added reference models of every component (see [Components in the model](#components-in-the-model)). To fit the T460s trackpoint, the post spacing went from 19 to 19.5 mm, the post angle from -13° to -37.5°, and the post height from 4 to 3.5 mm. The case STL and STEP are updated to match.
 - Lowered the encoder support block by 1.4 mm so the EC11 can sit against the plate. The case STLs and the STEP are updated to match.
+- Turned the left trackpoint posts from -37.5° to -49° and added two reliefs for the board, so it no longer overlaps the power switch. The left case STLs and the STEP are updated to match.
+- Lowered the USB-C notch floor from z 3.0 to 2.4, so a plug centred in the port clears it.
+- Added the [right half](#right-half), models of the [power switch and reset button](#power-switch-and-reset-button), and cut keycaps for the trackpoint.
 - Added the [display bezel version](#display-bezel-version), with its own plate, case, bezel and encoder knob.
 
 ## Still to check
 
+- The trackpoint posts are turned, by a different amount on each half. The firmware only swaps or flips the pointer's axes, so the pointer may move at an angle until a rotation is added.
+- Each cut keycap has a small opening (about 3.7 × 2 mm) into its hollow underside, on the side facing the trackpoint. The wall next to it is about 0.8 mm.
 - The bezel and knob haven't been test-printed. In the model, the bezel comes within 0.07 mm of the ends of the nice!nano's pins, so trim any that stick up.
 - The plate meets the case walls with no gap, which can be too tight on an FDM printer.
 - The JST pair is a basic model sized to the holder. Check it against your actual connector.
 - The nice!nano is assumed to face components-down (the usual way under a nice!view). If you flip it, its USB-C moves up 1.6 mm, and the nice!view has to go about 1 mm higher.
 - The 1×5 socket recess for the nice!view is 12.65 mm long, while a 5-pin strip is 12.7 mm. It will be a light press fit.
-- One trackpoint screw counterbore overlaps the edge of the shallow recess on the case underside. Check that it prints cleanly.
+- Some trackpoint screw counterbores cross the edge of a shallow recess on the case underside: both on the left half, one on the right. Check that they print cleanly.
 - In the CAD preview, the 5-way bezel is shown with its sloped edge at the top. This only affects how the preview looks, not the printed parts.

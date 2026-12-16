@@ -14,6 +14,8 @@
 | T460s red trackpoint cap | `3d_models/trackpoint/TP_Cap_Red_T460S.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `TrackpointCap` |
 | EC11 rotary encoder, push switch, 15 mm shaft | `Extras/ScottoKicad/3dmodels/ScottoKeebs_Scotto.3dshapes/EC11.step` | [joe-scotto/scottokeebs @ 49c7102](https://github.com/joe-scotto/scottokeebs/tree/49c7102752b062a94b3378fcd132633b5dd2605d) | Joe Scotto (ScottoKeebs), CC BY-NC-SA 4.0 | `EC11` in group "Rotary encoder" |
 
+The right-half files (`cad/nipboard_right.FCStd` and `cad/nipboard_right_bezel.FCStd`) hold the same shapes. Their right-hand copies end in `_R` and are links to the left ones, moved and rotated but not mirrored. The keycap meshes in `stl/keycaps/` are modified copies. See the README there.
+
 ### Notes on the models
 
 **Choc V2 switch.** This is an unofficial mockup drawn from Kailh's datasheet CPG135301D01. Its stem cross (1.30 mm) is wider than the keycap's socket slot (1.17 mm). CAD therefore shows a small overlap at the stem. It is not a real problem.
@@ -36,6 +38,7 @@ These have no third-party source:
 - `FiveWaySwitch`: a 10 × 10 × 2.5 mm body with a 3.5 mm stick, sitting in the bezel pocket.
 - The sockets, pins and header (`NanoSocketL`, `NanoSocketR`, `NanoPins`, `ViewSocket`, `ViewHeader`, `ViewPins`).
 - `TrackpointExtension`: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the plate, and a 2.2 mm square pin for the cap.
+- `PowerSwitch` (SS12D00 slide switch) and `ResetButton` (6 × 6 mm tactile): nominal models, made by `cad/scripts/add_switches.py`.
 - `TrackpointKeepOut`.
 
 ## How they're placed
@@ -49,7 +52,7 @@ z = 0 is the underside of the plate. Placements are driven by these cells of the
 | `View_Z` | 7.3 | Underside of the nice!view PCB: a 5 mm socket plus a 2 mm header. |
 | `TP_X`, `TP_Y` | | Trackpoint stick axis. Sets the position of the module, extension, cap and keep-out. |
 | `TPM_Spacing` | 19.5 | Distance between the module's mounting holes (the T460s hole spacing). |
-| `TPM_Angle`, `TPM_PostH` | −37.5, 3.5 | Module rotation and post height. Chosen so the module's flex and controller board lie flat under the nice!nano without touching anything. |
+| `TPM_Angle`, `TPM_PostH` | −49, 3.5 | Module rotation and post height. Chosen so the module's flex and controller board lie flat under the nice!nano without touching anything. The right half uses 104.5. |
 | `TPM_CapTop` | 12 | Top of the trackpoint cap. The extension length follows from it. |
 | `TPM_NotchR` | 4.75 | Radius of the trackpoint keep-out cylinder. |
 | `FW_X`, `FW_Y`, `FW_Aim`, `FW_RecessDepth` | | Position, stick direction and pocket depth of the 5-way switch. |

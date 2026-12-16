@@ -1,61 +1,47 @@
-# nipboard: handoff (2026-12-16)
+# nipboard: handoff (2026-12-16, evening)
 
 ## Goal
 
-Design and build nipboard, a wireless split keyboard with a trackpoint. Only the left half is modelled.
+Design and build nipboard, a wireless split keyboard with a trackpoint. The owner's requests this session, word for word:
 
-Owner's last message: "hand off for the next session". It named no new task, so ask what to do next.
+> * Test-print the trackpoint sleeve, then the bezel and its plate, and the case last.
+> * Check your real battery and JST connector against the model.
+> * Round the F, G, V and B keycap corners to a 4.75 mm radius.
+> * Model the power switch, reset button and right half.
+> * Redo the outdated renders.
 
-## Where things are
-
-All CAD, print files and firmware are in `main`, the only branch of the public repo `noootboi/nipboard`. Local copy: `C:\nipboard v2\nipboard`.
-
-- `cad/nipboard_left.FCStd`: original version (document `nipboard_left`)
-- `cad/nipboard_left_bezel.FCStd`: display bezel version (document `nipboard_left_bezel`)
-- `stl/`: print files. The two versions' plates and cases are **not interchangeable**.
-- `README.md`: dimensions, Params cells, fit check. `FIRMWARE.md`: pins and wiring.
-
-Don't edit the open document `nipboard_left1`. It's an old copy from Downloads.
-
-Objects: `Body` (plate), `Body001` (case), `Params`, `EC11`, `TrackpointExtension`. Bezel version only: `DisplayBezelRelieved` (print this one, not `DisplayBezel`), `EncoderKnob`.
+Then: "Do all these tasks but use sonnet or haiku sub agents simultaneously with a opus 5.5 high advisor", "Apply the fix" (the left trackpoint fix below), "use subagents as needed", and "pause and hand it off to a new session".
 
 ## Done
 
-- CAD for both versions, and ZMK firmware for both halves (CI passes).
-- Latest: encoder block lowered 1.4 mm, and trackpoint sleeve widened to 5 mm with a new STL.
-- Nothing has been test-printed.
+- Left fix, in both `cad/nipboard_left.FCStd` and `cad/nipboard_left_bezel.FCStd`, saved: `TPM_Angle` -49, pockets `BoardReliefBack` and `BoardReliefRight` in `Body001`, and `PowerSwitch` and `ResetButton` added. Measured: board to case 0.43 mm, power switch 0.97, JST 2.38, switches 2.50, no overlaps.
+- Both left case STLs and `step/nipboard_left_assembly.step` exported again.
+- Right half: `cad/nipboard_right.FCStd`, `cad/nipboard_right_bezel.FCStd` and `stl/nipboard_right_*.stl`, rebuilt from the fixed left files. The right case STLs are identical to the ones checked before, and the interference check passed: the only overlap is the known EC11 legs one (1.25 mm³, same on both halves).
+- Cut keycaps in `stl/keycaps/`, scripts in `cad/scripts/`, `PRINTING.md`, and `README.md` and `cad/parts/README.md` updated for the fix.
 
 ## Left
 
-Ask the owner:
+The right files have their colours, every image is redone, all STLs pass `check_stl.py`, and the docs are up to date.
 
-1. Lower the USB-C notch floor from z 3.0 to about 2.4?
-2. Pocket the plate underside (15.5 mm square, 1.1 mm deep) so the switch clips latch? Test one real switch first.
-3. How far does their EC11 move when pressed? Over 0.5 mm, raise `Knob_Base`.
-4. Which trackpoint module do they have? The posts and sleeve fit a T460s.
-5. Fix their do52 `zmk-config`? It tracks unpinned ZMK `main`.
-
-To do:
-
-- Test-print the bezel and its plate before the case.
-- Cut the F, G, V and B keycap corners to a 4.75 mm radius, in a mesh tool.
-- Check the real battery and JST connector against the model.
-- Model the power switch, reset button and right half.
-- Redo the outdated renders in `images/`.
+The owner has to do: print, measure the parts (table in `PRINTING.md`), and confirm the trackpoint module is a T460s. Also still open: switch-clip pockets under the plate, EC11 push travel, and the unpinned do52 `zmk-config`.
 
 ## Decisions
 
-- **T460s trackpoint** (holes 19.5 mm apart, posts at -37.5°): best documented for ZMK. The T430 would need a new mount. Use VCC (3.3 V), never RAW.
-- **5 mm sleeve:** the old 3.6 mm one had 0.17 mm walls at the corners. Fit it before the plate.
-- **Bezel:** flush, pressed in (0.05 mm clearance), no plate screws, hidden pry notch.
-- **Encoder at 113.99, -7.197** in the bezel version, to fit the 17.2 mm knob.
-- **ZMK v0.3:** `main` renamed the board.
+- **Left -49°:** at -37.5° the board overlapped the power switch. At -51° the right wall gets too thin (about 1 mm).
+- **Right 104.5°:** the module can't be mirrored, so a plain mirror hits the case. The right bezel case has its own relief.
+- **Right files are made by script.** It suppresses the two left reliefs. Don't edit the right files by hand.
+- **USB-C notch:** already at z 2.4 in both cases. Settled.
+- **Pointer direction:** the turned posts may make the pointer move diagonally. The firmware has no rotation yet. Test on hardware first.
 
 ## What failed
 
-- Booleans on the KLP keycaps give wrong volumes.
-- FreeCAD's "modified" flag stays on after a scripted save. Check by reopening a copy.
-- Showing `Binder002` in the bezel file draws a yellow copy of the plate.
+- The MCP tool `execute_code_headless` can't find FreeCAD here. Run `C:\Program Files\FreeCAD 26.3\bin\freecadcmd.exe` from the shell.
+- Headless saves drop view data. The scripts copy it back.
+- Booleans on the KLP keycaps give wrong volumes. Cut meshes in Blender 4.4 instead.
 - A full self-check on `EC11` takes over 15 minutes.
-- `gh` and Python don't work in this PC's shell. `git push` does.
-- Commit with the owner's GitHub no-reply address, to keep their email private.
+- Don't edit the open document `nipboard_left1`. It's an old copy.
+- `gh` and plain `python` don't work. `git push` does. Commit with the owner's GitHub no-reply address.
+
+## Scratch files (may be cleared on reboot)
+
+`%LOCALAPPDATA%\Temp\claude\s\870685468425\scratchpad`: cut caps for renders in `keycaps\world`, meshes in `renders\final_*`, interference check in `main\ver.py`, image compressor in `main\q.py` (currently set to two files only).
