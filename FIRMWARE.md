@@ -191,18 +191,30 @@ zero, so you can't knock the cursor while typing.
 
 While you hold the Scroll layer, the top two keys of the left outer pinky
 column change the **left** TrackPoint's sensitivity: the top one ([) raises it
-by 10, the one below (]) lowers it by 10. It starts at 128, and the range is 0
-to 255.
+by 10, the one below (]) lowers it by 10. It starts at 128 and stops at 8 and
+248.
 
 - **Right TrackPoint:** these keys don't change it. Key bindings like this one
   run on the left half, which only controls its own TrackPoint.
-- **After a restart:** the left one goes back to 128. The driver ignores the
-  saved value because `tp-sensitivity` is set in
-  `boards/shields/nipboard/include/mouse_tp.dtsi`.
+- **After a restart:** the left one keeps its value. It is saved 60 seconds
+  after you last press one of these keys, so leave the keyboard on until then. Flashing new firmware doesn't clear it.
+- **To go back to 128:** press the other key the same number of times. Flashing
+  `settings_reset` also clears it, but wipes the pairing too.
 
-To change the right TrackPoint, or to keep a new value, edit `tp-sensitivity`
-in that file and flash both halves. It sets both TrackPoints. You can use the
-keys to find a value you like on the left one first.
+To change the right TrackPoint, add this to the end of
+`boards/shields/nipboard/nipboard_right.overlay` and flash the right half. You
+can use the keys to find a value you like on the left one first: 128, plus or
+minus 10 for each press.
+
+```dts
+&mouse_ps2 {
+    tp-sensitivity = <148>;
+};
+```
+
+Don't set `tp-sensitivity` in `boards/shields/nipboard/include/mouse_tp.dtsi`
+unless you want one fixed value for both halves. The driver then uses it at
+every start and ignores the value saved with the keys.
 
 ## Power
 
