@@ -1,0 +1,34 @@
+name: Firmware errors
+
+# Builds both halves and shows any build errors on the run's page.
+on:
+  workflow_dispatch:
+  push:
+    branches: [zmk-latest]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/zmkfirmware/zmk-build-arm:4.1-branch
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p /tmp/ws && cp -R config /tmp/ws/ && cd /tmp/ws
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+      - shell: bash
+        run: |
+          cd /tmp/ws; bad=0
+          for half in left right; do
+            args=""; [ $half = left ] && args="-S studio-rpc-usb-uart"
+            west build -s zmk/app -d build/$half -b nice_nano//zmk $args -- -DSHIELD="nipboard_$half nice_view" \
+              -DZMK_CONFIG=/tmp/ws/config -DZMK_EXTRA_MODULES="$GITHUB_WORKSPACE" > $half.log 2>&1 && continue
+            bad=1
+            msg=$(grep -vE '^(--|\[|Parsed|Loaded|Merged)' $half.log | grep -iE -A6 'error|undefined|not found' | head -c 3500)
+            msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=$half::$msg"
+          done
+          exit $bad

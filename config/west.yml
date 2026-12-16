@@ -8,13 +8,12 @@ manifest:
       url-base: https://github.com/urob
 
   projects:
-    # ZMK, pinned to the v0.3 release (Zephyr 3.5).
-    # ZMK `main` moved to Zephyr 4.1 and renamed the nice!nano board, so an
-    # unpinned `main` can break builds without warning. Bump this and the tag in
+    # ZMK `main` (Zephyr 4.1), pinned to a commit from 2026-12-06, because `main`
+    # can break builds without warning. Bump this and the commit in
     # .github/workflows/build.yml together when you upgrade.
     - name: zmk
       remote: zmkfirmware
-      revision: v0.3
+      revision: 603bc3c75759ae59ead26d7e772f91157833a2e8
       import: app/west.yml
 
     # PS/2 mouse & TrackPoint driver (same module as the do52 config),
@@ -23,10 +22,10 @@ manifest:
       remote: badjeff
       revision: 5ff0b24863ab74390adcc447b0575fcd78442514
 
-    # urob's helpers (same module as the do52 config), pinned to its v0.3 tag.
+    # urob's helpers (same module as the do52 config), pinned to a commit on main.
     - name: zmk-helpers
       remote: urob
-      revision: v0.3
+      revision: 7bcba18fc8df27303eb92a435d33ea870cc51f98
 
   self:
     path: config
