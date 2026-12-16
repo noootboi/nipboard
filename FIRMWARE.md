@@ -220,8 +220,10 @@ every start and ignores the value saved with the keys.
 ## Power
 
 - Battery (755060, 3000 mAh) → 2-pin JST → on/off switch → nice!nano B+ / B-.
-  Battery level is read by the nice!nano itself and shown on the nice!view;
-  the left half also reports the right half's level.
+  Each nice!nano reads its own battery level and shows it on its own
+  nice!view. The left half also reports the right half's level, but only to
+  the computer, over Bluetooth. Many computers show just one level (the left
+  half's) unless you install a separate tool.
 - Reset button: between RST and GND.
 
 ## Keymap
