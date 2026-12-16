@@ -227,23 +227,51 @@ layer, top-left key).
 
 ## Building locally
 
-You need ZMK's local toolchain (see ZMK's docs). Set up a workspace in an
-empty folder outside this repo, then build each half:
+GitHub builds the firmware for you (see above), so you only need this to build
+without pushing. These steps follow the ZMK v0.3 docs, but haven't been run.
+
+**Install the tools.** Follow steps 1 and 4 of ZMK v0.3's
+[native setup](https://v0-3-branch.zmk.dev/docs/development/local-toolchain/setup/native):
+Zephyr 3.5's dependencies, and Zephyr SDK 0.16.3. Skip its steps 2 and 3, which
+the commands below replace. Use Python 3.12. The ZMK Studio build needs an older
+`protobuf`, and the tools that go with it have no ready-made Windows package for
+newer Python versions.
+
+**Set up a workspace.** Keep it outside this repo, in a path with **no spaces**:
+Zephyr splits file paths at spaces, so the build would fail. The commands use
+`C:/nipboard-ws`. If you use another folder, change it everywhere. They work in
+PowerShell. On Linux or macOS, use `python3.12 -m venv .venv` and
+`source .venv/bin/activate` for the two `.venv` lines.
 
 ```
-mkdir nipboard-ws && cd nipboard-ws
-cp -r /path/to/nipboard/config .
-west init -l config && west update && west zephyr-export
+mkdir C:/nipboard-ws
+cd C:/nipboard-ws
+git clone https://github.com/noootboi/nipboard.git
+cp -r nipboard/config config
 
-# left half (central, with ZMK Studio)
-west build -s zmk/app -d build/left -b nice_nano_v2 -S studio-rpc-usb-uart -- \
-  -DSHIELD="nipboard_left nice_view" -DZMK_CONFIG=$PWD/config \
-  -DZMK_EXTRA_MODULES=/path/to/nipboard -DCONFIG_ZMK_STUDIO=y
+py -3.12 -m venv .venv
+.venv/Scripts/Activate.ps1
+pip install west
+west init -l config
+west update
+west zephyr-export
+pip install -r zephyr/scripts/requirements-base.txt
+pip install "setuptools<82" "protobuf~=4.25" grpcio-tools
+```
 
-# right half
-west build -s zmk/app -d build/right -b nice_nano_v2 -- \
-  -DSHIELD="nipboard_right nice_view" -DZMK_CONFIG=$PWD/config \
-  -DZMK_EXTRA_MODULES=/path/to/nipboard
+The last line is for ZMK Studio, so only the left half needs it.
+
+**Build each half.** Run these from `C:/nipboard-ws`, with `.venv` activated.
+Type the full paths: PowerShell doesn't fill in `$PWD` inside these arguments.
+
+```
+west build -s zmk/app -d build/left -b nice_nano_v2 -S studio-rpc-usb-uart -- "-DSHIELD=nipboard_left nice_view" "-DZMK_CONFIG=C:/nipboard-ws/nipboard/config" "-DZMK_EXTRA_MODULES=C:/nipboard-ws/nipboard" -DCONFIG_ZMK_STUDIO=y
+
+west build -s zmk/app -d build/right -b nice_nano_v2 -- "-DSHIELD=nipboard_right nice_view" "-DZMK_CONFIG=C:/nipboard-ws/nipboard/config" "-DZMK_EXTRA_MODULES=C:/nipboard-ws/nipboard"
 ```
 
 The firmware ends up in `build/left/zephyr/zmk.uf2` and `build/right/zephyr/zmk.uf2`.
+
+Later, after editing files in `C:/nipboard-ws/nipboard`, `west build -d build/left`
+is enough. The copied `config` folder only tells `west` what to download: if
+`nipboard/config/west.yml` changes, copy it again and run `west update`.
