@@ -501,6 +501,144 @@ def fig_matrix(half):
     save("key_matrix_" + half, round(W), 712, f"Key matrix, {half} half seen from below, with column and row wires and diodes", body)
 
 
+def fig_everything():
+    """Every part and wire of one half. GND and VCC are name tags; all other wires are drawn."""
+    pin = {f: p for p, (_, f) in PINS.items()}
+    n = Nano(700, 130, list(PINS) + ["B+", "B-", "RST", "VCC", ("GND", 0), ("GND", 1), ("GND", 2)])
+    q = lambda f: n.at(pin[f])
+    b = [n.draw()]
+    over = []                       # parts, drawn on top of the wires
+
+    def down(f, net, lane, turn, x, end):
+        """From a nano pin out to a lane, down, across at `turn`, down to `end`."""
+        a = q(f)
+        return wire([a, (lane, a[1])] + ([(lane, turn), (x, turn)] if lane != x else []) + [(x, end)], net)
+
+    def pad(x, y, net, r=0):
+        over.append(rect(x - 11, y - 11, 22, 22, "#e3bd62", "#8a6d24", 3) + circ(x, y, 5, C[net]))
+
+    # --- key matrix: columns first, rows cross over them
+    X = {5: 350, 4: 560, 3: 770, 2: 980, 1: 1190, 0: 1400}
+    lanes = {5: (350, 0), 4: (410, 905), 3: (1040, 905), 2: (1370, 925), 1: (1410, 945), 0: (1450, 965)}
+    KY, RY = [1060, 1190, 1320], [1122, 1252, 1382]
+    fy = 1500
+    for c, x in X.items():
+        b.append(down(f"Col {c}", "col", lanes[c][0], lanes[c][1], x, KY[2] if c == 5 else fy))
+    b.append(wire([q("5-way COM"), (380, q("5-way COM")[1]), (380, 930), (518, 930), (518, 1420), (480, 1420), (480, fy)], "row"))
+    for r, lane in enumerate((310, 280, 250)):
+        a = q(f"Row {r}")
+        b.append(wire([a, (lane, a[1]), (lane, RY[r]), (X[0] + 140, RY[r])], "row"))
+    for c, x in X.items():
+        for r in range(3):
+            y = KY[r]
+            b += [wire([(x, y), (x + 30, y)], "col", 3, halo=False), dot(x, y, "col"),
+                  wire([(x + 96, y), (x + 140, y), (x + 140, RY[r])], "row", 3, 6, halo=False), dot(x + 140, RY[r], "row")]
+            over += [rect(x + 24, y - 34, 78, 68, "#e9ecef", "#8b949e", 8), diode(x + 140, y + 32, 90, 0.85),
+                     text(x + 63, y - 3, LEGEND["left"][c].split(" ")[r], 17, anchor="middle", weight=700),
+                     text(x + 63, y + 20, LEGEND["right"][c].split(" ")[r], 16, "#57606a", "middle")]
+        over.append(pill(x, 1000, f"Col {c}", "col"))
+    for r in range(3):
+        over.append(pill(X[0] + 154, RY[r], f"Row {r}", "row", "start"))
+
+    # --- 5-way switch under columns 0-4
+    over.append(rect(440, fy, 1010, 88, "#e9ecef", "#8b949e", 12))
+    over.append(text(875, fy + 66, "5-way switch", 18, anchor="middle", weight=700))
+    for x, s, net in ((480, "COM", "row"), (X[4], "Right", "col"), (X[3], "Up", "col"), (X[2], "Press", "col"),
+                      (X[1], "Down", "col"), (X[0], "Left", "col")):
+        pad(x, fy, net)
+        over.append(text(x, fy + 34, s, 15, anchor="middle", weight=700))
+        if s != "COM":
+            over.append(diode(x, fy - 48, 90))
+
+    # --- thumb keys and encoder, under the nice!nano
+    ty = 700
+    for f, x, s1, s2 in (("Outer thumb", 500, "Tab", "Enter"), ("Inner thumb", 630, "Space", "Backspace")):
+        b += [wire([q(f), (x + 30, q(f)[1]), (x + 30, ty)], "thumb"), wire([(x - 30, ty - 40), (x - 30, ty)], "gnd")]
+        over += [rect(x - 55, ty, 110, 104, "#e9ecef", "#8b949e", 8), pill(x - 30, ty - 46, "GND", "gnd", size=13),
+                 text(x, ty + 38, f.split()[0] + " thumb", 14, anchor="middle", weight=600),
+                 text(x, ty + 62, s1, 16, anchor="middle", weight=700), text(x, ty + 84, s2, 15, "#57606a", "middle")]
+        pad(x - 30, ty, "gnd")
+        pad(x + 30, ty, "thumb")
+    ex, et, eb = 868, 700, 812
+    A, G, B, S1, S2 = (ex - 48, et), (ex, et), (ex + 48, et), (ex - 48, eb), (ex + 48, eb)
+    b += [wire([q("A"), (q("A")[0], 625), (A[0], 625), A], "enc"), wire([q("B"), (q("B")[0], 645), (B[0], 645), B], "enc"),
+          wire([q("push"), (q("push")[0], 622), (985, 622), (985, 850), (S2[0], 850), S2], "enc"),
+          wire([(ex, et - 30), G], "gnd"), wire([S1, (S1[0], eb + 34)], "gnd")]
+    over += [rect(ex - 80, et, 160, eb - et, "#cfd4da", "#8b949e", 8), circ(ex, 756, 26, "#b3bac2", "#8b949e"),
+             text(ex, 761, "EC11", 14, anchor="middle", weight=700), pill(ex, et - 36, "GND", "gnd", size=13),
+             pill(S1[0], eb + 40, "GND", "gnd", size=13), text(ex - 88, et + 60, "Encoder", 15, anchor="end", weight=700),
+             text(A[0], et + 28, "A", 14, anchor="middle", weight=700), text(G[0], et + 28, "C", 14, anchor="middle", weight=700),
+             text(B[0], et + 28, "B", 14, anchor="middle", weight=700), text(ex, eb - 8, "push", 14, anchor="middle", weight=700)]
+    for p, net in ((A, "enc"), (G, "gnd"), (B, "enc"), (S1, "gnd"), (S2, "enc")):
+        pad(*p, net)
+
+    # --- TrackPoint, pads up, stick side facing you
+    px, py = 1110, 690
+    for i, (s, f) in enumerate((("VCC", None), ("RESET", "TrackPoint RESET"), ("CLK", "TrackPoint CLK"),
+                                ("DATA", "TrackPoint DATA"), ("GND", None))):
+        x = px + i * 48
+        net = "tp" if f else s.lower()
+        b.append(wire([q(f), (x, q(f)[1]), (x, py)], "tp") if f else wire([(x, py - 40), (x, py)], net))
+        if not f:
+            over.append(pill(x, py - 46, s, net, size=13))
+        over.append(text(x, py + 30, s, 13, "#fff", "middle", 700))
+        pad(x, py, net)
+    over[0:0] = [rect(px - 30, py - 14, 252, 74, "#2f6b4a", r=8), rect(px - 10, py + 46, 212, 140, "#cfd4da", "#8b949e", 10),
+                 rect(px + 66, py + 62, 60, 60, "#b3bac2", "#8b949e", 6), rect(px + 85, py + 81, 22, 22, "#cf1f3a", "#8a1226", 3),
+                 text(px + 96, py + 152, "T430 TrackPoint", 16, anchor="middle", weight=700),
+                 text(px + 96, py + 173, "stick side facing you", 13, "#57606a", "middle")]
+
+    # --- nice!view
+    hx = 1560
+    hy = {"CS": 150, "GND": 198, "VCC": 246, "SCL": 294, "SDA": 342}
+    cs, da, cl = q("Display CS"), q("Display SDA"), q("Display SCL")
+    b += [wire([cs, (1490, cs[1]), (1490, hy["CS"]), (hx, hy["CS"])], "disp", r=7),
+          wire([da, (1512, da[1]), (1512, hy["SDA"]), (hx, hy["SDA"])], "disp"),
+          wire([cl, (1482, cl[1]), (1482, hy["SCL"]), (hx, hy["SCL"])], "disp"),
+          wire([(hx - 30, hy["GND"]), (hx, hy["GND"])], "gnd"), wire([(hx - 30, hy["VCC"]), (hx, hy["VCC"])], "vcc"),
+          pill(hx - 22, hy["GND"], "GND", "gnd", "end", 13), pill(hx - 22, hy["VCC"], "VCC", "vcc", "end", 13)]
+    over += [rect(hx - 18, 122, 190, 248, "#e9ecef", "#8b949e", 10), rect(hx + 60, 140, 96, 212, "#c4d1c6", "#8b949e", 4),
+             text(hx + 77, 396, "nice!view", 16, anchor="middle", weight=700)]
+    for s, y in hy.items():
+        pad(hx, y, {"GND": "gnd", "VCC": "vcc"}.get(s, "disp"))
+        over.append(text(hx + 18, y + 5, s, 14, weight=700))
+
+    # --- power, reset and the supply name tags
+    bp, bm, g, r = n.at("B+"), n.at("B-"), n.at("GND", 0), n.at("RST")
+    b += [wire([bm, (1044, bm[1]), (1044, 62), (262, 62), (262, 88), (216, 88)], "gnd"),
+          wire([(216, 130), (446, 130)], "bat"), wire([(446, 130), bp], "bat"),
+          wire([g, (440, g[1])], "gnd"), wire([r, (440, r[1])], "rst"),
+          wire([n.at("VCC"), (650, n.at("VCC")[1])], "vcc"), wire([n.at("GND", 1), (1040, n.at("GND", 1)[1])], "gnd"),
+          wire([n.at("GND", 2), (1040, n.at("GND", 2)[1])], "gnd")]
+    over += [rect(50, 66, 136, 88, "#dfe5ea", "#8b949e", 8), rect(186, 70, 36, 80, "#fff", "#8b949e", 4),
+             text(108, 106, "Battery", 16, anchor="middle", weight=700), text(108, 127, "755060", 14, "#57606a", "middle"),
+             text(176, 94, "\u2212", 18, C["gnd"], "end", 700), text(176, 136, "+", 18, C["bat"], "end", 700),
+             text(204, 168, "JST", 13, "#57606a", "middle"), circ(204, 88, 6, C["gnd"]), circ(204, 130, 6, C["bat"]),
+             rect(370, 110, 130, 40, "#cfd4da", "#8b949e", 6),
+             wire([(396, 130), (435, 130)], "bat", halo=False), circ(396, 130, 8, C["bat"], "#8a6d24", 2.5),
+             circ(435, 130, 8, C["bat"], "#8a6d24", 2.5), circ(474, 130, 8, "#fff", "#8a6d24", 2.5),
+             text(435, 98, "Power switch", 15, anchor="middle", weight=700),
+             rect(344, 176, 92, 88, "#e9ecef", "#8b949e", 8), circ(382, 220, 20, "#20262d"),
+             text(334, 225, "Reset button", 15, anchor="end", weight=700),
+             pill(650, n.at("VCC")[1], "VCC", "vcc", "end", 13), pill(1034, n.at("GND", 1)[1], "GND", "gnd", "start", 13),
+             pill(1034, n.at("GND", 2)[1], "GND", "gnd", "start", 13)]
+    pad(436, g[1], "gnd")
+    pad(436, r[1], "rst")
+
+    # --- how to read it
+    lx, ly = 1530, 470
+    over += [text(lx, ly, "How to read it", 18, weight=700)]
+    for i, s in enumerate(("All GND tags are joined.", "All VCC tags are joined.", "A gap where wires cross", "means they don\u2019t touch.",
+                           "A dot means they join.", "White diode bands point", "to the row wire, or to", "the 5-way switch.",
+                           "Keys show the left half\u2019s", "letter, then the right\u2019s.")):
+        over.append(text(lx, ly + 30 + i * 25, s, 15, "#3a424b"))
+    W, H = 1760, 1620
+    over += [text(24, 34, "nipboard: complete wiring for one half", 24, weight=700),
+             text(700, 34, "Both halves are wired the same. nice!nano seen from below, the side you solder.", 15, "#57606a")]
+    save("complete_wiring", W, H, "Complete wiring of one nipboard half: nice!nano, key matrix, 5-way switch, thumb keys, "
+         "encoder, TrackPoint, nice!view, battery, power switch and reset button", b + [n.pads()] + over)
+
+
 if __name__ == "__main__":
     check()
     fig_pinmap(True)
@@ -514,4 +652,5 @@ if __name__ == "__main__":
     fig_key()
     fig_matrix("left")
     fig_matrix("right")
+    fig_everything()
     print("wrote", sorted(f for f in os.listdir(OUT) if f.endswith(".svg")))

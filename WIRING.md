@@ -1,6 +1,6 @@
 # nipboard wiring
 
-> **Not tested yet.** The firmware in this repo uses these pins, but it hasn't been built or run on a real board. Older firmware files use a different pin map, so don't flash those.
+> **Not tested yet.** The firmware in this repo uses these pins and compiles for both halves, but it hasn't run on a real board. Older firmware files use a different pin map, so don't flash those.
 
 Both halves use the same pins. The drawings show the nice!nano **from below, the side you solder**, with USB-C at the top. Seen from above, the two pin rows swap sides.
 
@@ -16,6 +16,12 @@ The nice!nano has three extra pads between its pin rows: `101`, `102` and `107`.
 | Thumb keys | In the key matrix, with diodes | Their own pins, no diodes |
 | Diodes per half | 26 | 23 |
 | Free pins | None | None |
+
+## Everything on one diagram
+
+![Complete wiring of one half](images/wiring/complete_wiring.svg)
+
+This is one half, and the other is wired the same. Each key shows the left half's letter with the right half's below it. GND and VCC are drawn as tags to keep the picture readable: join every GND tag together, and every VCC tag together. The sections below show each part up close.
 
 ## Pin map
 
