@@ -48,32 +48,38 @@ same time.
 
 ## Pin map
 
-Both halves use exactly the same pins. Every side pin of the nice!nano is in
-use, so nothing is left for a TrackPoint reset line.
+Both halves use exactly the same pins. Every pin is in use, including the three
+pads between the pin rows (101, 102 and 107). [WIRING.md](WIRING.md) has a
+diagram for each component.
 
 | Function | nice!nano pin | nRF52840 pin |
 | --- | --- | --- |
 | Row 0 (top letter row) | D19 | P0.02 |
-| Row 1 (home row) | D8 | P1.04 |
-| Row 2 (bottom letter row) | D9 | P1.06 |
-| Row 3 (thumbs + encoder push) | D21 | P0.31 |
-| Row 4 (5-way switch) | D7 | P0.11 |
+| Row 1 (home row) | D20 | P0.29 |
+| Row 2 (bottom letter row) | D21 | P0.31 |
+| Row 3 (5-way switch) | D15 | P1.13 |
 | Col 0 (outer pinky column) | D0 | P0.08 |
 | Col 1 | D4 | P0.22 |
 | Col 2 | D5 | P0.24 |
-| Col 3 | D6 | P1.00 |
+| Col 3 | D9 | P1.06 |
 | Col 4 | D14 | P1.11 |
 | Col 5 (inner index column) | D18 | P1.15 |
+| Outer thumb key | D16 | P0.10 |
+| Inner thumb key | D10 | P0.09 |
 | nice!view CS | D1 | P0.06 |
 | nice!view SDA (MOSI) | D2 | P0.17 |
 | nice!view SCL (SCK) | D3 | P0.20 |
-| Encoder A | D10 | P0.09 |
-| Encoder B | D20 | P0.29 |
-| TrackPoint CLK | D16 | P0.10 |
-| TrackPoint DATA | D15 | P1.13 |
+| Encoder A | pad 107 | P1.07 |
+| Encoder B | pad 102 | P1.02 |
+| Encoder push | pad 101 | P1.01 |
+| TrackPoint CLK | D7 | P0.11 |
+| TrackPoint DATA | D6 | P1.00 |
+| TrackPoint RESET | D8 | P1.04 |
 
-The TrackPoint pins are the same as on the do52 (D16 clock, D15 data).
 The nice!view pins are the standard nice!view adapter pins for a nice!nano.
+The TrackPoint pins differ from the do52 (D16 clock, D15 data): D6 and D7 are
+high-frequency pins, which the driver's docs recommend because low-frequency
+pins can disturb Bluetooth.
 
 The nice!nano sits components-up with USB-C toward the back wall. Seen from
 above, its pins match the usual nice!nano pinout picture. Seen from below,
@@ -89,13 +95,16 @@ Columns count from the outside in on **both** halves: col 0 is the outer
 pinky column (far left on the left half, far right on the right half) and
 col 5 is the inner index column.
 
-|  | col 0 (D0) | col 1 (D4) | col 2 (D5) | col 3 (D6) | col 4 (D14) | col 5 (D18) |
+|  | col 0 (D0) | col 1 (D4) | col 2 (D5) | col 3 (D9) | col 4 (D14) | col 5 (D18) |
 | --- | --- | --- | --- | --- | --- | --- |
 | row 0 (D19) | top row | top row | top row | top row | top row | top row |
-| row 1 (D8) | home row | home row | home row | home row | home row | home row |
-| row 2 (D9) | bottom row | bottom row | bottom row | bottom row | bottom row | bottom row |
-| row 3 (D21) | - | - | - | encoder push | outer thumb | inner thumb |
-| row 4 (D7) | 5-way left | 5-way down | 5-way press | 5-way up | 5-way right | - |
+| row 1 (D20) | home row | home row | home row | home row | home row | home row |
+| row 2 (D21) | bottom row | bottom row | bottom row | bottom row | bottom row | bottom row |
+| row 3 (D15) | 5-way left | 5-way down | 5-way press | 5-way up | 5-way right | - |
+
+The two thumb keys and the encoder push aren't in the matrix. Each connects its
+own pin to GND, with no diode. The firmware adds them to the matrix as row 4
+(`zmk,kscan-composite`).
 
 The outer thumb key is the one next to the letter keys; the inner thumb key
 is the one towards the middle of the keyboard.
@@ -104,7 +113,7 @@ is the one towards the middle of the keyboard.
 
 The 5-way switch has one common (COM) pin and one pin per direction.
 
-- COM → row 4 (D7).
+- COM → row 3 (D15).
 - Each direction pin → a diode → its column (left → col 0, down → col 1,
   press → col 2, up → col 3, right → col 4). The diode's **band points
   towards the 5-way pin**: current flows from the column, through the diode
@@ -116,9 +125,8 @@ direction comes out wrong after mounting, swap the bindings in the keymap
 
 ### Rotary encoder (EC11)
 
-- A → D10, B → D20, C (the middle pin of the three) → GND.
-- Push switch: one pin → col 3 (D6), the other pin → diode → row 3 (D21),
-  band towards the row.
+- A → pad 107, B → pad 102, C (the middle pin of the three) → GND.
+- Push switch: one pin → pad 101, the other pin → GND.
 
 If turning the knob goes the wrong way, swap A and B (or swap the two
 values in `sensor-bindings` in the keymap).
@@ -141,18 +149,17 @@ The nice!view uses the OLED-style header plus one extra pin:
 | --- | --- |
 | VCC | VCC |
 | GND | GND |
-| CLK | D16 |
-| DATA | D15 |
-| RESET | reset circuit (below) |
+| CLK | D7 |
+| DATA | D6 |
+| RESET | D8 |
 
 - **Pads:** on the Lenovo T430 module, with the pads at the bottom edge and the
   stick facing you, they are GND, DATA, CLK, RESET and VCC from the left. The
   last three pads aren't labelled. This comes from the
   [T430 pinout photo](https://deskthority.net/wiki/TrackPoint_Hardware), so
   check with a multimeter before you connect power.
-- **Reset:** there is no free pin, so each TrackPoint needs a power-on-reset
-  RC circuit, as on the do52. Build it as described in
-  [alonswartz/trackpoint: Create the reset circuit](https://github.com/alonswartz/trackpoint#2-create-the-reset-circuit-rc).
+- **Reset:** the driver resets the TrackPoint through D8 at start-up
+  (`rst-gpios` in `nipboard-ps2.dtsi`). No reset circuit is needed.
 - **Pull-ups:** the driver uses CLK and DATA without the nRF's internal
   pull-ups (same as the do52). If your module doesn't pull CLK and DATA up to
   VCC itself, add a pull-up resistor on each.

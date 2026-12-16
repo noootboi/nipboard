@@ -11,15 +11,29 @@
 
 // Same pins as the left half. Listed inner column first so the matrix
 // transform reads the right half from the middle of the keyboard outwards.
-&kscan0 {
+&kscan_matrix {
     col-gpios
         = <&pro_micro 18 GPIO_ACTIVE_HIGH>   // col 5: inner index column
         , <&pro_micro 14 GPIO_ACTIVE_HIGH>   // col 4
-        , <&pro_micro 6  GPIO_ACTIVE_HIGH>   // col 3
+        , <&pro_micro 9  GPIO_ACTIVE_HIGH>   // col 3
         , <&pro_micro 5  GPIO_ACTIVE_HIGH>   // col 2
         , <&pro_micro 4  GPIO_ACTIVE_HIGH>   // col 1
         , <&pro_micro 0  GPIO_ACTIVE_HIGH>   // col 0: outer pinky column
         ;
+};
+
+// Direct keys, also inner first: columns 0-2 of row 4 before the transform's
+// col-offset.
+&kscan_direct {
+    input-gpios
+        = <&pro_micro 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // inner thumb
+        , <&pro_micro 16 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // outer thumb
+        , <&gpio1 1      (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // encoder push (pad 101)
+        ;
+};
+
+&direct_keys {
+    col-offset = <0>;
 };
 
 &right_encoder {

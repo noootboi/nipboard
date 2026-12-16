@@ -10,15 +10,28 @@
 #include <dt-bindings/zmk/input_transform.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
-&kscan0 {
+&kscan_matrix {
     col-gpios
         = <&pro_micro 0  GPIO_ACTIVE_HIGH>   // col 0: outer pinky column
         , <&pro_micro 4  GPIO_ACTIVE_HIGH>   // col 1
         , <&pro_micro 5  GPIO_ACTIVE_HIGH>   // col 2
-        , <&pro_micro 6  GPIO_ACTIVE_HIGH>   // col 3
+        , <&pro_micro 9  GPIO_ACTIVE_HIGH>   // col 3
         , <&pro_micro 14 GPIO_ACTIVE_HIGH>   // col 4
         , <&pro_micro 18 GPIO_ACTIVE_HIGH>   // col 5: inner index column
         ;
+};
+
+// Direct keys, columns 3-5 of row 4.
+&kscan_direct {
+    input-gpios
+        = <&gpio1 1      (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // encoder push (pad 101)
+        , <&pro_micro 16 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // outer thumb
+        , <&pro_micro 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // inner thumb
+        ;
+};
+
+&direct_keys {
+    col-offset = <3>;
 };
 
 &left_encoder {
