@@ -172,10 +172,27 @@ The nice!view uses the OLED-style header plus one extra pin:
   listener (`tp_left_listener` / `tp_right_listener` in
   `boards/shields/nipboard/nipboard_left.overlay`).
 
-As on the do52, the TrackPoint only moves the pointer while the MOUSE layer
-is held (right pinky on P or /) and scrolls on the SCROLL layer (right ring
-or pinky on O, =, ' or \). On every other layer its movement is scaled to
+As on the do52, the TrackPoint only moves the pointer while the Mouse_Auto
+layer is held (right pinky on P or /) and scrolls on the Scroll layer (right
+ring or pinky on O, =, ' or \). On every other layer its movement is scaled to
 zero, so you can't knock the cursor while typing.
+
+### Sensitivity
+
+While you hold the Scroll layer, the top two keys of the left outer pinky
+column change the **left** TrackPoint's sensitivity: the top one ([) raises it
+by 10, the one below (]) lowers it by 10. It starts at 128, and the range is 0
+to 255.
+
+- **Right TrackPoint:** these keys don't change it. Key bindings like this one
+  run on the left half, which only controls its own TrackPoint.
+- **After a restart:** the left one goes back to 128. The driver ignores the
+  saved value because `tp-sensitivity` is set in
+  `boards/shields/nipboard/include/mouse_tp.dtsi`.
+
+To change the right TrackPoint, or to keep a new value, edit `tp-sensitivity`
+in that file and flash both halves. It sets both TrackPoints. You can use the
+keys to find a value you like on the left one first.
 
 ## Power
 
@@ -196,7 +213,7 @@ single key next to the thumbs is the encoder press, and a red key is the one
 you hold to reach that layer.
 
 Layers (same as the do52): Base, Game, Game Mouse, Nav, Number, Symbol,
-Media, Function, Configuration, Mouse, Scroll.
+Media, Function, Configuration, Mouse_Auto, Scroll.
 
 Thumbs (base layer):
 

@@ -7,8 +7,11 @@
 /*
  * Key behaviors to adjust TrackPoint settings at runtime (no reflash needed).
  * Changes are saved to flash after CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE (60 s)
- * and restored on boot. They act on the TrackPoint of the half that runs the
- * keymap (the central / left half).
+ * and restored on boot, except for a setting that has a value in &mouse_ps2
+ * below: the driver then uses that value at every boot. tp-sensitivity has one,
+ * so sensitivity changes are lost at a restart.
+ * They act on the TrackPoint of the half that runs the keymap (the central /
+ * left half).
  */
 
 // How sensitive the TrackPoint is
