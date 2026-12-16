@@ -1,0 +1,49 @@
+name: Test keymap
+
+# Types on the real keymap in ZMK's simulator. See scripts/test_keymap.py.
+on:
+  push:
+    paths: &files
+      - "boards/shields/nipboard/nipboard.keymap"
+      - "boards/shields/nipboard/include/**"
+      - "config/west.yml"
+      - "scripts/test_keymap.py"
+      - ".github/workflows/test-keymap.yml"
+  pull_request:
+    paths: *files
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/zmkfirmware/zmk-build-arm:3.5
+    steps:
+      - uses: actions/checkout@v4
+      # In a folder of its own: this repo has a zephyr/ folder already.
+      - name: Get ZMK
+        run: |
+          mkdir -p /tmp/ws && cp -R config /tmp/ws/
+          cd /tmp/ws
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+      - name: Build the simulator
+        run: |
+          python3 scripts/test_keymap.py write /tmp/ws/case
+          cd /tmp/ws
+          west build -s zmk/app -d build -b native_posix_64 -- -DCONFIG_ASSERT=y -DZMK_CONFIG=/tmp/ws/case
+      - name: Type and check
+        run: |
+          timeout 300 /tmp/ws/build/zephyr/zmk.exe > /tmp/ws/log.txt
+          python3 scripts/test_keymap.py check /tmp/ws/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keymap-test-log
+          path: |
+            /tmp/ws/log.txt
+            /tmp/ws/case/
