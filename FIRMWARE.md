@@ -281,6 +281,10 @@ Thumbs (base layer):
     scrolling. Set `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING=n` in
     `nipboard_left.conf`, change both `1000`s to `63`, then flash the left half
     and pair it with the computer again.
+- Encoders while you hold a layer: on Nav, left = next / previous browser tab,
+  right = redo / undo (Ctrl+Y / Ctrl+Z). On Number, left = zoom in / out. To
+  remove one, delete that layer's `sensor-bindings` line in the keymap. These
+  are Windows and Linux shortcuts.
 - Bluetooth profiles 0-4, USB/BLE output, `&studio_unlock`, reset and
   bootloader are on the Configuration layer (hold Enter).
 
