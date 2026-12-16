@@ -76,6 +76,10 @@ diagram for each component.
 | TrackPoint DATA | D6 | P1.00 |
 | TrackPoint RESET | D8 | P1.04 |
 
+D10 and D16 are also the chip's NFC antenna pins. The firmware switches them to
+normal pins (`nfct-pins-as-gpios` in `nipboard.dtsi`). The chip stores that the
+first time it starts, and restarts itself once.
+
 The nice!view pins are the standard nice!view adapter pins for a nice!nano.
 The TrackPoint pins differ from the do52 (D16 clock, D15 data): D6 and D7 are
 high-frequency pins, which the driver's docs recommend because low-frequency

@@ -230,6 +230,13 @@ nice_view_spi: &spi0 {
     cs-gpios = <&pro_micro 1 GPIO_ACTIVE_HIGH>;
 };
 
+// P0.09 (D10, inner thumb) and P0.10 (D16, outer thumb) are the nRF52840's NFC
+// antenna pins. This frees them for normal use, or the thumb keys may not work.
+// It is stored in the chip on first boot, and the chip restarts once by itself.
+&uicr {
+    nfct-pins-as-gpios;
+};
+
 // SPI0 shares its peripheral with I2C0, and D2/D3 are used by the display.
 &pro_micro_i2c {
     status = "disabled";
