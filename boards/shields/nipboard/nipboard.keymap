@@ -23,6 +23,8 @@
  *  - Fixes: J used the left-hand home-row mod (&hml) - now &hmr like K/L/;.
  *    The Game layer's &mkp BSPC / &mkp DEL / &mkp RET sent mouse buttons -
  *    now &kp.
+ *    The home-row mods now also work with the outer column of the other hand:
+ *    a quick F + ' gave f' instead of ".
  *  - New: two rotary encoders (volume / scroll, brightness / track on MEDIA).
  *
  * ZMK Studio is enabled, so any of this can be remapped live.
@@ -42,9 +44,11 @@
 // TrackPoint settings and the &mms runtime-tuning behaviors
 #include "include/mouse_tp.dtsi"
 
-// Key-position groups for the home-row mods (same as the do52)
-#define KEYS_L LT0 LT1 LT2 LT3 LT4 LM0 LM1 LM2 LM3 LM4 LB0 LB1 LB2 LB3 LB4  // left-hand keys
-#define KEYS_R RT0 RT1 RT2 RT3 RT4 RM0 RM1 RM2 RM3 RM4 RB0 RB1 RB2 RB3 RB4  // right-hand keys
+// Key-position groups for the home-row mods. Holding a mod and quickly
+// tapping a key on the other hand gives the modifier; a key missing from the
+// lists gives two plain taps instead. All 18 keys of each hand are listed.
+#define KEYS_L LT0 LT1 LT2 LT3 LT4 LT5 LM0 LM1 LM2 LM3 LM4 LM5 LB0 LB1 LB2 LB3 LB4 LB5  // left-hand keys
+#define KEYS_R RT0 RT1 RT2 RT3 RT4 RT5 RM0 RM1 RM2 RM3 RM4 RM5 RB0 RB1 RB2 RB3 RB4 RB5  // right-hand keys
 // Thumb-operated keys: thumbs, encoder presses and both 5-way switches
 #define THUMBS LH1 LH0 RH0 RH1 LEC REC LJ_LEFT LJ_DOWN LJ_PRESS LJ_UP LJ_RIGHT RJ_LEFT RJ_DOWN RJ_PRESS RJ_UP RJ_RIGHT
 
