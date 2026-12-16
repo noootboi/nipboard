@@ -249,7 +249,13 @@ Thumbs (base layer):
 | Left encoder press | Esc | Function |
 | Right encoder press | Delete | Media |
 
-- Hold **Space + Backspace** together for the Symbol layer.
+- Hold **Space + Backspace** together for the Symbol layer, in either order.
+  Space + Tab works too.
+  - `)` is on the Backspace key there, so hold Space + Tab to type it. Or hold
+    Space and F (Shift), then tap Backspace: that is Shift + 0.
+  - 0 (hold Space, tap Backspace) and ] (hold Backspace or Tab, tap Space) are
+    typed when you let go of the key. Holding the key opens Symbol instead of
+    repeating. To repeat one, tap it, then press it again within 0.25 s and hold.
 - Left 5-way: arrows, press = Print Screen. Right 5-way: Home / Page Down /
   Insert / Page Up / End (same as the do52 DPADs).
 - Game layers: on the Media layer, the left outer pinky column switches them.

@@ -19,7 +19,9 @@
  *    On NUMBER and SYMBOL the right inner thumb and the right encoder press
  *    swap, so 0 and ) stay on a thumb (the do52's July layout kept those).
  *  - Hold Space (NUMBER) and Backspace (NAVIG) together for SYMBOL, which
- *    the do52 could not reach from its base layer.
+ *    the do52 could not reach from its base layer. ZMK looks up the second
+ *    key after the first one's layer is on, so each key also has to hold its
+ *    own layer there: &tl NAVIG NUMBER_0 on NUMBER, &tl NUMBER RBKT on NAVIG.
  *  - Fixes: J used the left-hand home-row mod (&hml) - now &hmr like K/L/;.
  *    The Game layer's &mkp BSPC / &mkp DEL / &mkp RET sent mouse buttons -
  *    now &kp.
@@ -183,7 +185,7 @@
    &trans            &kp HOME      &kp PG_UP   &kp PG_DN    &kp END           &trans                &trans          &kp RA(GRAVE) &kp RA(SQT)  &trans          &trans          &trans
    &trans            &kp LEFT      &kp UP      &kp DOWN     &kp RIGHT         &caps_word            &trans          &kp LSHIFT    &kp LCTRL    &kp LALT        &kp LMETA       &trans
    &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &kp RALT        &trans          &trans
-                                                            &kp LBKT          &kp RBKT              &trans          &trans
+                                                            &kp LBKT          &tl NUMBER RBKT       &trans          &trans
    &trans            &trans        &trans      &trans       &trans
    &trans            &trans        &trans      &trans       &trans
    &caps_word        &trans
@@ -197,7 +199,7 @@
    &trans            &kp LBRC      &kp LBKT    &kp RBKT     &kp RBRC          &trans                &kp GRAVE       &kp NUMBER_7  &kp NUMBER_8 &kp NUMBER_9    &kp EQUAL       &kp F12
    &trans            &kp LMETA     &kp LALT    &kp LCTRL    &kp LSHIFT        &trans                &kp EQUAL       &kp NUMBER_4  &kp NUMBER_5 &kp NUMBER_6    &kp SQT         &trans
    &trans            &trans        &kp RALT    &trans       &trans            &trans                &kp MINUS       &kp NUMBER_1  &kp NUMBER_2 &kp NUMBER_3    &kp BSLH        &trans
-                                                            &trans            &trans                &kp NUMBER_0    &kp MINUS
+                                                            &trans            &trans                &tl NAVIG NUMBER_0  &kp MINUS
    &trans            &trans        &trans      &trans       &trans
    &trans            &trans        &trans      &trans       &trans
    &trans            &kp AT
