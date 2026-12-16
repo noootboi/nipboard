@@ -163,10 +163,20 @@ The nice!view uses the OLED-style header plus one extra pin:
   [T430 pinout photo](https://deskthority.net/wiki/TrackPoint_Hardware), so
   check with a multimeter before you connect power.
 - **Reset:** the driver resets the TrackPoint through D8 at start-up
-  (`rst-gpios` in `nipboard-ps2.dtsi`). No reset circuit is needed.
+  (`rst-gpios` in `nipboard-ps2.dtsi`). No reset circuit is needed. About 1 s
+  after the board starts, D8 goes to 3.3 V for 0.6 s, then stays at 0 V.
+- **If it isn't found:** the driver tries 10 times over about 45 seconds, then
+  gives up until that half restarts. After fixing a wire, press the reset
+  button.
 - **Pull-ups:** the driver uses CLK and DATA without the nRF's internal
   pull-ups (same as the do52). If your module doesn't pull CLK and DATA up to
-  VCC itself, add a pull-up resistor on each.
+  VCC itself, add a 4.7 kΩ resistor from each to VCC.
+- **Supply:** use VCC (3.3 V), never RAW, which carries the battery or USB
+  voltage. The nRF's pins can't take 5 V, and a module powered from RAW could
+  put it on CLK and DATA. The controller chip on the T430 module
+  (PTPM754) is [specified for 5 V](https://github.com/alonswartz/trackpoint/blob/master/datasheets/tpm754.pdf),
+  so 3.3 V is outside its datasheet. The driver's author uses a T430 module
+  with this driver, but test yours on a breadboard before you build it in.
 - **Direction:** the two TrackPoints are mounted mirrored. If one moves the
   wrong way, change the `INPUT_TRANSFORM_*` flags in that TrackPoint's
   listener (`tp_left_listener` / `tp_right_listener` in

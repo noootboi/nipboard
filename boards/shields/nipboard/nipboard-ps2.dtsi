@@ -10,7 +10,9 @@
  * to the central through &tp_right_split (see nipboard.dtsi).
  *
  * The driver does the TrackPoint's power-on reset through RESET, so no RC
- * circuit is needed. See WIRING.md.
+ * circuit is needed. RESET is active high: about 1 s after the board starts,
+ * the driver holds it high for 600 ms, then keeps it low. It always does it
+ * that way round and ignores the polarity flag on the pin. See WIRING.md.
  */
 
 #include <dt-bindings/pinctrl/nrf-pinctrl.h>

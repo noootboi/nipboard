@@ -46,7 +46,10 @@ All GND pins are joined on the board, so use whichever is closest. There is only
 ![TrackPoint wiring](images/wiring/trackpoint.svg)
 
 - The pad order comes from a photo of a T430 module. Check GND and VCC with a multimeter before you connect power.
-- **Pull-ups:** with nothing powered, measure the resistance from VCC to DATA and from VCC to CLK. Around 10 kΩ or less means the module has pull-ups. If it reads open, add the two 4.7 kΩ resistors.
+- **Pull-ups:** with nothing powered, measure the resistance from VCC to DATA and from VCC to CLK. Around 10 kΩ or less means the module has pull-ups. If it reads much higher, or open, add the two 4.7 kΩ resistors.
+- **Power it from VCC, never RAW.** RAW carries the battery or USB voltage, and 5 V on CLK or DATA can damage the nice!nano.
+- **Test each module on a breadboard first.** VCC is 3.3 V, but the chip on the T430 module is specified for 5 V. The driver's author uses a T430 module with it, so it should work, but the datasheet doesn't promise it.
+- With the firmware running, RESET goes to 3.3 V for 0.6 s about a second after start-up, then stays at 0 V. If it stays high, the TrackPoint can't start.
 
 ## Encoder
 
