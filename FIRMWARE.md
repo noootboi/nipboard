@@ -197,7 +197,8 @@ by 10, the one below (]) lowers it by 10. It starts at 128 and stops at 8 and
 - **Right TrackPoint:** these keys don't change it. Key bindings like this one
   run on the left half, which only controls its own TrackPoint.
 - **After a restart:** the left one keeps its value. It is saved 60 seconds
-  after you last press one of these keys, so leave the keyboard on until then. Flashing new firmware doesn't clear it.
+  after you last press one of these keys, so leave the keyboard on until then.
+  Flashing new firmware doesn't clear it.
 - **To go back to 128:** press the other key the same number of times. Flashing
   `settings_reset` also clears it, but wipes the pairing too.
 
@@ -251,6 +252,10 @@ Thumbs (base layer):
 - Hold **Space + Backspace** together for the Symbol layer.
 - Left 5-way: arrows, press = Print Screen. Right 5-way: Home / Page Down /
   Insert / Page Up / End (same as the do52 DPADs).
+- Game layers: on the Media layer, the left outer pinky column switches them.
+  The home-row key turns Game Mouse on or off, the bottom key does the same for
+  Game, and the top key goes back to Base. From Base, hold Delete for Media.
+  From either game layer, hold Tab.
 - Encoders: left = volume, right = mouse wheel. On the Media layer: left =
   screen brightness, right = previous / next track.
 - Bluetooth profiles 0-4, USB/BLE output, `&studio_unlock`, reset and

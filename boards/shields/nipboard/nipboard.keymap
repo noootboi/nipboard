@@ -25,6 +25,9 @@
  *    now &kp.
  *    The home-row mods now also work with the outer column of the other hand:
  *    a quick F + ' gave f' instead of ".
+ *    On Game Mouse, holding Tab now gives MEDIA, as on Game. It was SYMBOL,
+ *    which ZMK switches off again at once (see conditional_layers below), so
+ *    no key led back to the base layer.
  *  - New: two rotary encoders (volume / scroll, brightness / track on MEDIA).
  *
  * ZMK Studio is enabled, so any of this can be remapped live.
@@ -103,6 +106,9 @@
         };
     };
 
+    // ZMK turns SYMBOL on only while NUMBER and NAVIG are both on, and turns it
+    // off at once if a key activates it directly. So don't bind &mo, &tl, &tog
+    // or &to to SYMBOL.
     conditional_layers {
         compatible = "zmk,conditional-layers";
 
@@ -157,7 +163,7 @@
    &kp LBKT          &kp Q         &kp W       &kp E        &kp R             &kp T                 &kp Y           &kp U         &kp I        &kp O           &kp P           &kp EQUAL
    &kp RBKT          &kp A         &kp S       &kp D        &kp F             &kp G                 &kp H           &kp J         &kp K        &kp L           &kp SEMI        &kp SQT
    &kp LSHFT         &kp Z         &kp X       &kp C        &kp V             &kp B                 &kp N           &kp M         &kp COMMA    &kp DOT         &kp FSLH        &kp BSLH
-                                                            &tl SYMBOL TAB    &kp SPACE             &mkp LCLK       &mkp RCLK
+                                                            &tl MEDIA TAB     &kp SPACE             &mkp LCLK       &mkp RCLK
    &kp LEFT          &kp DOWN      &kp BSPC    &kp UP       &kp RIGHT
    &kp HOME          &kp PG_DN     &kp INS     &kp PG_UP    &kp END
    &kp ESC           &mkp MCLK
