@@ -16,18 +16,12 @@ nipboard is a wireless split keyboard. Only the left half is modelled so far. Th
 
 ## Where things are
 
-The repo is `noootboi/nipboard` and is public. None of the branches are merged, and no pull requests are open.
+The repo is `noootboi/nipboard` and is public. Everything is in `main`, which is the only branch. The earlier `trackpoint-mount`, `zmk-firmware` and `component-models` branches are all in its history. On the owner's PC the repo is at `C:\nipboard v2\nipboard`.
 
-| Branch | Head | What it holds |
-| --- | --- | --- |
-| `main` | 1feb178 | The FreeCAD 26.3 model, print STLs, the STEP and renders |
-| `trackpoint-mount` | e6067e1 | Trackpoint posts and screw holes in the case |
-| `zmk-firmware` | d30e32f | ZMK firmware for both halves. Branched from `trackpoint-mount`. CI passes. |
-| `component-models` | d564b60 | Component models in the CAD and the fit check. Branched from `zmk-firmware`, so it contains everything above. **Latest.** |
+Key files:
 
-Key files on `component-models`:
-
-- `cad/nipboard_left.FCStd`: the model (plate `Body`, case `Body001`, and the `Params` spreadsheet). It needs FreeCAD 26.3 or newer.
+- `cad/nipboard_left.FCStd`: the original version (plate `Body`, case `Body001`, and the `Params` spreadsheet). It needs FreeCAD 26.3 or newer.
+- `cad/nipboard_left_bezel.FCStd`: the display bezel version, made from a copy of the original. It has its own plate, case, bezel and encoder knob. The two versions' plates and cases are not interchangeable.
 - `cad/parts/README.md`: where each component model comes from and its licence.
 - `README.md`: the hardware, the Params cells, the trackpoint mount, the components, the fit-check table and open checks.
 - `FIRMWARE.md`: versions, flashing, the pin map, wiring and the keymap.
@@ -43,8 +37,20 @@ Key files on `component-models`:
   - A 0.4 mm locating recess and a wire hole for the tented 5-way.
   - Trackpoint posts in the case (`TPM_*`).
 - Fixed the front ledge (`Pad011`), which pushed 1.2 mm into the plate.
+- Lowered the encoder support block (`Pad012`, length 4.3 → 2.9) in both versions. Its top is now at z −6.6.
 
-### Components (`component-models`)
+### Display bezel version
+
+All of this is in `cad/nipboard_left_bezel.FCStd`. README "Display bezel version" has the dimensions and the Params cells.
+
+- `DisplayBezelRelieved` is the bezel to print. `DisplayBezel` is the shape before the knob cutout, and is fixed geometry with no sketches.
+- The bezel presses into slots in the plate (`BezelPlateSlots`) and the case wall (`BezelWallSlots`), with 0.05 mm clearance per side.
+- The plate screw holes are suppressed, not deleted: `Pocket002`, `Pocket003`, `Pocket013` and `Pocket014` in the plate, and `Pocket015` and `Pocket016` in the case. `PlateLedge` supports the plate instead.
+- `PryNotch` and `PryClearance` give a screwdriver room to lift the plate.
+- `EncoderKnob` is the knob. The encoder axis moved to `Enc_X`/`Enc_Y` (113.99, −7.197).
+- Nothing has been test-printed.
+
+### Components
 
 The models sit in the group "Components (reference models, not printed)".
 
@@ -68,7 +74,7 @@ The models sit in the group "Components (reference models, not printed)".
 - Re-exported the case STL and the STEP, and made 10 new or updated renders.
 - Ran an interference and clearance check on every part. The findings are in README "Fit check".
 
-### Firmware (`zmk-firmware`)
+### Firmware
 
 - Pinned versions:
   - ZMK v0.3 (Zephyr 3.5).
@@ -90,7 +96,8 @@ The models sit in the group "Components (reference models, not printed)".
 - **Trackpoint module mounted on the case floor**, with the stick extended up through the plate. The owner's words were "extend out from the bottom of the case", which I read this way.
 - **T460s as the reference trackpoint.** It is the common DIY part. To make it fit flat, the post angle and height were changed (see "Components" above).
 - **nice!nano components facing down.** This is the usual way to mount it under a nice!view. With the Mill-Max low-profile socket stack (3.88 mm, measured from a real build), that puts the nano underside at `Nano_Z` 4.18.
-- **EC11 clamped with its frame against the plate underside.** This is how it actually mounts, and it is what shows that the support block is 1.3 mm too tall.
+- **EC11 clamped with its frame against the plate underside.** This is how it actually mounts, and it is what showed that the support block was 1.3 mm too tall. The block has since been lowered.
+- **Bezel flush with the case, pressed in, no plate screws.** This is the design the owner went with. The pry notch was added at the owner's request.
 - **Keycap notches are not cut in CAD.** The KLP STEP files have self-intersecting surfaces, so OCCT booleans on them give wrong volumes. A keep-out cylinder marks the area instead.
 - **Choc-size caps on the thumbs.** Two 18 mm caps overlap by up to 1.5 mm at the thumb spacing; the Choc-size caps leave a 0.2 mm gap.
 - **Firmware pinned to ZMK v0.3.** ZMK `main` moved to Zephyr 4.1 and renamed the board.
@@ -100,16 +107,18 @@ The models sit in the group "Components (reference models, not printed)".
 ### Waiting on the owner
 
 1. Should these fit-check fixes go into the CAD?
-   - Lower the EC11 support block (`Pad012`) top from z −5.2 to about −6.6. The EC11 pins also reach 0.7 mm into the floor, so they need trimming by about 1 mm.
    - Lower the USB-C notch floor from z 3.0 to about 2.4. Raising `Nano_Z` with taller sockets is the alternative.
    - Pocket the plate underside around each switch cutout: about 15.5 mm square and 1.1 mm deep, leaving a 1.2 mm web so the Choc V2 clips latch. This needs checking with one real switch first, because I found no source for the pocket method.
 2. Fix the owner's do52 `zmk-config`? This was offered but not answered.
    - It tracks unpinned ZMK `main`, which breaks `nice_nano_v2`.
    - Its `yk_do52pro.conf` is in the shield folder, where it never loads.
-3. Merge the branches or open pull requests. Nothing is merged yet.
+3. Widen the sleeve of the trackpoint stem extension from 3.6 mm to 5 mm? The current one leaves only about 0.25 mm of wall at the corners of the 2.2 mm square stick. This was offered but not answered. Check the clearance to the switches first.
+4. How far does the owner's EC11 move when pressed? The knob has a 1 mm gap to the plate, which suits about 0.5 mm of travel. With 1.5 mm of travel, `Knob_Base` needs to be about `Plate_T` + 2.
 
 ### Remaining work
 
+- Test-print the bezel and plate to check the press fit before printing the case.
+- Trim the EC11 legs and pins by about 1 mm when building. They reach 0.7 mm into the case floor.
 - Cut the corners of the four keycaps around the trackpoint (F, G, V, B) back to a 4.75 mm radius. This has to be done in a mesh tool or a slicer, or from KLP's own source files.
 - Model the power switch and reset button. Their case cutouts exist, but no part models are placed.
 - Check the JST pair against the owner's real connector.
@@ -129,3 +138,4 @@ The models sit in the group "Components (reference models, not printed)".
   - `Part::Cut` fails on the KLP keycap shapes.
   - A full BOP self-check on the threaded EC11 takes more than 15 minutes.
   - In 26.3, a two-sided Pad swaps `Length` and `Length2`.
+  - In the bezel file, `Binder002` is hidden on purpose. With the screw holes suppressed it copies the whole plate, which draws a yellow overlay. If the holes are switched back on, its three edges need picking again.
