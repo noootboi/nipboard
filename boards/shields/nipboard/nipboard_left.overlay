@@ -39,6 +39,19 @@
 };
 
 /*
+ * Point and scroll at once: on the MOUSE layer the right TrackPoint moves the
+ * pointer and the left one scrolls. Set this to 0 to make both move the
+ * pointer. Both always scroll on the SCROLL_TP layer.
+ */
+#define LEFT_TP_SCROLLS_ON_MOUSE 1
+
+#if LEFT_TP_SCROLLS_ON_MOUSE
+#define LEFT_TP_SCROLL_LAYERS SCROLL_TP MOUSE  // the first match is used, so "mouse" below is skipped
+#else
+#define LEFT_TP_SCROLL_LAYERS SCROLL_TP
+#endif
+
+/*
  * TrackPoint listeners, both on the central.
  *
  * Same behaviour as the yk_do52pro trackpoint_listener: the TrackPoint is
@@ -56,7 +69,7 @@
         input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>, <&zip_xy_scaler 0 1>;
 
         scroller {
-            layers = <SCROLL_TP>;
+            layers = <LEFT_TP_SCROLL_LAYERS>;
             input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>,
                                <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT)>,
                                <&zip_xy_scaler 1 8>,
