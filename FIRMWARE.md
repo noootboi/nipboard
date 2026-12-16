@@ -141,6 +141,11 @@ The nice!view uses the OLED-style header plus one extra pin:
 | DATA | D15 |
 | RESET | reset circuit (below) |
 
+- **Pads:** on the Lenovo T430 module, with the pads at the bottom edge and the
+  stick facing you, they are GND, DATA, CLK, RESET and VCC from the left. The
+  last three pads aren't labelled. This comes from the
+  [T430 pinout photo](https://deskthority.net/wiki/TrackPoint_Hardware), so
+  check with a multimeter before you connect power.
 - **Reset:** there is no free pin, so each TrackPoint needs a power-on-reset
   RC circuit, as on the do52. Build it as described in
   [alonswartz/trackpoint: Create the reset circuit](https://github.com/alonswartz/trackpoint#2-create-the-reset-circuit-rc).

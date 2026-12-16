@@ -4,7 +4,7 @@ Everything here is a starting point. Nothing has been printed yet. The numbers c
 
 The settings are for a **Bambu Lab A1 with a 0.4 mm nozzle**. Every part fits the A1 bed (256 x 256 mm, from the A1 spec). The largest part is the case, at 153.1 x 104.3 x 20.5 mm. The plate is 149.1 x 100.3 x 2.3 mm.
 
-**Measure your parts before printing a case.** The trackpoint posts and board reliefs fit a Lenovo T460s module. With a different module, the case needs changes first. The sleeve, bezel, plate and knob can be printed now.
+**Measure your parts before printing a case.** The trackpoint posts fit a Lenovo T430 module. Its outline in the model comes from photos, so check yours against the table below. The sleeve, bezel, plate and knob can be printed now.
 
 ## Which parts go together
 
@@ -24,7 +24,7 @@ The right half uses the same names with `right` in place of `left`, plus `stl/ni
 ### 1. Trackpoint extension (both versions)
 
 - **File:** `stl/nipboard_left_trackpoint_extension.stl`
-- **Orientation:** as exported, sleeve on the bed. It is 15.5 mm tall.
+- **Orientation:** as exported, sleeve on the bed. It is 14.7 mm tall.
 - **Material:** resin is best, because the 2.3 mm square hole has to be accurate.
 - **Starting settings:** resin, 0.05 mm layers. FDM on the A1 with 0.4 mm nozzle: 0.12 mm layers, 3 walls, 30% infill, no supports.
 - **Marginal on FDM:** the 5 mm sleeve has a 2.3 mm square bore and only 0.87 mm of wall at the corners. Two 0.4 mm walls fill that, so the bore can close up. Resin is the safer choice.
@@ -75,7 +75,11 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 | JST pair | Mated length | 12.7 mm | None: the holder is open at both ends. The step between the two slots sets the position | | Nothing to change |
 | JST polarity | Which lead is +, with a multimeter | Not in the model | Battery + to nice!nano B+ | | Clone packs are often reversed. Swap the plug before you connect |
 | EC11 | Push travel | 1.0 mm gap under the knob (`Knob_Base` = `Plate_T` + 1) | Under 1.0 mm | | Raise `Knob_Base` to `Plate_T` + 2 (bezel only) |
-| Trackpoint module | Hole spacing | 19.5 mm (`TPM_Spacing`) | 19.5 mm for T460s | | Change `TPM_Spacing`, and `TPM_Angle` if needed |
+| Trackpoint module | Spacing of the two holes level with the stick | 19 mm (`TPM_Spacing`) | 19 mm for T430 | | Change `TPM_Spacing` |
+| Trackpoint module | Board, from the stick's centre to each side edge | 15.8 mm and 13.2 mm | Under 16.5 mm | | Turn the posts a few degrees with `TPM_Angle` |
+| Trackpoint module | Depth below the bracket's underside, with the cable | 1.0 mm (assumed) | Under 3.0 mm, the post height | | Raise `TPM_PostH`. The stick rises with it, so the extension's sleeve has to get shorter |
+| Trackpoint module | Bracket's underside to the top of the stick | 5.0 mm | 4.8 to 5.2 mm | | Change `TPM_PostH` by the difference |
+| Trackpoint stick | Height of the 2.2 mm square part | 2.5 mm | At least 2.2 mm. Photos show a wider collar at its base | | Shorten the sleeve in `TrackpointExtension` |
 | Trackpoint stick | Square size | 2.2 mm (sleeve bore 2.3 mm) | Under 2.3 mm | | The bore has no Params cell. Edit `TrackpointExtension` |
 | Power switch | Body | 8.7 x 3.7 mm pocket (model) | 8.7 x 3.7 mm | | The pocket has no Params cell. Edit the case sketch |
 | Reset button | Body | 6.5 x 6.5 mm pocket (model) | 6.5 x 6.5 mm | | Same as above |

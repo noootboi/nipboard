@@ -10,8 +10,7 @@
 | Keycaps, KLP Lamé | `STEP/MX Stem + MX Size/MX_Stem_MX_Size_Saddle.step`, `MX_Stem_MX_Size_Saddle_Tilted.step` and `MX_Stem_MX_Size_Saddle_Homing.step`; `STEP/MX Stem + Choc Size/MX_Stem_Choc_Size_Saddle.step` | [braindefender/KLP-Lame-Keycaps @ 3caf62e](https://github.com/braindefender/KLP-Lame-Keycaps/tree/3caf62e1c61e7dacdc04fd7d99e9c9c829dc0945) | braindefender, CC BY-SA 4.0 | `Src_KLP_saddle`, `Src_KLP_tilted`, `Src_KLP_homing` and `Src_KLP_chocsize`, plus 20 links `KC_*` in group "Keycaps" |
 | nice!nano v2 | `3d_models/Nice_Nano_V2.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `NiceNano` in group "Controller", with `NanoSocketL`, `NanoSocketR` and `NanoPins` |
 | nice!view | `3d_models/Nice_View.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `NiceView` in group "Display", with `ViewSocket`, `ViewHeader` and `ViewPins` |
-| Lenovo T460s trackpoint module (red) | `3d_models/trackpoint/TP_Red_T460S_screw_mount_z_offset_-2.0_pcb_+0.0.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `TrackpointModule` in group "Trackpoint" |
-| T460s red trackpoint cap | `3d_models/trackpoint/TP_Cap_Red_T460S.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `TrackpointCap` |
+| T430 trackpoint cap | `3d_models/trackpoint/TP_Cap_Green_T430.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `TrackpointCap` |
 | EC11 rotary encoder, push switch, 15 mm shaft | `Extras/ScottoKicad/3dmodels/ScottoKeebs_Scotto.3dshapes/EC11.step` | [joe-scotto/scottokeebs @ 49c7102](https://github.com/joe-scotto/scottokeebs/tree/49c7102752b062a94b3378fcd132633b5dd2605d) | Joe Scotto (ScottoKeebs), CC BY-NC-SA 4.0 | `EC11` in group "Rotary encoder" |
 
 The right-half files (`cad/nipboard_right.FCStd` and `cad/nipboard_right_bezel.FCStd`) hold the same shapes. Their right-hand copies end in `_R` and are links to the left ones, moved and rotated but not mirrored. The keycap meshes in `stl/keycaps/` are modified copies. See the README there.
@@ -38,8 +37,25 @@ These have no third-party source:
 - `FiveWaySwitch`: a 10 × 10 × 2.5 mm body with a 3.5 mm stick, sitting in the bezel pocket.
 - The sockets, pins and header (`NanoSocketL`, `NanoSocketR`, `NanoPins`, `ViewSocket`, `ViewHeader`, `ViewPins`).
 - `TrackpointExtension`: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the plate, and a 2.2 mm square pin for the cap.
+- `TrackpointModule`: a Lenovo T430 module, made by `cad/scripts/set_trackpoint_t430.py`. See the next section.
 - `PowerSwitch` (SS12D00 slide switch) and `ResetButton` (6 × 6 mm tactile): nominal models, made by `cad/scripts/add_switches.py`.
 - `TrackpointKeepOut`.
+
+### Trackpoint module (Lenovo T430)
+
+No exact drawing or 3D model of this module was found, so the model is put together from these sources:
+
+| Dimension | Value (mm) | Source |
+|---|---|---|
+| Mounting holes, either side of the stick | 19 apart, M2 thread | Measured by [hbar on deskthority](https://deskthority.net/viewtopic.php?t=11353), on a module listed as "apparently" for the W530, T530, T430, T430s and X230 |
+| Four more threaded holes | 20.9 apart, about 3.5 and 9.5 from the line of the first two | Same |
+| Underside of the bracket to the top of the stem | 5.0, of which 2.5 is bracket and platform | [infused-kim/kb_trackpoint_extension](https://github.com/infused-kim/kb_trackpoint_extension), `green_t430` |
+| Stem | 2.2 square | Same |
+| Bracket width | 25.5 | [infused-kim/kb_ergogen_fp](https://github.com/infused-kim/kb_ergogen_fp), T430 footprint. Both photos agree |
+| Bracket length, board outline (29.0 × 15.7) and its position | | Scaled from two photos, using the 19 mm holes: the [T430 pinout photo](https://deskthority.net/wiki/TrackPoint_Hardware) and hbar's. They agree to about 0.4 mm |
+| Thickness of the bracket (0.6), the board (1.0) and the chips (1.2) | | **Assumed.** Not found anywhere |
+
+The T430 footprint's own outline puts the bracket about 2 mm further from the board than both photos show. The model follows the photos.
 
 ## How they're placed
 
@@ -51,8 +67,8 @@ z = 0 is the underside of the plate. Placements are driven by these cells of the
 | `Nano_Z` | 4.18 | Underside of the nice!nano PCB. It is the recess floor (0.3) plus the 3.88 mm stack of Mill-Max 315 low-profile sockets and 3320 pins. |
 | `View_Z` | 7.3 | Underside of the nice!view PCB: a 5 mm socket plus a 2 mm header. |
 | `TP_X`, `TP_Y` | | Trackpoint stick axis. Sets the position of the module, extension, cap and keep-out. |
-| `TPM_Spacing` | 19.5 | Distance between the module's mounting holes (the T460s hole spacing). |
-| `TPM_Angle`, `TPM_PostH` | −49, 3.5 | Module rotation and post height. Chosen so the module's flex and controller board lie flat under the nice!nano without touching anything. The right half uses 104.5. |
+| `TPM_Spacing` | 19 | Distance between the module's mounting holes (the T430 hole spacing). |
+| `TPM_Angle`, `TPM_PostH` | 0, 3 | Module rotation and post height. At 0 the module sits square to the case on both halves, with its board toward the thumb keys. |
 | `TPM_CapTop` | 12 | Top of the trackpoint cap. The extension length follows from it. |
 | `TPM_NotchR` | 4.75 | Radius of the trackpoint keep-out cylinder. |
 | `FW_X`, `FW_Y`, `FW_Aim`, `FW_RecessDepth` | | Position, stick direction and pocket depth of the 5-way switch. |
@@ -65,7 +81,7 @@ z = 0 is the underside of the plate. Placements are driven by these cells of the
 
 The `.FCStd` file embeds copies of these shapes, so their licences apply to it:
 
-- The nice!nano, nice!view, trackpoint module, trackpoint cap and EC11 models are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They may only be shared non-commercially and under the same licence.
+- The nice!nano, nice!view, trackpoint cap and EC11 models are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They may only be shared non-commercially and under the same licence.
 - The KLP Lamé keycap shapes are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - The Choc V2 switch model is [MIT](https://opensource.org/license/mit).
 

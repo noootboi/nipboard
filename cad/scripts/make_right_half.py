@@ -10,7 +10,7 @@ The right half is the mirror of the left across the world plane x = 0.
   proper rotation + shift that equals "mirror in x" for a part with a symmetry plane:
   R = M o Q, where Q reflects the part in its own vertical symmetry plane and M is x -> -x.
   The plane is found numerically; the leftover mismatch is written to the report.
-* The T460s trackpoint module is not symmetric. It is placed on the mirrored posts,
+* The T430 trackpoint module is not quite symmetric. It is placed on the mirrored posts,
   either way round (Params.TPM_FlipR = 0 or 180).
 
 Run (from Bash):
@@ -19,7 +19,7 @@ Environment:
   NIP_SRC_DIR    folder holding nipboard_left.FCStd and nipboard_left_bezel.FCStd (default: ../ of this script)
   NIP_OUT_DIR    folder for nipboard_right*.FCStd (default: the same folder as the left files' repo, cad/)
   NIP_STL_DIR    folder for the STLs (default: repo stl/); NIP_STL=0 skips STL export
-  NIP_TPM_ANGLE  value of Params.TPM_Angle written into the right files (default 104.5, see below)
+  NIP_TPM_ANGLE  value of Params.TPM_Angle written into the right files (default 0, see below)
   NIP_TPM_FLIP   Params.TPM_FlipR, 0 or 180 (default 0)
   NIP_FIT_CACHE  optional json file to cache the symmetry fits between runs
 In the FreeCAD GUI, to rebuild a right file yourself:
@@ -28,8 +28,7 @@ In the FreeCAD GUI, to rebuild a right file yourself:
 About TPM_Angle. The module's two posts lie on a line through the stick axis. In the left
 master the line has angle Params.TPM_Angle. The mirrored line has angle 180 - TPM_Angle,
 which is the same line as -TPM_Angle. The real module on the right sits at yaw
--(TPM_Angle + 90) (+ TPM_FlipR). The default angle is the one found by the search in
-the report; the left file keeps its own angle.
+-TPM_Angle (+ TPM_FlipR). The T430 module fits both halves at 0, square to the case.
 """
 import json
 import math
@@ -274,11 +273,11 @@ def make_right_half(doc, tpm_angle=None, flip=None, verbose=True):
         P.set("C%d" % r, "Right half only: extra turn of the real trackpoint module on the mirrored posts (deg): 0 or 180. The module is not symmetric, so it fits the two posts two ways")
     elif flip is not None:
         P.set(cell, str(flip))
-    for n in ("BoardReliefBack", "BoardReliefRight"):  # made for the left post angle, not needed here
+    for n in ("BoardReliefBack", "BoardReliefRight"):  # made for the T460s board, not needed here
         o = doc.getObject(n)
         if o is not None:
             o.Suppressed = True
-    P.set("C" + ca[1:], "Trackpoint post line angle in the LEFT master (deg). The right half is its mirror (line angle 180 - this); the real module on the right is at yaw -(this + 90) + TPM_FlipR")
+    P.set("C" + ca[1:], "Trackpoint post line angle in the LEFT master (deg). The right half is its mirror (line angle 180 - this); the real module on the right is at yaw -this + TPM_FlipR")
     doc.recompute()
 
     before = [o for o in doc.Objects]
@@ -378,8 +377,8 @@ def make_right_half(doc, tpm_angle=None, flip=None, verbose=True):
     tm = getobj("TrackpointModule")
     if tm is not None:
         link_to(tm, "TrackpointModule_R", _label_right(tm.Label), App.Placement(), False, {
-            "Placement": "placement(vector(-Params.TP_X; Params.TP_Y; Params.TPM_PostH - 9.5 + 4.2); "
-                         "rotation(vector(0; 0; 1); -(Params.TPM_Angle + 90) + Params.TPM_FlipR))"})
+            "Placement": "placement(vector(-Params.TP_X; Params.TP_Y; Params.TPM_PostH - 9.5); "
+                         "rotation(vector(0; 0; 1); -Params.TPM_Angle + Params.TPM_FlipR))"})
     tc = getobj("TrackpointCap")
     if tc is not None:
         link_to(tc, "TrackpointCap_R", _label_right(tc.Label), App.Placement(), False, {
@@ -583,7 +582,7 @@ def main():
     src_dir = os.environ.get("NIP_SRC_DIR", os.path.join(REPO, "cad"))
     out_dir = os.environ.get("NIP_OUT_DIR", os.path.join(REPO, "cad"))
     stl_dir = os.environ.get("NIP_STL_DIR", os.path.join(REPO, "stl"))
-    ang = float(os.environ.get("NIP_TPM_ANGLE", "104.5"))
+    ang = float(os.environ.get("NIP_TPM_ANGLE", "0"))
     flip = float(os.environ.get("NIP_TPM_FLIP", "0"))
     cache = os.environ.get("NIP_FIT_CACHE")
     if cache and os.path.exists(cache):

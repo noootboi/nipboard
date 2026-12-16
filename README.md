@@ -15,7 +15,7 @@ A wireless split keyboard with a trackpoint. Both halves are modeled. Nothing ha
 - Power switch and reset button on the edge with the USB-C port
 - EC11 rotary encoder under the controller, through a 7 mm hole in the plate
 - Tented 5-way switch next to the thumb keys
-- Lenovo T460s trackpoint module, with its stick extended up between four keys
+- Lenovo T430 trackpoint module, with its stick extended up between four keys
 
 ## Two versions
 
@@ -72,10 +72,10 @@ Each model file has a **Params** spreadsheet. Change a value and the model updat
 | `FW_X`, `FW_Y` | 67, -11 | 5-way position: centre of the bottom-front edge of the switch face, on the plate |
 | `FW_Aim` | -15.5 | Direction the 5-way stick points, in degrees (0 = +X). The default aims at the main thumb key. |
 | `FW_RecessDepth` | 0.4 | Depth of the pocket that locates the 5-way base (mm) |
-| `TPM_Spacing` | 19.5 | Distance between the trackpoint module's two mounting holes (mm). 19.5 suits the Lenovo T460s module. |
-| `TPM_Angle` | -49 | Angle of the line through those holes (deg). At -49 the T460s board fits between the power switch and the right wall. The two board reliefs in the case are fixed, so they don't follow this cell. The right half uses 104.5. |
+| `TPM_Spacing` | 19 | Distance between the trackpoint module's two mounting holes (mm). 19 suits the Lenovo T430 module. |
+| `TPM_Angle` | 0 | Angle of the line through those holes (deg). At 0 the T430 module sits square to the case on both halves, with its board toward the thumb keys. |
 | `TPM_OffAlong`, `TPM_OffAcross` | 0, 0 | Shift of the hole pair from the stick axis, along and across that line (mm) |
-| `TPM_PostH` | 3.5 | Post height above the case floor (mm). The module's underside sits on the posts. |
+| `TPM_PostH` | 3 | Post height above the case floor (mm). The module's underside sits on the posts. |
 | `TPM_PostOD` | 5 | Post outer diameter (mm) |
 | `TPM_HoleDia` | 2.2 | Screw hole through post and floor (mm). 2.2 is M2 clearance. |
 | `TPM_CboreDia`, `TPM_CboreDepth` | 4.2, 2 | Counterbore for the screw heads on the case underside (mm) |
@@ -115,12 +115,12 @@ The bezel's basic shape is fixed. Only its cutout for the knob follows the cells
 
 ![Section through the trackpoint posts](images/render_trackpoint_section.png)
 
-The trackpoint module (a Lenovo T460s in the model) screws to two posts on the case floor, directly under the plate's trackpoint hole. A stem extension carries the stick up through the plate and between the keycaps to the red cap.
+The trackpoint module (a Lenovo T430) screws to two posts on the case floor, directly under the plate's trackpoint hole. A stem extension carries the stick up through the plate and between the keycaps to the red cap.
 
-- The screws go in from under the case through a 1 mm floor and the 3.5 mm post. Use M2 × 6 mm if the bracket holes are threaded, otherwise M2 × 8 mm with a nut on top of the bracket. The heads sit in 4.2 mm counterbores, flush with the underside.
-- The holes are 19.5 mm apart, either side of the stick, to suit the T460s. On the left half the posts are turned to -49°, so the module's flex and controller board lie flat under the nice!nano. Two small reliefs make room for the board: one in the back inner wall (2.9 mm of wall left) and one in the right wall (1.6 mm left). The board clears the case by 0.4 mm, the power switch by 1.0 mm, the JST connector by 2.4 mm and the switches above by 2.5 mm. For a different module, set the `TPM_*` cells to match it.
-- The stem extension (`TrackpointExtension`) has three parts: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the 4 mm plate hole (0.8 mm clearance all round), and a 2.2 mm square pin for the cap. It runs from z -4.5 to 11 and follows `TPM_PostH` and `TPM_CapTop`. A 2.4 mm steel rod with printed or brass end pieces will be stiffer than a printed shaft.
-- The sleeve's 2.3 mm square hole leaves 0.87 mm of wall at the corners, and the top of the sleeve is 1 mm thick. It clears the plate by 1 mm and the switches by 1.7 mm.
+- The screws go in from under the case through a 1 mm floor and the 3 mm post. Use M2 × 5 mm, because the T430's bracket holes are threaded. The heads sit in 4.2 mm counterbores, flush with the underside.
+- The holes are 19 mm apart, either side of the stick. The T430's board is fixed to the bracket, so the module is one rigid piece, about 29 × 31 mm. It sits square to the case with the board toward the thumb keys. In the model it clears the case floor by 2 mm, the switches above by 2.3 mm and the encoder by 3.9 mm (1.3 mm on the right half). The battery's JST leads pass its back corner, so keep them flat.
+- The stem extension (`TrackpointExtension`) has three parts: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the 4 mm plate hole (0.8 mm clearance all round), and a 2.2 mm square pin for the T430 cap. It runs from z -3.7 to 11 and follows `TPM_PostH` and `TPM_CapTop`. A 2.4 mm steel rod with printed or brass end pieces will be stiffer than a printed shaft.
+- The sleeve's 2.3 mm square hole leaves 0.87 mm of wall at the corners, and the top of the sleeve is 0.7 mm thick. It clears the plate by 0.6 mm and the switches by 1.5 mm.
 - The sleeve is too wide for the plate hole. Push the extension onto the stick before you fit the plate, then add the cap from above.
 - The cap top is at z 12, about 1 mm above the highest point of the home-row keycaps. The four keycaps around it (F, G, V, B) need their corners cut back to the red keep-out cylinder (radius 4.75 mm). Print them from `stl/keycaps/`. In the FreeCAD files they're still shown uncut, so the cap overlaps them there.
 
@@ -170,8 +170,7 @@ $env:NIP_RIGHT=1; & "C:\Program Files\FreeCAD 26.3\bin\freecadcmd.exe" cad\scrip
 
 This overwrites the right-half files.
 
-- **Trackpoint posts:** these are not a plain mirror. The trackpoint board sticks out to one side and can't be mirrored, so it would hit the case. `TPM_Angle` is 104.5 in the right-half files. The board then clears the original case by 0.5 mm, and every other part by 2 mm or more.
-- **Bezel case:** has a small extra pocket in the side rib for the corner of the trackpoint board, which leaves a 0.3 mm gap. At least 1.6 mm of outer wall is left there.
+- **Trackpoint module:** the real part can't be mirrored, so its board sits 2.6 mm closer to the encoder than on the left. It still fits with `TPM_Angle` at 0.
 - **Shared parts:** the encoder knob and the trackpoint extension are symmetric, so print the left files again. The 5-way base is not, so use the right-hand file.
 - **Keycaps:** J is the homing key.
 
@@ -200,18 +199,18 @@ Two overlaps in the model aren't real:
 - Added reference models of every component (see [Components in the model](#components-in-the-model)). To fit the T460s trackpoint, the post spacing went from 19 to 19.5 mm, the post angle from -13° to -37.5°, and the post height from 4 to 3.5 mm. The case STL and STEP are updated to match.
 - Lowered the encoder support block by 1.4 mm so the EC11 can sit against the plate. The case STLs and the STEP are updated to match.
 - Turned the left trackpoint posts from -37.5° to -49° and added two reliefs for the board, so it no longer overlaps the power switch. The left case STLs and the STEP are updated to match.
+- Changed the trackpoint module from the Lenovo T460s to the T430: 19 mm post spacing, 0° on both halves and 3 mm posts. The stem extension is now 14.7 mm long and takes the T430 cap. The T460s board reliefs are switched off in the case.
 - Lowered the USB-C notch floor from z 3.0 to 2.4, so a plug centred in the port clears it.
 - Added the [right half](#right-half), models of the [power switch and reset button](#power-switch-and-reset-button), and cut keycaps for the trackpoint.
 - Added the [display bezel version](#display-bezel-version), with its own plate, case, bezel and encoder knob.
 
 ## Still to check
 
-- The trackpoint posts are turned, by a different amount on each half. The firmware only swaps or flips the pointer's axes, so the pointer may move at an angle until a rotation is added.
+- The T430 module's outline in the model is scaled from photos, and its thickness below the bracket is assumed. Measure yours before printing a case (see [PRINTING.md](PRINTING.md#measure-before-printing-the-case)).
 - Each cut keycap has a small opening (about 3.7 × 2 mm) into its hollow underside, on the side facing the trackpoint. The wall next to it is about 0.8 mm.
 - The bezel and knob haven't been test-printed. In the model, the bezel comes within 0.07 mm of the ends of the nice!nano's pins, so trim any that stick up.
 - The plate meets the case walls with no gap, which can be too tight on an FDM printer.
 - The JST pair is a basic model sized to the holder. Check it against your actual connector.
 - The nice!nano is assumed to face components-down (the usual way under a nice!view). If you flip it, its USB-C moves up 1.6 mm, and the nice!view has to go about 1 mm higher.
 - The 1×5 socket recess for the nice!view is 12.65 mm long, while a 5-pin strip is 12.7 mm. It will be a light press fit.
-- Some trackpoint screw counterbores cross the edge of a shallow recess on the case underside: both on the left half, one on the right. Check that they print cleanly.
 - In the CAD preview, the 5-way bezel is shown with its sloped edge at the top. This only affects how the preview looks, not the printed parts.

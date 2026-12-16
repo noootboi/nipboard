@@ -97,9 +97,9 @@ image("render_trackpoint_keycaps.png", src="left", show=ALL - {"bezel", "knob", 
 image("render_trackpoint_counterbores_underside.png", src="left", show={"case"}, size=(1600, 1100),
       cam=dict(kind="ortho", az=0, el=-90, fit=("pt", (87.5, 12.8, -12), 20), margin=0.0), ground=None, ann="counterbores")
 image("render_trackpoint_posts.png", src="left", show={"case", "tp_module", "tp_extension", "jst", "encoder"}, size=(1600, 1100),
-      cam=dict(kind="persp", az=-30, el=52, lens=95, fit=("pt", (92, 19, -4), 27), margin=0.0), ground="auto")
+      cam=dict(kind="persp", az=-30, el=52, lens=95, fit=("pt", (90, 10, -4), 27), margin=0.0), ground="auto")
 image("render_trackpoint_section.png", src="left", show={"plate", "case", "tp_module", "tp_extension", "tp_cap"}, size=(1600, 1100),
-      section=dict(through=TP_AXIS, angle=-49.0 + 90.0), cam=dict(kind="persp", az="section", el=22, lens=100, fit=("pt", (87.5, 12.8, 0), 19), margin=0.0),
+      section=dict(through=TP_AXIS, angle=90.0), cam=dict(kind="persp", az="section", el=22, lens=100, fit=("pt", (87.5, 12.8, 0), 19), margin=0.0),
       ground=None, ann="section")
 image("render_trackpoint_stem_through_plate.png", src="left", show={"plate", "case", "tp_module", "tp_extension", "tp_cap"}, size=(1600, 1100),
       cam=dict(kind="persp", az=-30, el=48, lens=100, fit=("pt", (87.5, 12.8, 3), 17), margin=0.0), ground="auto", translucent={"plate"})
@@ -162,20 +162,20 @@ def ann_tpcaps(ctx):
 
 def ann_counterbores(ctx):
     P = ctx.px
-    return [dict(t="label", text="Screw holes with 4.2 mm counterbores,\n19.5 mm apart (trackpoint posts)",
-                 anchors=[P((93.88, 5.43, -12.5)), P((81.08, 20.15, -12.5))], pos=(800, 160), color="#111", size=30)]
+    return [dict(t="label", text="Screw holes with 4.2 mm counterbores,\n19 mm apart (trackpoint posts)",
+                 anchors=[P((96.98, 12.79, -12.5)), P((77.98, 12.79, -12.5))], pos=(800, 160), color="#111", size=30)]
 
 
 def ann_section(ctx):
     P = ctx.px
-    d = (math.cos(math.radians(-49.0)), math.sin(math.radians(-49.0)))
+    d = (1.0, 0.0)
 
     def at(t, z):
         return P((TP_AXIS[0] + t * d[0], TP_AXIS[1] + t * d[1], z))
-    return [dict(t="label", text="Red cap", anchor=P((TP_AXIS[0], TP_AXIS[1], 10.0)), pos=(1230, 130), color="#333", size=30),
+    return [dict(t="label", text="Trackpoint cap", anchor=P((TP_AXIS[0], TP_AXIS[1], 10.0)), pos=(1230, 130), color="#333", size=30),
             dict(t="label", text="Stem extension\n(sleeve, shaft, pin)", anchor=P((TP_AXIS[0], TP_AXIS[1], 3.0)), pos=(1230, 330), color="#333", size=30),
             dict(t="label", text="Plate, 2.3 mm", anchor=(140, 520), pos=(230, 400), color="#333", size=30),
-            dict(t="label", text="Trackpoint module", anchor=at(-5.0, -5.75), pos=(1270, 560), color="#333", size=30),
+            dict(t="label", text="Trackpoint module", anchor=at(-5.0, -5.2), pos=(1270, 560), color="#333", size=30),
             dict(t="label", text="Post and counterbored screw hole", anchor=(474, 775), pos=(430, 960), color="#333", size=30)]
 
 
