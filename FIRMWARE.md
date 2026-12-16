@@ -256,8 +256,15 @@ Thumbs (base layer):
   The home-row key turns Game Mouse on or off, the bottom key does the same for
   Game, and the top key goes back to Base. From Base, hold Delete for Media.
   From either game layer, hold Tab.
-- Encoders: left = volume, right = mouse wheel. On the Media layer: left =
-  screen brightness, right = previous / next track.
+- Encoders: left = volume, right = mouse wheel, one notch per click (clockwise
+  scrolls down). On the Media layer: left = screen brightness, right =
+  previous / next track.
+  - To scroll more or less per click, change both `1000`s in `scroll_enc` in the
+    keymap: 2000 is two notches, 500 is half.
+  - If one click jumps about 16 notches, the computer doesn't support smooth
+    scrolling. Set `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING=n` in
+    `nipboard_left.conf`, change both `1000`s to `63`, then flash the left half
+    and pair it with the computer again.
 - Bluetooth profiles 0-4, USB/BLE output, `&studio_unlock`, reset and
   bootloader are on the Configuration layer (hold Enter).
 
