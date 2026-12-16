@@ -173,7 +173,7 @@ def check(path):
     got, left_on = read_log(path)
     todo = events()
     assert len(got) - 1 == len(todo), f"{len(got) - 1} key events in the log, expected {len(todo)}"
-    at, bad = 1, 0
+    at, bad = 1, []
     for name, do, expect in CASES:
         n = len(do.split()) // 2 + 1
         result = " ".join(w for words in got[at:at + n] for w in words)
@@ -181,12 +181,16 @@ def check(path):
         ok = result == expect and not stuck
         print("ok  " if ok else "FAIL", name)
         if not ok:
-            bad += 1
-            print(f"       did       {do}\n       expected  {expect}\n       got       {result}")
+            why = f"did       {do}\nexpected  {expect}\ngot       {result}"
             if stuck:
-                print(f"       layers still on: {sorted(stuck)}")
+                why += f"\nlayers still on: {sorted(stuck)}"
+            print("       " + why.replace("\n", "\n       "))
+            bad.append(f"{name}\n{why}")
         at += n
-    print(f"{len(CASES) - bad} of {len(CASES)} cases passed")
+    print(f"{len(CASES) - len(bad)} of {len(CASES)} cases passed")
+    if bad and os.environ.get("GITHUB_ACTIONS"):
+        # Shown on the run's page, without opening the log.
+        print("::error title=Keymap test::" + "\n\n".join(bad).replace("%", "%25").replace("\n", "%0A"))
     return 1 if bad else 0
 
 
