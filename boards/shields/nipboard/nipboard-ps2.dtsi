@@ -41,7 +41,7 @@
 #define MOUSE_PS2_DT_PRESENT
 
 /*
- * Interrupt priorities (unchanged from the do52 config, for nice_nano_v2):
+ * Interrupt priorities (unchanged from the do52 config, for the nice!nano v2):
  * PS/2 events must be handled within 30-50 us, so GPIOTE gets the highest
  * priority (0) and everything else is moved down to 3. The driver's Kconfig
  * moves the Bluetooth controller priorities down by one level to match.

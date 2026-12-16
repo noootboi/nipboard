@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHIELD = "boards/shields/nipboard/"
 DIAGRAMS = "images/wiring/"
 ZMK_PINS = ("https://raw.githubusercontent.com/zmkfirmware/zmk/{}/"
-            "app/boards/arm/nice_nano/arduino_pro_micro_pins.dtsi")
+            "app/module/boards/nicekeyboards/nice_nano/arduino_pro_micro_pins.dtsi")
 
 COLS = [f"Col {i}" for i in range(6)]
 ROWS = [f"Row {i}" for i in range(3)]
