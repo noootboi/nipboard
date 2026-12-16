@@ -1,0 +1,27 @@
+name: Check wiring
+
+# Fails if the firmware, the docs and the wiring diagrams name different pins.
+on:
+  push:
+    paths: &files
+      - "boards/shields/nipboard/**"
+      - "config/west.yml"
+      - "images/wiring/**"
+      - "FIRMWARE.md"
+      - "WIRING.md"
+      - "scripts/check_wiring.py"
+      - ".github/workflows/build.yml"
+      - ".github/workflows/check-wiring.yml"
+  pull_request:
+    paths: *files
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 scripts/check_wiring.py

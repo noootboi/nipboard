@@ -3,9 +3,10 @@
 Run with any Python 3, no packages needed:
     python images/wiring/make_wiring.py
 
-PINS below is the only place a pin assignment is written down. Every diagram
-takes its pins and colours from it, and check() stops the script if a pin is
-used twice or a fast signal sits on a pin Nordic rates for slow signals only.
+PINS below is the pin map. The close-up figures, COLS and ROWS also name pins
+themselves, so run scripts/check_wiring.py after a change: it compares them all
+with the firmware. check() stops the script if a pin is used twice or a fast
+signal sits on a pin Nordic rates for slow signals only.
 """
 import math
 import os
@@ -639,7 +640,7 @@ def fig_everything():
          "encoder, TrackPoint, nice!view, battery, power switch and reset button", b + [n.pads()] + over)
 
 
-if __name__ == "__main__":
+def draw_all():
     check()
     fig_pinmap(True)
     fig_pinmap(False)
@@ -653,4 +654,8 @@ if __name__ == "__main__":
     fig_matrix("left")
     fig_matrix("right")
     fig_everything()
+
+
+if __name__ == "__main__":
+    draw_all()
     print("wrote", sorted(f for f in os.listdir(OUT) if f.endswith(".svg")))

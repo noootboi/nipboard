@@ -116,4 +116,6 @@ Lay the row and column wires where they're shortest. Only the connections matter
 
 ## Redrawing
 
-Pins are set once, at the top of [make_wiring.py](images/wiring/make_wiring.py). Run it to redraw every diagram.
+[make_wiring.py](images/wiring/make_wiring.py) draws every diagram. Its pin map is at the top, but the close-up drawings also name their own pins.
+
+After changing a pin anywhere, run `python scripts/check_wiring.py`. It lists every place in the firmware, pin tables and diagrams that disagrees. GitHub also runs it when a push changes any of those files. It doesn't read ordinary sentences, so check those yourself.
