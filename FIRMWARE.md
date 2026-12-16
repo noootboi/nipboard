@@ -75,6 +75,10 @@ use, so nothing is left for a TrackPoint reset line.
 The TrackPoint pins are the same as on the do52 (D16 clock, D15 data).
 The nice!view pins are the standard nice!view adapter pins for a nice!nano.
 
+The nice!nano sits components-up with USB-C toward the back wall. Seen from
+above, its pins match the usual nice!nano pinout picture. Seen from below,
+where you solder the wires, the two pin rows are swapped left to right.
+
 ## Key matrix
 
 Diode direction is **col2row**: each switch connects its column to its row

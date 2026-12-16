@@ -84,4 +84,4 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 | Power switch | Body | 8.7 x 3.7 mm pocket (model) | 8.7 x 3.7 mm | | The pocket has no Params cell. Edit the case sketch |
 | Reset button | Body | 6.5 x 6.5 mm pocket (model) | 6.5 x 6.5 mm | | Same as above |
 
-The USB-C notch floor is at z 2.4 in both cases. A plug centred in the port clears it.
+The USB-C notch floor is at z 2.4 in both cases. The port's centre is at z 5.9. In the model, a plug body up to 12.35 x 6.5 mm clears both cases and the bezel.

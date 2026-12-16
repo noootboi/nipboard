@@ -82,8 +82,8 @@ Each model file has a **Params** spreadsheet. Change a value and the model updat
 | `TPM_CboreDia`, `TPM_CboreDepth` | 4.2, 2 | Counterbore for the screw heads on the case underside (mm) |
 | `TPM_CapTop` | 12 | Height of the top of the trackpoint cap (mm, 0 = plate underside). The stem extension is sized from this. |
 | `TPM_NotchR` | 4.75 | Radius of the trackpoint keep-out: the four surrounding keycaps must be cut back to this (mm) |
-| `Nano_Z` | 4.18 | Height of the nice!nano PCB underside (mm). 4.18 = Mill-Max 315 low-profile sockets and 3320 pins in the 2 mm recess. |
-| `View_Z` | 7.3 | Height of the nice!view PCB underside (mm): a 5 mm socket plus a 2 mm header |
+| `Nano_Z` | `Plate_T` + 2 | Height of the nice!nano PCB underside (mm). It sits 2 mm above the plate, on the plastic of its pin headers. |
+| `View_Z` | 8.4 | Height of the nice!view PCB underside (mm), to clear the nice!nano's USB-C connector and chips. The display bezel does not follow this cell. |
 
 The 5-way recess, its wire hole and the reference 5-way parts all follow `FW_X`, `FW_Y` and `FW_Aim`. The trackpoint posts, module, stem extension, cap and keep-out follow `TP_X`, `TP_Y` and the `TPM_*` cells, so they stay lined up with the plate hole. Switches and keycaps follow `Plate_T`.
 
@@ -138,8 +138,8 @@ Everything sits in the **Components** group. Each part is placed where it goes i
   - Bottom row: Saddle Tilted, turned 180°.
   - Home row: Saddle, with Saddle Homing on F.
   - Thumbs: Saddle in KLP's Choc size (17.5 × 16.5 mm). Two 18 mm caps would overlap by up to 1.5 mm at the thumb keys. The Choc-size ones clear each other by 0.2 mm.
-- **nice!nano**: components facing down and USB-C toward the back wall, on Mill-Max low-profile sockets in the plate recesses.
-- **nice!view**: header in the plate slot, with the display over the nano. It clears the nano by 0.5 mm, and its top is at z 9.2, 1.2 mm above the case walls.
+- **nice!nano**: components facing up and USB-C toward the back wall. Its underside is 2 mm above the plate, on the plastic of its pin headers, which plug into low-profile sockets in the plate recesses.
+- **nice!view**: header in the plate slot, with the display over the nano. It clears the nano by 0.5 mm, and its top is at z 10.3, 2.3 mm above the case walls. Its header sits 1.1 mm proud of a 5 mm socket, so support it there with a 1.1 mm spacer or use a taller socket.
 - **EC11 encoder**: bushing up through the 7 mm hole, with its frame against the plate underside. The model has a 15 mm shaft.
 - **Battery**: a 755060 cell in the floor pocket, with its leads through the wall notch.
 - **JST connector**: a basic JST PH 2-pin pair in the holder, sized to its 5.85 mm and 4.85 mm slots.
@@ -206,14 +206,16 @@ Two overlaps in the model aren't real:
 
 - Added switch-clip pockets under every switch cutout, in all four plates. The plate is 2.3 mm thick, but Choc V2 clips hook 1.65 mm below the switch's flange ([Kailh drawing CPG135301D01](https://github.com/keyboardio/keyswitch_documentation/blob/master/datasheets/Kailh/CPG135301D01.pdf)). Each pocket is 5 mm wide, reaches 1 mm past the cutout and leaves 1.5 mm of plate. All four sides have one, so a switch latches whichever way round it goes in. `cad/scripts/add_clip_pockets.py` makes them.
 
+- Turned the nice!nano components-up, 2 mm above the plate. Its USB-C port is now 1.7 mm higher, and the nice!view went up 1.1 mm to clear it. The display bezel is 1.1 mm taller to match (top at z 12.1), with a higher USB-C opening and its skirt cut back over the pins. The plates and cases did not change. `cad/scripts/flip_nano.py` made the change.
+
 ## Still to check
 
 - The switch clips haven't been tried in a printed plate. Do the [one-switch clip test](PRINTING.md#2-display-bezel-and-plate-bezel-version-only) first.
 - The T430 module's outline in the model is scaled from photos, and its thickness below the bracket is assumed. Measure yours before printing a case (see [PRINTING.md](PRINTING.md#measure-before-printing-the-case)).
 - Each cut keycap has a small opening (about 3.7 × 2 mm) into its hollow underside, on the side facing the trackpoint. The wall next to it is about 0.8 mm.
-- The bezel and knob haven't been test-printed. In the model, the bezel comes within 0.07 mm of the ends of the nice!nano's pins, so trim any that stick up.
+- The bezel and knob haven't been test-printed. The bezel clears the nice!nano's board by 1.1 mm along the pins on the key side, so trim pins or solder that stick up more than 1 mm.
 - The plate meets the case walls with no gap, which can be too tight on an FDM printer.
 - The JST pair is a basic model sized to the holder. Check it against your actual connector.
-- The nice!nano is assumed to face components-down (the usual way under a nice!view). If you flip it, its USB-C moves up 1.6 mm, and the nice!view has to go about 1 mm higher.
+- The gap under the nice!nano is about 2 mm, measured on the real parts. The gap between its chips and the nice!view is only 0.5 mm in the model, so check that nothing touches.
 - The 1×5 socket recess for the nice!view is 12.65 mm long, while a 5-pin strip is 12.7 mm. It will be a light press fit.
 - In the CAD preview, the 5-way bezel is shown with its sloped edge at the top. This only affects how the preview looks, not the printed parts.

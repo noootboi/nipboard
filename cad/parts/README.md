@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | Key switch, Kailh Choc V2 (PG1353) | `switch-model/out/choc-v2-switch.step` | [seigi-kbd/choc-v2-lp-keycap @ 8d989d1](https://github.com/seigi-kbd/choc-v2-lp-keycap/tree/8d989d1bd40d7d508783dd4be414f7b9e91aa49b) | seigi-kbd, MIT | `Src_ChocV2`, plus 20 links `SW_*` in group "Key switches" |
 | Keycaps, KLP Lamé | `STEP/MX Stem + MX Size/MX_Stem_MX_Size_Saddle.step`, `MX_Stem_MX_Size_Saddle_Tilted.step` and `MX_Stem_MX_Size_Saddle_Homing.step`; `STEP/MX Stem + Choc Size/MX_Stem_Choc_Size_Saddle.step` | [braindefender/KLP-Lame-Keycaps @ 3caf62e](https://github.com/braindefender/KLP-Lame-Keycaps/tree/3caf62e1c61e7dacdc04fd7d99e9c9c829dc0945) | braindefender, CC BY-SA 4.0 | `Src_KLP_saddle`, `Src_KLP_tilted`, `Src_KLP_homing` and `Src_KLP_chocsize`, plus 20 links `KC_*` in group "Keycaps" |
-| nice!nano v2 | `3d_models/Nice_Nano_V2.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `NiceNano` in group "Controller", with `NanoSocketL`, `NanoSocketR` and `NanoPins` |
+| nice!nano v2 | `3d_models/Nice_Nano_V2.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `NiceNano` in group "Controller", with `NanoSpacerL`, `NanoSpacerR`, `NanoSocketL`, `NanoSocketR` and `NanoPins` |
 | nice!view | `3d_models/Nice_View.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `NiceView` in group "Display", with `ViewSocket`, `ViewHeader` and `ViewPins` |
 | T430 trackpoint cap | `3d_models/trackpoint/TP_Cap_Green_T430.step` | [infused-kim/kb_ergogen_fp @ bb80a20](https://github.com/infused-kim/kb_ergogen_fp/tree/bb80a207d8a6fa7b9245caad2c2d97e2adc2f612) | infused-kim, CC BY-NC-SA 4.0 | `TrackpointCap` |
 | EC11 rotary encoder, push switch, 15 mm shaft | `Extras/ScottoKicad/3dmodels/ScottoKeebs_Scotto.3dshapes/EC11.step` | [joe-scotto/scottokeebs @ 49c7102](https://github.com/joe-scotto/scottokeebs/tree/49c7102752b062a94b3378fcd132633b5dd2605d) | Joe Scotto (ScottoKeebs), CC BY-NC-SA 4.0 | `EC11` in group "Rotary encoder" |
@@ -37,7 +37,7 @@ These have no third-party source:
 - `Battery`: a 755060 cell, 7.5 × 50 × 60 mm (a 55 mm cell plus a 5 mm protection board). Its leads go through the wall notch.
 - `JST_PH`: a JST PH 2-pin pair, drawn as boxes sized to the holder's 5.85 mm and 4.85 mm gaps.
 - `FiveWaySwitch`: a 10 × 10 × 2.5 mm body with a 3.5 mm stick, sitting in the bezel pocket.
-- The sockets, pins and header (`NanoSocketL`, `NanoSocketR`, `NanoPins`, `ViewSocket`, `ViewHeader`, `ViewPins`).
+- The sockets, spacers, pins and header (`NanoSpacerL`, `NanoSpacerR`, `NanoSocketL`, `NanoSocketR`, `NanoPins`, `ViewSocket`, `ViewHeader`, `ViewPins`).
 - `TrackpointExtension`: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the plate, and a 2.2 mm square pin for the cap.
 - `TrackpointModule`: a Lenovo T430 module, made by `cad/scripts/set_trackpoint_t430.py`. See the next section.
 - `PowerSwitch` (SS12D00 slide switch) and `ResetButton` (6 × 6 mm tactile): nominal models, made by `cad/scripts/add_switches.py`.
@@ -67,8 +67,8 @@ z = 0 is the underside of the plate. Placements are driven by these cells of the
 |---|---|---|
 | `Plate_T` | 2.3 | Plate thickness. Sets the height of the switches and keycaps. |
 | `Clip_Web` | 1.5 | Plate left above the switch-clip pockets. Pocket depth is `Plate_T` − `Clip_Web`. |
-| `Nano_Z` | 4.18 | Underside of the nice!nano PCB. It is the recess floor (0.3) plus the 3.88 mm stack of Mill-Max 315 low-profile sockets and 3320 pins. |
-| `View_Z` | 7.3 | Underside of the nice!view PCB: a 5 mm socket plus a 2 mm header. |
+| `Nano_Z` | `Plate_T` + 2 | Underside of the nice!nano PCB: 2 mm above the plate, on the plastic of its pin headers. Components face up. |
+| `View_Z` | 8.4 | Underside of the nice!view PCB. It clears the USB-C connector below it by 0.37 mm at the flex cable. |
 | `TP_X`, `TP_Y` | | Trackpoint stick axis. Sets the position of the module, extension, cap and keep-out. |
 | `TPM_Spacing` | 19 | Distance between the module's mounting holes (the T430 hole spacing). |
 | `TPM_Angle`, `TPM_PostH` | 0, 3 | Module rotation and post height. At 0 the module sits square to the case on both halves, with its board toward the thumb keys. |

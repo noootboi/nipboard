@@ -146,7 +146,7 @@ def _norm_deg(a):  # to (-90, 90]
 
 # Parts whose symmetry plane is known exactly: the plane through the part's own origin (plus an offset
 # along its local x), square to its local x axis. Calculated, not fitted, so they sit exactly where the mirror puts them.
-EXACT = {"NiceNano": 0.0, "NiceView": 7.0, "EC11": 0.0, "PowerSwitch": 0.0, "ResetButton": 0.0}
+EXACT = {"NiceNano": 0.0, "NanoSpacerL": 1.25, "NanoSpacerR": 1.25, "NiceView": 7.0, "EC11": 0.0, "PowerSwitch": 0.0, "ResetButton": 0.0}
 
 
 def exact_plane(obj):
@@ -208,7 +208,7 @@ MIRRORS = [
 
 # real parts: placed with R = M o Q. hint = direction (deg) of the plane normal; the plane contains
 # the part's "functional" direction (stick, long side ...) so it keeps pointing the right way.
-PARTS = ["NiceNano", "NanoSocketL", "NanoSocketR", "NanoPins", "NiceView", "ViewSocket", "ViewHeader",
+PARTS = ["NiceNano", "NanoSpacerL", "NanoSpacerR", "NanoSocketL", "NanoSocketR", "NanoPins", "NiceView", "ViewSocket", "ViewHeader",
          "ViewPins", "EC11", "Battery", "JST_PH", "FiveWaySwitch", "PowerSwitch", "ResetButton"]
 
 

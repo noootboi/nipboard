@@ -22,6 +22,7 @@ DIY wireless split keyboard with a trackpoint, modelled in FreeCAD 26.3. Repo: `
 
 - Trackpoint: Lenovo T430, `TPM_Spacing` 19, `TPM_Angle` 0 on both halves, `TPM_PostH` 3. Square to the case, so no pointer rotation should be needed in the firmware. Tightest gap: 1.3 mm to the encoder (right half, original version).
 - USB-C notch at z 2.4.
+- nice!nano components-up, 2 mm above the plate (the owner measured it). That lifted the nice!view (`View_Z` 8.4) and the top of the display bezel by 1.1 mm. Made by `cad/scripts/flip_nano.py`, which runs once per left file. The bezel is a fixed shape, so it doesn't follow `View_Z`.
 - Switch-clip pockets: `Clip_Web` 1.5 (clips hook 1.65 mm below the flange in Kailh's drawing), 5 mm wide, 1 mm past the cutout, on all four sides because the switch model and the drawing disagree on the clip sides. Made by `cad/scripts/add_clip_pockets.py`. Saved in all four models, the plate STLs and the STEP. The pictures in `images/` still show the old plates.
 
 ## Working rules

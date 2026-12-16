@@ -29,7 +29,7 @@ GROUPS = [
     (r"^FiveWaySwitch", "fiveway_switch"),
     (r"^SW_", "switch"),
     (r"^KC_", "keycap"),
-    (r"^(NiceNano|NanoSocket|NanoPins)", "nano"),
+    (r"^(NiceNano|NanoSocket|NanoSpacer|NanoPins)", "nano"),
     (r"^(NiceView|ViewSocket|ViewHeader|ViewPins)", "view"),
     (r"^EC11", "encoder"),
     (r"^Battery(_R)?$", "battery"),
