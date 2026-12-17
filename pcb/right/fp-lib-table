@@ -1,3 +1,0 @@
-(fp_lib_table (version 7)
-  (lib (name "nipboard") (type "KiCad") (uri "${KIPRJMOD}/../lib/nipboard.pretty") (options "") (descr ""))
-)

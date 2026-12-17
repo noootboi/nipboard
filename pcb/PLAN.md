@@ -1,34 +1,72 @@
 # PCB plan
 
-Two circuit boards, one per half, that replace the hand wiring. The pins and connections are exactly those in [`WIRING.md`](../WIRING.md), so the firmware doesn't change.
+One circuit board that replaces the hand wiring in both halves. Use it one way up for the left half, and turn it over for the right. The pins and connections are those in [`WIRING.md`](../WIRING.md), so the firmware doesn't change.
 
-**Status:** plan and schematics done. The boards themselves are not laid out yet. Nothing has been ordered or tested.
+**Status:** drawn, routed and checked on the computer. Nothing has been ordered, and nothing has been tried on real parts. Read [Not checked on real parts](#not-checked-on-real-parts) before ordering.
 
-## What it replaces
+Order **two boards, 1.2 mm thick**, two layers. The thickness matters: with 1.6 mm the hot-swap sockets would touch the battery.
 
-- **On the board:** all row, column and thumb wiring, the 23 diodes, and the sockets for the nice!nano and nice!view.
-- **Still on short wires to pads on the board:** encoder, 5-way switch, TrackPoint and reset button. They are fixed to the plate or case at other heights.
-- **Not on the board:** battery and power switch. They keep their own wiring to the nice!nano.
-- **Not changed:** the case, plate and keycaps.
+## How one board makes both halves
+
+- **Left half:** the face marked "LEFT HALF underside" (B.Cu) points down. **Right half:** the face marked "RIGHT HALF underside" (F.Cu) points down.
+- **All soldered parts go underneath**, so every socket, diode, resistor and connector has pads on both faces. The unused pads on top stay empty.
+- **Switches, diodes and the two connectors need no jumpers.** Each face has its own pads, already in the right order.
+- **The nice!nano and nice!view plug in from above and are not mirrored**, so turning the board over swaps their pins. Solder jumpers put that right.
+
+### Which jumpers to close
+
+| Half | Close | Leave open |
+| --- | --- | --- |
+| Left | All 25 marked JL: every jumper on the underside | Every jumper on top |
+| Right | All 25 marked JR: every jumper on the underside | Every jumper on top |
+
+The rule is the same for both: **close every jumper on the side with the sockets, and none on the other side.** They are beside the nice!nano's pins (21) and the display's pins (4). The reference numbers aren't printed on the board.
+
+- **Never close both faces.** That joins VCC to GND.
+- **Only the wrong face closed:** VCC, RAW and RST don't reach GND, but RAW (battery or USB voltage) reaches the display's SDA pin and could damage the display. Check the jumpers before plugging anything in.
+- Ground comes from one nice!nano pin, the third from the USB end. The other two GND pins are left unconnected, which is what keeps the wrong face from shorting the supply.
+
+## Building a half
+
+1. Pick the side, and mark the top face so you can't mix them up.
+2. On the underside, solder the diodes (band on the side with the printed bar), the 20 sockets, J3, J4 and, if the TrackPoint module has no pull-ups, R1 and R2.
+3. Close the 25 jumpers on the underside.
+4. Before fitting the controller, test with a multimeter: VCC to GND, RAW to GND and RST to GND must all be open, and so must RAW to every display pin.
+5. Put the nice!nano and nice!view sockets through the plate, lay the board against the plate, and solder the socket tails from below.
+6. Solder the wires for the middle pads (J1), the 5-way switch (J5) and the reset button (J6). Go by the names printed on the side you are working on.
+7. Push in the switches while holding the sockets from behind. **The inner thumb switch goes in turned round by 180°.**
+8. Cover the battery with insulating tape before closing the case.
+
+## Connectors
+
+Both are 5-pin JST SH, 1.0 mm pitch: **SM05B-SRSS-TB** on the board, SHR-05V-S on the cable. PH (2.0 mm) and GH (1.25 mm) were tried first, but leave no room between the sockets to push a plug in. The pins are tiny, so buy ready-made cables.
+
+| Pin | J3, encoder (under the nice!nano) | J4, TrackPoint (beside the 5-way switch) |
+| --- | --- | --- |
+| 1 | A | DATA |
+| 2 | C (ground) | VCC |
+| 3 | B | CLK |
+| 4 | PUSH | RESET |
+| 5 | Push ground | GND |
+
+The order is the same on both halves. Both plugs are the same, so the pins are arranged so that swapping them can't join VCC to GND. Label the cables anyway.
 
 ## Where it goes
 
-The board lies flat against the underside of the plate. All heights are in the CAD model's axes, where 0 is the underside of the plate.
+The board lies flat against the underside of the plate. Heights are in the CAD model's axes, where 0 is the underside of the plate.
 
 | Height (mm) | What is there |
 | --- | --- |
-| 0.1 | Bottom of the switch housings |
-| 0 to −1.6 | **The board**, 1.6 mm thick |
-| −2.1 | Ends of the switch pins and of the socket tails |
-| −2.9 | Ends of the switches' centre posts |
-| −2.95 | Bottom of a SOD-123 diode (1.35 mm at most) |
+| 0 to −1.2 | **The board** |
+| −3.05 | Bottom of the hot-swap sockets (1.85 ± 0.1 mm, from Kailh's drawing) |
 | −3.5 | Top of the battery, under columns 0 to 3 |
+| −4.15 | Bottom of J3 and J4 |
 
-That leaves about 0.55 mm between the battery and the diodes. **Nothing under columns 0 to 3 may be taller than 1.35 mm**, and the board needs a layer of insulating tape over the battery.
+That leaves about 0.45 mm between the sockets and the battery, or 0.35 mm at the limits of Kailh's tolerance. A swollen battery or thick tape would use it up.
 
-- **Outline:** the case opening less 0.4 mm all round, about 147.5 × 98.0 mm.
-- **Cutouts:** the encoder body plus 0.6 mm, a 7 mm hole for the TrackPoint stem at (87.48, 12.79), and three notches for the 5-way base clips.
-- **Holding it:** the 20 soldered switches hold the board to the plate. Four of the plate's five screw holes are repeated in the board, and the fifth, at the back, becomes a notch.
+- **Outline:** the case opening less 0.4 mm all round, 147.5 × 97.8 mm.
+- **EC11 cutout:** the encoder's body plus 0.6 mm all round, through the board. It clears the encoder on both halves.
+- **Other openings:** a 7 mm hole for the TrackPoint stem, three for the 5-way base clips, and the plate's five screw holes (the rear one is a notch).
 
 ## Positions, left half
 
@@ -51,28 +89,46 @@ Centres in millimetres, seen from above, y towards the back. Angles are anticloc
 | nice!nano, D1 and RAW (USB end) | 114.94, 40.88 and 129.78, 37.41 | |
 | nice!view header, first and last pin | 109.51, 6.54 and 119.41, 4.23 | −13.2° |
 
-**Right half:** the key positions are the mirror image (x and the angle change sign), but the parts themselves are not mirrored. Switches, nice!nano and nice!view keep their normal pin order, so the right board is its own layout and not a flipped left one.
+**Right half:** the mirror image, so x and the angle change sign. The two CAD models agree within 0.01 mm.
 
 The model counts rows from the bottom and the wiring counts from the top. The position files use the wiring's numbers (`net_row`).
 
-## Parts
+## Parts for one half
 
-| Part | Choice |
+| Part | Quantity | Choice |
+| --- | --- | --- |
+| Hot-swap sockets | 20 | Kailh CPG135001S30 (Choc), for Choc V2 switches |
+| Diodes | 23 | 1N4148W, SOD-123 |
+| Connectors | 2 | JST SM05B-SRSS-TB |
+| Pull-ups | 0 or 2 | 4.7 kΩ, 0805, only if the TrackPoint module has none |
+| nice!nano sockets | 2 | 12-pin [Mill-Max 315-43-112-41-003000](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-112-41-003000/4455232), 2.41 mm tails. DigiKey lists it as discontinued, so find a supplier or substitute first. |
+| nice!view socket | 1 | 5-pin, in the plate's slot |
+
+The battery and power switch aren't on the board. They keep their own wiring to the nice!nano.
+
+## Checks
+
+Run these after any change. All passed on 17 December 2026.
+
+| Script in `scripts/` | What it proves |
 | --- | --- |
-| Switches | Kailh Choc V2, soldered. 5.05 mm post hole, two 1.2 mm pin holes, one 1.6 mm hole with a 2.0 mm pad for the extra leg. Hole positions from [kiswitch](https://github.com/kiswitch/kiswitch) and [siderakb](https://github.com/siderakb/key-switches.pretty), which agree with each other and with the CAD switch. |
-| Diodes | 23 × 1N4148W, SOD-123, underneath. Band towards the row. |
-| nice!nano | Two 12-pin [Mill-Max 315-43-112-41-003000](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-112-41-003000/4455232) sockets in the plate's slots, with 2.41 mm tails. DigiKey lists this part as discontinued, so find a supplier or substitute first. |
-| Middle pads 101, 102, 107 | Three pads under the plate's existing slot, reached with short wires |
-| nice!view | 5-pin socket in the plate's slot |
-| Encoder, 5-way, TrackPoint, reset | Rows of 2.54 mm solder pads, labelled with the signal names |
-| TrackPoint pull-ups | Two empty 0805 places for 4.7 kΩ, fitted only if the module has none |
+| `check_netlist.py` | KiCad's ERC and DRC find nothing, nothing is unconnected, and the board matches the schematic. |
+| `check_sides.py` | Built as a left half and as a right half, every pin of every part reaches the right nice!nano pin for the firmware. It follows the copper itself, not the net names, and tries the jumpers open, on the wrong face and on both faces. |
+| `check_sides.py --self-test` | Breaks copies of the board on purpose and confirms that the check notices. |
+| `check_fit.py` | Every hole, pad and part fits both cases: walls, encoder, stem, clips, battery and the parts below. |
+| `check_3d.py` | A 3D model of the bare board doesn't cut into anything in either CAD half. |
 
-## Checks each stage must pass
+## Not checked on real parts
 
-1. **Schematic:** `kicad-cli` ERC is clean, and a script confirms that every connection matches the shield files and `WIRING.md` (26 keys and 21 pins per half).
-2. **Placement:** `scripts/check_fit.py` passes, and a 3D export of the board doesn't touch anything in a copy of the CAD model.
-3. **Routing:** `kicad-cli` DRC is clean with nothing unconnected, and no copper lies under the nice!nano's antenna.
-4. **Before ordering:** print the board at 1:1 on paper and try it in a real plate and case.
+- **Any of it.** No board, socket or connector has been held in a hand.
+- **Socket barrels:** they are 1.20 mm tall, the same as the board, so they end level with its top. Kailh's drawing recommends a 1.6 mm board. Check one socket and switch in a 1.2 mm board first.
+- **Trimmed pads:** the pad for contact 1 loses a corner to the mirrored hole on all 20 keys, and one pad is 0.6 mm narrower on column 0 and on the top key of column 3. They should solder well, but the joints are smaller than Kailh recommends.
+- **What holds the board up:** the sockets grip the switch pins, and the nice!nano's sockets are soldered through the plate. The screw holes line up, but the CAD model has no posts under them.
+- **J3 and J4:** their 2.95 mm height, the plug's length (there is 4 mm free in front of each) and which end is pin 1 weren't confirmed from JST's drawing. The pads follow KiCad's footprint. Check each cable wire against the printed names.
+- **Antenna:** poured ground is kept away from the nice!nano's aerial, but tracks and jumpers for the last pins are near it. Bluetooth range is untested.
+- **nice!view and clone boards:** pin order is for genuine ones. Check yours.
+
+**Before ordering,** print the board at 1:1 on paper and try it in both plates and cases.
 
 ## Questions for the owner
 
@@ -80,17 +136,13 @@ Work continues with the default until you answer.
 
 | Question | Default |
 | --- | --- |
-| Solder the switches, or make them hot-swap? Hot-swap sockets are about 1.8 mm tall, which leaves almost nothing above the battery. | Soldered |
+| Are JST SH connectors all right? They are the only size that fits with room for the plug. | Yes |
 | Which version: original, or display bezel? The bezel version's encoder is 2.6 mm away from this position. | Original |
-| Move the plate's middle-pad slot to (114.68, 17.46) so a 3-pin header fits straight through? On the right half it would go to (−119.62, 16.31). | Keep the slot, use wires |
-| What plug does your TrackPoint have, if any? | Solder pads |
-| What do the plate's five screws go into? The model has no posts under them. | The board doesn't rely on them |
+| What do the plate's five screws go into? | The board doesn't rely on them |
 
 ## Files
 
-- `positions_left.json` and `positions_right.json`: every measured position, the case opening, and the plate's openings. They come from the owner's CAD files of 17 December 2026, which include 5-way mount changes not yet on GitHub.
-- `left/` and `right/`: one KiCad 9 project per half. `lib/` holds their symbols and footprints.
-- `scripts/make_schematic.py`: writes the schematics and `lib/`. Change the script, not those files.
-- `scripts/check_netlist.py`: runs KiCad's rule check, then compares every connection with the firmware.
-- `scripts/extract_positions.py`: makes those files from a copy of the CAD model.
-- `scripts/check_fit.py`: checks that every hole is inside the board and clear of the cutouts. The tightest spot is the outer pinky column on the right half, at 0.02 mm more than the limits set in the script.
+- `board/`: the KiCad 9 project. `lib/` holds its symbols and footprints.
+- `positions_left.json`, `positions_right.json`: positions measured from the owner's CAD files of 17 December 2026, which include 5-way mount changes not yet on GitHub. Made by `scripts/extract_positions.py`.
+- `space_below.json`: the free height under the board, the worse of the two halves. Made by `scripts/survey_below.py`.
+- `scripts/make_schematic.py`, then `make_board.py`, then `route.py`: write the schematic, place the parts and route them. Change the scripts, not the files they write. `make_board.py` deletes all tracks.

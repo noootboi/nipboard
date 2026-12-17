@@ -1,9 +1,12 @@
-"""Place every part on both boards. Run it with KiCad's own Python:
+"""Place every part on the reversible board. Run it with KiCad's own Python:
 
     "C:/Program Files/KiCad/9.0/bin/python.exe" pcb/scripts/make_board.py
 
-Starts a fresh .kicad_pcb for each half from its schematic and the positions
+Starts a fresh pcb/board/nipboard.kicad_pcb from the schematic and the positions
 measured from the CAD model, so it DELETES any tracks. Run route.py after it.
+
+The page shows the left half from above, F.Cu up. The right half is the same
+board turned over, so a point (x, y) of the right model is at (-x, y) here.
 """
 import json
 import math
@@ -16,15 +19,18 @@ PCB = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PCB / "scripts"))
 import check_fit as fit
 import check_netlist
+import make_schematic
 
 STOCK = pathlib.Path(sys.executable).parent.parent / "share/kicad/footprints"
-OX = {"left": 30, "right": 170}         # moves the model's axes onto KiCad's page
-OY = 90
+OX, OY = 30, 90         # moves the model's axes onto KiCad's page
+THICKNESS = 1.2         # with 1.6 the hot-swap sockets would touch the battery
+UNDER = {"J3": 2.95, "J4": 2.95}     # height of the tall parts underneath
+PLUG_ROOM = 4           # free space in front of a connector, to push the plug in
 mm = pcbnew.FromMM
 
 
-def to_page(side, x, y):
-    return OX[side] + x, OY - y
+def to_page(x, y):
+    return OX + x, OY - y
 
 
 def vec(x, y):
@@ -50,28 +56,37 @@ def circle(x, y, r):
     return polygon([(x + r * math.cos(a * math.pi / 32), y + r * math.sin(a * math.pi / 32)) for a in range(64)])
 
 
-def outline(side, d):
-    page = lambda pts: [to_page(side, *p) for p in pts]
+def outline(halves):
+    """The left half's outline, cut back wherever the right half needs it."""
     grow = lambda p, by: p.Inflate(mm(by), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, mm(0.01))
-    board = polygon(page(d["case_opening"]))
-    grow(board, -fit.GAP_TO_CASE - 1)       # shrinking and growing again removes
-    grow(board, 1)                          # spurs less than 2 mm wide
-    encoder = polygon(page(d["encoder_body"]))
-    grow(encoder, fit.ENCODER_GAP)
-    cuts = [encoder]
-    s = d["in_board_space"]["TrackpointExtension"][0]
-    cuts.append(circle(*to_page(side, (s[0] + s[2]) / 2, (s[1] + s[3]) / 2), fit.STEM_HOLE))
-    g = fit.CLIP_GAP
-    for x0, y0, x1, y1 in d["in_board_space"]["FiveWayBase"]:
-        cuts.append(polygon(page([(x0 - g, y0 - g), (x1 + g, y0 - g), (x1 + g, y1 + g), (x0 - g, y1 + g)])))
-    for x, y in fit.screws(d):
-        # The rear one is at the edge, so its hole is widened into a notch.
-        cuts.append(circle(*to_page(side, x, y), 1.4))
-        if y > 50:
-            X, Y = to_page(side, x, y)
-            cuts.append(polygon([(X - 1.4, Y), (X + 1.4, Y), (X + 1.4, Y - 8), (X - 1.4, Y - 8)]))
+    board, cuts = None, []
+    for m, d in halves:                 # m = -1 turns the right half's positions over
+        page = lambda pts: [to_page(m * p[0], p[1]) for p in pts]
+        case = polygon(page(d["case_opening"]))
+        grow(case, -fit.GAP_TO_CASE - 1)        # shrinking and growing again removes
+        grow(case, 1)                           # spurs less than 2 mm wide
+        if board is None:
+            board = case
+        else:
+            board.BooleanIntersection(case)
+        encoder = polygon(page(d["encoder_body"]))
+        grow(encoder, fit.ENCODER_GAP)
+        cuts.append(encoder)
+        s = d["in_board_space"]["TrackpointExtension"][0]
+        cuts.append(circle(*page([((s[0] + s[2]) / 2, (s[1] + s[3]) / 2)])[0], fit.STEM_HOLE))
+        g = fit.CLIP_GAP
+        for x0, y0, x1, y1 in d["in_board_space"]["FiveWayBase"]:
+            cuts.append(polygon(page([(x0 - g, y0 - g), (x1 + g, y0 - g), (x1 + g, y1 + g), (x0 - g, y1 + g)])))
+        for x, y in fit.screws(d):
+            # The rear one is at the edge, so its hole is widened into a notch.
+            X, Y = page([(x, y)])[0]
+            cuts.append(circle(X, Y, 1.4))
+            if y > 50:
+                cuts.append(polygon([(X - 1.4, Y), (X + 1.4, Y), (X + 1.4, Y - 8), (X - 1.4, Y - 8)]))
     for c in cuts:
         board.BooleanSubtract(c)
+    grow(board, -0.1)       # the halves differ by a hundredth or so: smooth that away
+    grow(board, 0.1)
     board.Simplify()
     # Drop slivers that a notch may have cut off.
     while board.OutlineCount() > 1:
@@ -82,20 +97,23 @@ def outline(side, d):
 
 def chains(poly):
     for ring in [poly.Outline(0)] + [poly.Hole(0, i) for i in range(poly.HoleCount(0))]:
-        yield [ring.CPoint(i) for i in range(ring.PointCount())]
+        pts = []
+        for p in (ring.CPoint(i) for i in range(ring.PointCount())):
+            if not pts or (p - pts[-1]).EuclideanNorm() > mm(0.02):
+                pts.append(p)
+        yield pts[:-1] if (pts[0] - pts[-1]).EuclideanNorm() < mm(0.02) else pts
 
 
 # ------------------------------------------------------------------ placement
 class Placer:
-    def __init__(self, side):
-        self.side = side
-        self.d = json.loads((PCB / f"positions_{side}.json").read_text(encoding="utf-8"))
-        self.sch = PCB / side / f"nipboard_{side}.kicad_sch"
-        self.file = str(PCB / side / f"nipboard_{side}.kicad_pcb")
+    def __init__(self):
+        self.d, right = (json.loads((PCB / f"positions_{s}.json").read_text(encoding="utf-8")) for s in ("left", "right"))
+        self.sch = PCB / "board/nipboard.kicad_sch"
+        self.file = str(PCB / "board/nipboard.kicad_pcb")
         self.board = pcbnew.NewBoard(self.file)
         self.rules()
         self.load()
-        self.poly = outline(side, self.d)
+        self.poly = outline([(1, self.d), (-1, right)])
         for ring in chains(self.poly):
             for a, b in zip(ring, ring[1:] + ring[:1]):
                 s = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_SEGMENT)
@@ -105,6 +123,7 @@ class Placer:
     def rules(self):
         """Ordinary two-layer limits, with some room to spare."""
         s = self.board.GetDesignSettings()
+        s.SetBoardThickness(mm(THICKNESS))
         s.m_CopperEdgeClearance = mm(fit.EDGE)
         s.m_MinClearance, s.m_TrackMinWidth = mm(0.2), mm(0.2)
         s.m_ViasMinSize, s.m_MinThroughDrill = mm(0.6), mm(0.3)
@@ -148,7 +167,7 @@ class Placer:
         return fp
 
     def page(self, x, y):
-        return to_page(self.side, x, y)
+        return to_page(x, y)
 
     def place_fixed(self):
         d = self.d
@@ -156,10 +175,12 @@ class Placer:
             if key:
                 k = d["keys"][key]
                 X, Y = self.page(k["x"], k["y"])
-                self.put(ref, X, Y, k["rot"])
-                if not key.startswith("thumb"):     # its diode, underneath, anode next to switch pin 2
-                    dx, dy = rotate(-5.3, -0.35, k["rot"])
-                    self.put("D" + ref[2:], X + dx, Y + dy, k["rot"] + 90, below=True)
+                # The inner thumb switch is turned round, or its socket would stick out of the board.
+                angle = k["rot"] + (180 if key == "thumb2" else 0)
+                self.put(ref, X, Y, angle)
+                if not key.startswith("thumb"):     # its diode, behind the switch's centre post
+                    dx, dy = rotate(0, -4.7, angle)
+                    self.put("D" + ref[2:], X + dx, Y + dy, angle)
         pins = {}
         for name, x, y in d["nano_pins"]:
             pins.setdefault(name, (x, y))
@@ -171,35 +192,90 @@ class Placer:
         self.put("U1", *self.nano, self.tilt)
         v = d["view_pins"]
         self.put("J2", *self.page(*v[0]), self.tilt + 90)
-        for ref, area in (("J1", 10.6), ("J5", 23.2)):      # centred on their slots in the plate
+        for ref, area in (("J1", 10.6), ("J5", 23.2)):      # under their slots in the plate
             slot = [o["points"] for o in d["plate_openings"] if o["area"] == area][0]
             X, Y = self.page(sum(p[0] for p in slot) / 4, sum(p[1] for p in slot) / 4)
             i = max(range(4), key=lambda i: math.dist(slot[i], slot[(i + 1) % 4]))
             p, q = sorted((slot[i], slot[(i + 1) % 4]))
             angle = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) + 90
-            off = (0, 2.54) if ref == "J1" else (1.27, 2.54)
+            off = (0, -1.35) if ref == "J1" else (1.27, 2.54)        # J1: clear of the jumpers beside it
             dx, dy = rotate(*off, angle)
             self.put(ref, X - dx, Y - dy, angle)
+        # The encoder's connector goes under the controller, at the USB end of the gap
+        # between the jumpers, with its cable towards the encoder.
+        dx, dy = rotate(0, -9.4, self.tilt)
+        self.put("J3", self.nano[0] + dx, self.nano[1] + dy, self.tilt)
+        self.place_jumpers()
+
+    def place_jumpers(self):
+        """Each jumper sits 2.17 mm from its hole: towards the middle of the
+        controller, or from the display's holes towards the controller."""
+        hole = {}
+        for ref in ("U1", "J2"):
+            for p in self.parts[ref][0].Pads():
+                hole["HOLE_" + p.GetNumber() if ref == "U1" else "VIEW_" + p.GetNumber()] = p.GetPosition()
+        count = {"L": 0, "R": 0}
+        for side, name, _ in make_schematic.jumpers():
+            count[side] += 1
+            at = hole[name]
+            view = name.startswith("VIEW")
+            dx, dy = rotate(*((0, -2.17) if view else (2.17 if name[5] == "A" else -2.17, 0)), self.tilt)
+            X, Y = pcbnew.ToMM(at.x) + dx, pcbnew.ToMM(at.y) + dy
+            for turn in (0, 180):
+                fp = self.put(f"J{side}{count[side]}", X, Y, self.tilt + (90 if view else 0) + turn, below=side == "L")
+                one, two = sorted(fp.Pads(), key=lambda p: p.GetNumber())
+                if (one.GetPosition() - at).EuclideanNorm() < (two.GetPosition() - at).EuclideanNorm():
+                    break
 
     # Parts with no fixed place go to the free spot nearest to a target.
     def obstacles(self, skip):
+        """Everything on either face, with the socket bodies and the jumper area."""
         out = []
-        for ref, (fp, _) in self.parts.items():
+        for ref, (fp, key) in self.parts.items():
             if ref in skip:
                 continue
             for pad in fp.Pads():
-                if pad.IsOnLayer(pcbnew.B_Cu) or pad.GetDrillSizeX():
-                    out.append(pad.GetEffectivePolygon(pcbnew.B_Cu))
+                for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+                    if pad.IsOnLayer(layer) or pad.GetDrillSizeX():
+                        out.append(pad.GetEffectivePolygon(layer))
+            if key or ref == "U1" or ref in UNDER:
+                a, b, c, e = (-9.3, 1.2, 9.3, 8.4) if key else (-7, -16, 7, 16) if ref == "U1" else (-4.15, -3.05, 4.15, 3.05 + PLUG_ROOM)
+                at, turn = fp.GetPosition(), fp.GetOrientationDegrees()
+                box = [rotate(x, y, turn) for x, y in ((a, b), (c, b), (c, e), (a, e))]
+                out.append(polygon([(pcbnew.ToMM(at.x) + x, pcbnew.ToMM(at.y) + y) for x, y in box]))
         return out
 
-    def free(self, ref):
-        fp = self.parts[ref][0]
+    def too_low(self, ref):
+        """Whole millimetres of the page where the case leaves no room for a tall part."""
+        file = PCB / "space_below.json"
+        if ref not in UNDER or not file.exists():
+            return set()
+        return {tuple(map(round, self.page(x, y))) for x, y, z, _ in json.loads(file.read_text(encoding="utf-8"))["points"]
+                if z > -THICKNESS - UNDER[ref] - 0.3}
+
+    def corners(self, ref):
+        """The courtyard's corners at angle 0, from the part's own origin."""
+        fp = self.put(ref, 0, 0, 0)
         fp.BuildCourtyardCaches()
-        out = pcbnew.SHAPE_POLY_SET(fp.GetCourtyard(pcbnew.B_CrtYd))
-        if not out.OutlineCount():
-            raise SystemExit(f"{ref} has no courtyard underneath")
-        out.BooleanSubtract(self.allowed)
-        return out.Area() < 1
+        ring = fp.GetCourtyard(pcbnew.F_CrtYd).Outline(0)
+        pts = [(pcbnew.ToMM(ring.CPoint(i).x), pcbnew.ToMM(ring.CPoint(i).y)) for i in range(ring.PointCount())]
+        return (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts),
+                max(p[1] for p in pts) + (PLUG_ROOM if ref in UNDER else 0))
+
+    def free(self, box, X, Y, angle):
+        """Is the whole courtyard on free board? Tested every 0.5 mm or so."""
+        x0, y0, x1, y1 = box
+        nx, ny = math.ceil((x1 - x0) / 0.5), math.ceil((y1 - y0) / 0.5)
+        spots = sorted(((i, j) for i in range(nx + 1) for j in range(ny + 1)), key=lambda q: -(q[0] in (0, nx)) - (q[1] in (0, ny)))
+        for i, j in spots:
+            dx, dy = rotate(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, angle)
+            spot = round((X + dx) * 5), round((Y + dy) * 5)
+            if spot not in self.seen:
+                self.seen[spot] = ((round(spot[0] / 5), round(spot[1] / 5)) not in self.low
+                                   and self.allowed.Contains(vec(spot[0] / 5, spot[1] / 5)))
+            if not self.seen[spot]:
+                return False
+        return True
 
     def nearest(self, ref, X, Y, angles, gap=0.25, reach=26, step=0.5):
         self.allowed = pcbnew.SHAPE_POLY_SET(self.poly)
@@ -208,60 +284,58 @@ class Placer:
             p = pcbnew.SHAPE_POLY_SET(p)
             p.Inflate(mm(gap), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, mm(0.01))
             self.allowed.BooleanSubtract(p)
+        self.seen, self.low, box = {}, self.too_low(ref), self.corners(ref)
         k = int(reach / step)
         for _, i, j in sorted((math.hypot(i, j), i, j) for i in range(-k, k + 1) for j in range(-k, k + 1) if math.hypot(i, j) <= k):
             for a in angles:
-                self.put(ref, X + i * step, Y + j * step, a, below=True)
-                if self.free(ref):
+                if self.free(box, X + i * step, Y + j * step, a):
+                    self.put(ref, X + i * step, Y + j * step, a)
                     self.waiting.discard(ref)
-                    print(f"  {self.side} {ref}: {math.hypot(i, j) * step:.1f} mm from its target, at {a:.0f} degrees")
+                    print(f"  {ref}: {math.hypot(i, j) * step:.1f} mm from its target, at {a:.0f} degrees")
                     return
-        raise SystemExit(f"no room for {ref}")
+        raise SystemExit(f"no room for {ref} within {reach} mm")
 
     def place_loose(self):
-        self.waiting = {"J3", "J4", "J6", "R1", "R2"} | {f"D{i}" for i in range(19, 24)}
+        self.waiting = {"J4", "J6", "R1", "R2"} | {f"D{i}" for i in range(19, 24)}
         t = self.tilt
-        m = 1 if self.side == "left" else -1
-        local = lambda x, y: (self.nano[0] + rotate(x, y, t)[0], self.nano[1] + rotate(x, y, t)[1])
         for i in range(5):                                  # 5-way diodes, behind the 5-way switch
-            self.nearest(f"D{19 + i}", *self.page(m * (56 + 2.8 * i), 0.8), [90, -90, 0, 180], gap=0.5)
-        self.nearest("J4", *local(0, -2), [t, t + 180, t + 90, t - 90])
-        self.nearest("R1", *local(-3, 3), [t, t + 90, t + 180, t - 90], gap=0.5)
-        self.nearest("R2", *local(3, 3), [t, t + 90, t + 180, t - 90], gap=0.5)
-        self.nearest("J6", *local(3, -11.5), [t, t + 180, t + 90, t - 90])
-        self.nearest("J3", *self.page(m * 103, -8 if self.side == "left" else -10.5), [t + 90, t - 90, t, t + 180])
+            self.nearest(f"D{19 + i}", *self.page(53 + 2.8 * i, 1.5), [90, -90, 0, 180], gap=0.4)
+        self.nearest("J4", *self.page(76, -8), [t, t + 15, t - 15])     # cable towards the front
+        self.nearest("J6", *self.page(92, 48), [t, t + 180, t + 90, t - 90])
+        near = self.parts["J4"][0].GetPosition()
+        for ref in ("R1", "R2"):
+            self.nearest(ref, pcbnew.ToMM(near.x), pcbnew.ToMM(near.y), [t, t + 90, t + 180, t - 90], gap=0.4)
 
-    def text(self, words, X, Y, angle=0, size=0.9, justify=pcbnew.GR_TEXT_H_ALIGN_CENTER):
-        """Printed on the underside, where the soldering is done."""
+    def text(self, words, X, Y, face, angle=0, size=0.9, justify=pcbnew.GR_TEXT_H_ALIGN_CENTER):
         t = pcbnew.PCB_TEXT(self.board)
-        t.SetText(words), t.SetLayer(pcbnew.B_SilkS), t.SetMirrored(True)
-        t.SetTextSize(vec(size, size)), t.SetTextThickness(mm(0.15))
+        t.SetText(words), t.SetLayer(pcbnew.B_SilkS if face == "B" else pcbnew.F_SilkS), t.SetMirrored(face == "B")
+        t.SetTextSize(vec(size, size)), t.SetTextThickness(mm(min(0.15, size * 0.15)))
         t.SetHorizJustify(justify), t.SetTextAngleDegrees(angle), t.SetPosition(vec(X, Y))
         self.board.Add(t)
 
     def labels(self):
-        for ref, out, title in (("J1", 1.4, None), ("J3", 2.0, "ENCODER"), ("J4", 2.0, "TRACKPOINT"), ("J5", 1.4, None), ("J6", 2.0, None)):
-            pads = [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y), p.GetPinFunction())
-                    for p in self.parts[ref][0].Pads()]
-            cx, cy = sum(p[0] for p in pads) / len(pads), sum(p[1] for p in pads) / len(pads)
-            rows = 2 if ref == "J5" else 1
-            a, b = pads[0], pads[-rows]
-            ux, uy = (b[0] - a[0]) / math.dist(a[:2], b[:2]), (b[1] - a[1]) / math.dist(a[:2], b[:2])
-            vx, vy = -uy, ux
-            if rows == 1 and vy > 0 and ref != "J1":         # labels towards the back, away from the encoder
-                vx, vy = -vx, -vy
-            if ref == "J3" and abs(ux) < 0.7:
-                away = self.page(95 if self.side == "left" else -95, -8)
-                if (away[0] - cx) * vx + (away[1] - cy) * vy < 0:
-                    vx, vy = -vx, -vy
-            for X, Y, name in pads:
-                s = 1 if rows == 1 or (X - cx) * vx + (Y - cy) * vy > 0 else -1
-                angle = math.degrees(math.atan2(-vy * s, vx * s))
-                flip = not -90 < angle <= 90
-                # Seen from below, left and right change places.
-                just = pcbnew.GR_TEXT_H_ALIGN_LEFT if flip else pcbnew.GR_TEXT_H_ALIGN_RIGHT
-                self.text(name.split("_")[-1], X + vx * s * out, Y + vy * s * out, angle + 180 if flip else angle, 0.8, just)
-        self.text(f"nipboard {self.side}  draft 1", *self.page(28.5 if self.side == "left" else -28.5, 21), 90, 1.4)
+        """Signal names beside every pad that gets a wire or plug, on both faces."""
+        for face, layer in (("F", pcbnew.F_Cu), ("B", pcbnew.B_Cu)):
+            for ref, out in (("J1", 1.1), ("J3", 1.2), ("J4", 5.2), ("J5", 1.2), ("J6", 2.3)):
+                fp = self.parts[ref][0]
+                pads = [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y), p.GetPinFunction())
+                        for p in fp.Pads() if p.IsOnLayer(layer) and p.GetNumber() != "MP" and p.GetDrillSizeX() != mm(0.3)]
+                turn = fp.GetOrientationDegrees()
+                for X, Y, name in pads:
+                    if ref == "J5":     # two columns of holes: names on the outer sides
+                        x = rotate(X - pcbnew.ToMM(fp.GetPosition().x), Y - pcbnew.ToMM(fp.GetPosition().y), -turn)[0]
+                        vx, vy = rotate(-1 if x < 1.27 else 1, 0, turn)
+                    else:
+                        vx, vy = rotate(*((1, 0) if ref == "J1" else (0, 1) if ref in ("J4", "J6") else (0, -1)), turn)
+                    angle = math.degrees(math.atan2(-vy, vx))
+                    back = not -90 < angle <= 90
+                    # Seen from below, left and right change places.
+                    just = pcbnew.GR_TEXT_H_ALIGN_RIGHT if back != (face == "B") else pcbnew.GR_TEXT_H_ALIGN_LEFT
+                    self.text(name.split("_")[-1], X + vx * out, Y + vy * out, face, angle + 180 if back else angle, 0.8, just)
+            half, j = ("LEFT", "JL") if face == "B" else ("RIGHT", "JR")
+            self.text("nipboard draft 2", *self.page(28.6, 33), face, 86, 1.2)
+            self.text(f"{half} HALF underside", *self.page(39, 0.9), face, -4, 1.0)
+            self.text(f"close all {j} jumpers", *self.page(39, -0.9), face, -4, 1.0)
         self.keep_pours_off_antenna()
 
     def keep_pours_off_antenna(self):
@@ -285,10 +359,9 @@ class Placer:
         if not pcbnew.SaveBoard(self.file, self.board):
             raise SystemExit(f"couldn't save {self.file}")
         b = self.board.GetBoardEdgesBoundingBox()
-        print(f"{self.side}: {len(self.parts)} parts, board {pcbnew.ToMM(b.GetWidth()):.1f} x {pcbnew.ToMM(b.GetHeight()):.1f} mm, "
+        print(f"{len(self.parts)} parts, board {pcbnew.ToMM(b.GetWidth()):.1f} x {pcbnew.ToMM(b.GetHeight()):.1f} x {THICKNESS} mm, "
               f"{self.poly.HoleCount(0)} openings")
 
 
 if __name__ == "__main__":
-    for half in ("left", "right"):
-        Placer(half).run()
+    Placer().run()

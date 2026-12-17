@@ -1,10 +1,11 @@
-"""Check both schematics: KiCad's own rules, then every connection against the firmware.
+"""Run KiCad's own checks on the schematic and the board: ERC, DRC, and that the two match.
 
     python pcb/scripts/check_netlist.py
 
-The expected connections are worked out from the pins in the shield files (read
-by scripts/check_wiring.py) and the key positions measured from the CAD model.
-Needs kicad-cli, and the internet for ZMK's pin names.
+Also works out the connections the firmware needs, from the pins in the shield
+files (read by scripts/check_wiring.py) and the key positions measured from the
+CAD model. check_sides.py uses that to test the board as a left and a right half.
+Needs kicad-cli.
 """
 import json
 import pathlib
@@ -79,32 +80,21 @@ def expected(fw, parts, keys):
     return {k: frozenset(v) for k, v in nets.items()}
 
 
-def check(side, pins):
-    sch = PCB / side / f"nipboard_{side}.kicad_sch"
-    bad = []
+def report(kind, *args):
+    """Every violation KiCad finds, as text."""
     with tempfile.TemporaryDirectory() as tmp:
-        rpt = pathlib.Path(tmp) / "erc.json"
-        subprocess.run([CLI, "sch", "erc", "--severity-all", "--format", "json", "-o", str(rpt), str(sch)],
+        out = pathlib.Path(tmp) / "report.json"
+        file = PCB / "board" / ("nipboard.kicad_sch" if kind == "sch" else "nipboard.kicad_pcb")
+        subprocess.run([CLI, kind, "erc" if kind == "sch" else "drc", "--severity-all", "--format", "json", *args, "-o", str(out), str(file)],
                        check=True, capture_output=True)
-        for sheet in json.loads(rpt.read_text(encoding="utf-8"))["sheets"]:
-            bad += [f"{side} ERC: {v['description']}" for v in sheet["violations"]]
-    fw, _ = cw.trace(side, pins)
-    nets, parts = netlist(sch)
-    keys = json.loads((PCB / f"positions_{side}.json").read_text(encoding="utf-8"))["keys"]
-    want = expected(fw, parts, keys)
-    for name, nodes in want.items():
-        if nodes not in nets:
-            near = max(nets, key=lambda s: len(s & nodes))
-            bad.append(f"{side} {name}: missing {sorted(nodes - near)}, extra {sorted(near - nodes)}")
-    for s in set(nets) - set(want.values()):
-        bad.append(f"{side}: unexpected connection {sorted(s)}")
-    print(f"{side}: {len(parts)} parts, {len(nets)} nets, {sum(map(len, nets))} pins compared")
-    return bad
+        r = json.loads(out.read_text(encoding="utf-8"))
+    found = [v for s in r.get("sheets", []) for v in s["violations"]]
+    for k in ("violations", "unconnected_items", "schematic_parity"):
+        found += r.get(k, [])
+    return [v["description"] + ": " + ", ".join(i["description"] for i in v["items"]) for v in found]
 
 
 if __name__ == "__main__":
-    version = cw.zmk_version()
-    pin_names = cw.Pins(cw.zmk_pin_file(None, version))
-    problems = check("left", pin_names) + check("right", pin_names) + cw.errors
-    print("\n".join(problems) or "OK: both schematics match the firmware, pin for pin.")
+    problems = [f"ERC: {v}" for v in report("sch")] + [f"DRC: {v}" for v in report("pcb", "--schematic-parity")]
+    print("\n".join(problems) or "OK: ERC and DRC find nothing, and the board matches the schematic.")
     raise SystemExit(bool(problems))
