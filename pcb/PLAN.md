@@ -2,7 +2,7 @@
 
 Two circuit boards, one per half, that replace the hand wiring. The pins and connections are exactly those in [`WIRING.md`](../WIRING.md), so the firmware doesn't change.
 
-**Status:** plan only. Nothing has been drawn, ordered or tested.
+**Status:** plan and schematics done. The boards themselves are not laid out yet. Nothing has been ordered or tested.
 
 ## What it replaces
 
@@ -26,7 +26,7 @@ The board lies flat against the underside of the plate. All heights are in the C
 
 That leaves about 0.55 mm between the battery and the diodes. **Nothing under columns 0 to 3 may be taller than 1.35 mm**, and the board needs a layer of insulating tape over the battery.
 
-- **Outline:** the case opening less 0.4 mm all round, about 147.6 × 98.0 mm.
+- **Outline:** the case opening less 0.4 mm all round, about 147.5 × 98.0 mm.
 - **Cutouts:** the encoder body plus 0.6 mm, a 7 mm hole for the TrackPoint stem at (87.48, 12.79), and three notches for the 5-way base clips.
 - **Holding it:** the 20 soldered switches hold the board to the plate. Four of the plate's five screw holes are repeated in the board, and the fifth, at the back, becomes a notch.
 
@@ -89,5 +89,8 @@ Work continues with the default until you answer.
 ## Files
 
 - `positions_left.json` and `positions_right.json`: every measured position, the case opening, and the plate's openings. They come from the owner's CAD files of 17 December 2026, which include 5-way mount changes not yet on GitHub.
+- `left/` and `right/`: one KiCad 9 project per half. `lib/` holds their symbols and footprints.
+- `scripts/make_schematic.py`: writes the schematics and `lib/`. Change the script, not those files.
+- `scripts/check_netlist.py`: runs KiCad's rule check, then compares every connection with the firmware.
 - `scripts/extract_positions.py`: makes those files from a copy of the CAD model.
 - `scripts/check_fit.py`: checks that every hole is inside the board and clear of the cutouts. The tightest spot is the outer pinky column on the right half, at 0.02 mm more than the limits set in the script.
