@@ -5,7 +5,13 @@ name: Firmware errors
 on:
   workflow_dispatch:
   push:
-    branches: [zmk-latest]
+    paths: &files
+      - "config/**"
+      - "boards/**"
+      - "zephyr/**"
+      - ".github/workflows/firmware-errors.yml"
+  pull_request:
+    paths: *files
 permissions:
   contents: read
 jobs:
