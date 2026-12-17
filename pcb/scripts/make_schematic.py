@@ -22,20 +22,23 @@ NET = {"D0": "COL0", "D4": "COL1", "D5": "COL2", "D9": "COL3", "D14": "COL4", "D
        "D19": "ROW0", "D20": "ROW1", "D21": "ROW2", "D15": "FIVEWAY_COM", "D16": "THUMB_OUTER", "D10": "THUMB_INNER",
        "D1": "DISP_CS", "D2": "DISP_SDA", "D3": "DISP_SCL", "D6": "TP_DATA", "D7": "TP_CLK", "D8": "TP_RESET",
        "RST": "RESET", "VCC": "VCC", "GND": "GND", "RAW": None}
-HDR = "Connector_PinHeader_2.54mm:PinHeader_1x{:02d}_P2.54mm_Vertical"
+# Wires that come down through a slot in the plate go into holes. The rest come
+# from below, so they get flat pads: the plate lies on the board's top side.
+HDR = "nipboard:Holes_{}"
+WIRES = "nipboard:WirePads_1x{:02d}"
 # reference, symbol, value, footprint, [(pin name, net)]
 CONNECTORS = [
-    ("J1", "MiddlePads", "nice!nano middle pads", HDR.format(3),
+    ("J1", "MiddlePads", "nice!nano middle pads", HDR.format("1x03"),
      [("101", "ENC_PUSH"), ("102", "ENC_B"), ("107", "ENC_A")]),
-    ("J2", "NiceView", "nice!view", "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical",
+    ("J2", "NiceView", "nice!view", HDR.format("1x05"),
      [("SDA", "DISP_SDA"), ("SCL", "DISP_SCL"), ("VCC", "VCC"), ("GND", "GND"), ("CS", "DISP_CS")]),
-    ("J3", "Encoder", "Encoder", HDR.format(5),
+    ("J3", "Encoder", "Encoder", WIRES.format(5),
      [("A", "ENC_A"), ("C", "GND"), ("B", "ENC_B"), ("PUSH", "ENC_PUSH"), ("PUSH_GND", "GND")]),
-    ("J4", "TrackPoint", "TrackPoint", HDR.format(5),
+    ("J4", "TrackPoint", "TrackPoint", WIRES.format(5),
      [("VCC", "VCC"), ("GND", "GND"), ("DATA", "TP_DATA"), ("CLK", "TP_CLK"), ("RESET", "TP_RESET")]),
-    ("J5", "FiveWay", "5-way switch", HDR.format(6),
+    ("J5", "FiveWay", "5-way switch", HDR.format("2x03"),
      [("COM", "FIVEWAY_COM")] + [(d, "FW_" + d) for d in ("LEFT", "DOWN", "PRESS", "UP", "RIGHT")]),
-    ("J6", "ResetButton", "Reset button", HDR.format(2), [("RST", "RESET"), ("GND", "GND")]),
+    ("J6", "ResetButton", "Reset button", WIRES.format(2), [("RST", "RESET"), ("GND", "GND")]),
 ]
 
 
@@ -208,11 +211,28 @@ def pad(num, x, y, size, drill, kind="thru_hole", shape="circle"):
     return f'(pad "{num}" {kind} {shape} (at {n(x)} {n(y)}) (size {size} {size}) (drill {drill}) (layers {layers}))'
 
 
-def footprint(name, descr, body, ref_y):
+def wire_pads(count):
+    pads = [f'(pad "{i + 1}" smd roundrect (at {n(2.54 * (i - (count - 1) / 2))} 0) (size 1.8 3) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.2))'
+            for i in range(count)]
+    w = 1.27 * count
+    return footprint(f"WirePads_1x{count:02d}", f"{count} flat pads for soldering wires to",
+                     "\n".join(pads + [fp_box(w, 1.75, "F.CrtYd", 0.05)]), -3, "smd")
+
+
+def holes(rows, count):
+    """Numbered across the rows first, like KiCad's pin headers. Pin 1 is square."""
+    pads = [pad(str(i * rows + j + 1), 2.54 * j, 2.54 * i, 1.7, 1.0, shape="circle" if i or j else "rect")
+            for i in range(count) for j in range(rows)]
+    w, h = 1.27 * (rows - 1), 1.27 * (count - 1)
+    return footprint(f"Holes_{rows}x{count:02d}", f"{rows} x {count} holes, 2.54 mm apart, for wires or a socket",
+                     "\n".join(pads + [fp_box(w + 1, h + 1, "F.CrtYd", 0.05, w, h)]), -2)
+
+
+def footprint(name, descr, body, ref_y, kind="through_hole"):
     text = lambda kind, t, y, layer: (f'(property "{kind}" "{t}" (at 0 {n(y)} 0) (layer "{layer}") '
                                       '(effects (font (size 1 1) (thickness 0.15))))')
     return (f'(footprint "{name}" (version 20241229) (generator "make_schematic") (layer "F.Cu") (descr "{descr}") '
-            f'{text("Reference", "REF**", ref_y, "F.Fab")} {text("Value", name, ref_y + 1.5, "F.Fab")} (attr through_hole)\n{body})\n')
+            f'{text("Reference", "REF**", ref_y, "F.Fab")} {text("Value", name, ref_y + 1.5, "F.Fab")} (attr {kind})\n{body})\n')
 
 
 FOOTPRINTS = {
@@ -223,7 +243,12 @@ FOOTPRINTS = {
     "NiceNano_Sockets": footprint(
         "NiceNano_Sockets", "nice!nano v2, components up, on two 12-pin sockets. USB end at the top. Pins 1-12 are D1 to D9, 13-24 are RAW to D10",
         "\n".join([pad(str(i + 1), -7.62 if i < 12 else 7.62, -13.97 + 2.54 * (i % 12), 1.7, 1.0, shape="rect" if i == 0 else "circle")
-                   for i in range(24)] + [fp_box(9.0, 16.5, "F.Fab", 0.1, 0, -0.8), fp_box(9.25, 16.9, "F.CrtYd", 0.05, 0, -0.8)]), 0),
+                   for i in range(24)] + [fp_box(9.0, 16.5, "F.Fab", 0.1, 0, -0.8), fp_box(1.1, 15.1, "F.CrtYd", 0.05, -7.62), fp_box(1.1, 15.1, "F.CrtYd", 0.05, 7.62)]), 0),
+    "Holes_1x03": holes(1, 3),
+    "Holes_1x05": holes(1, 5),
+    "Holes_2x03": holes(2, 3),
+    "WirePads_1x02": wire_pads(2),
+    "WirePads_1x05": wire_pads(5),
 }
 
 

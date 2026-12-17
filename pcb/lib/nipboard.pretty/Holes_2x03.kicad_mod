@@ -1,0 +1,8 @@
+(footprint "Holes_2x03" (version 20241229) (generator "make_schematic") (layer "F.Cu") (descr "2 x 3 holes, 2.54 mm apart, for wires or a socket") (property "Reference" "REF**" (at 0 -2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15)))) (property "Value" "Holes_2x03" (at 0 -0.5 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15)))) (attr through_hole)
+(pad "1" thru_hole rect (at 0 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))
+(pad "2" thru_hole circle (at 2.54 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))
+(pad "3" thru_hole circle (at 0 2.54) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))
+(pad "4" thru_hole circle (at 2.54 2.54) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))
+(pad "5" thru_hole circle (at 0 5.08) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))
+(pad "6" thru_hole circle (at 2.54 5.08) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))
+(fp_line (start -1 -1) (end 3.54 -1) (stroke (width 0.05) (type solid)) (layer "F.CrtYd")) (fp_line (start 3.54 -1) (end 3.54 6.08) (stroke (width 0.05) (type solid)) (layer "F.CrtYd")) (fp_line (start 3.54 6.08) (end -1 6.08) (stroke (width 0.05) (type solid)) (layer "F.CrtYd")) (fp_line (start -1 6.08) (end -1 -1) (stroke (width 0.05) (type solid)) (layer "F.CrtYd")))

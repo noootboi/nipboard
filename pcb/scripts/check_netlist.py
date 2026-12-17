@@ -22,13 +22,17 @@ CLI = shutil.which("kicad-cli") or r"C:\Program Files\KiCad\9.0\bin\kicad-cli.ex
 MIDDLE = {"101", "102", "107"}
 
 
-def netlist(sch):
-    """(nets as sets of (part, pin name or number), {part: {field: value}})"""
+def netlist_xml(sch):
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "net.xml"
         subprocess.run([CLI, "sch", "export", "netlist", "--format", "kicadxml", "-o", str(out), str(sch)],
                        check=True, capture_output=True)
-        root = ET.parse(out).getroot()
+        return ET.parse(out).getroot()
+
+
+def netlist(sch):
+    """(nets as sets of (part, pin name or number), {part: {field: value}})"""
+    root = netlist_xml(sch)
     parts = {c.get("ref"): {"value": c.findtext("value"), **{f.get("name"): f.text for f in c.iter("field")}}
              for c in root.iter("comp")}
     nets = []
