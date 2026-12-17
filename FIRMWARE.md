@@ -187,6 +187,14 @@ layer is held (right pinky on P or /) and scrolls on the Scroll layer (right
 ring or pinky on O, =, ' or \). On every other layer its movement is scaled to
 zero, so you can't knock the cursor while typing.
 
+### Point and scroll at once
+
+While you hold P or / (the Mouse_Auto layer), the right TrackPoint moves the
+pointer and the left one scrolls, so you can do both together. To make both
+move the pointer instead, set `LEFT_TP_SCROLLS_ON_MOUSE` to 0 in
+`boards/shields/nipboard/nipboard_left.overlay`. On the Scroll layer both still
+scroll. This hasn't been tried on a real board.
+
 ### Sensitivity
 
 While you hold the Scroll layer, the top two keys of the left outer pinky
@@ -273,6 +281,10 @@ Thumbs (base layer):
     scrolling. Set `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING=n` in
     `nipboard_left.conf`, change both `1000`s to `63`, then flash the left half
     and pair it with the computer again.
+- Encoders while you hold a layer: on Nav, left = next / previous browser tab,
+  right = redo / undo (Ctrl+Y / Ctrl+Z). On Number, left = zoom in / out. To
+  remove one, delete that layer's `sensor-bindings` line in the keymap. These
+  are Windows and Linux shortcuts.
 - Bluetooth profiles 0-4, USB/BLE output, `&studio_unlock`, reset and
   bootloader are on the Configuration layer (hold Enter).
 

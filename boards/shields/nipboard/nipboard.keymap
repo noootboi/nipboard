@@ -190,6 +190,8 @@
    &trans            &trans        &trans      &trans       &trans
    &caps_word        &trans
             >;
+            // Encoders: left = browser tabs, right = undo / redo
+            sensor-bindings = <&inc_dec_kp LC(TAB) LS(LC(TAB)) &inc_dec_kp LC(Y) LC(Z)>;
         };
 
         //4
@@ -204,6 +206,8 @@
    &trans            &trans        &trans      &trans       &trans
    &trans            &kp AT
             >;
+            // Encoders: left = zoom, right = mouse wheel as usual
+            sensor-bindings = <&inc_dec_kp LC(EQUAL) LC(MINUS) &scroll_enc>;
         };
 
         //5
