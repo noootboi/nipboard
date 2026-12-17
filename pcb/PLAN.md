@@ -39,7 +39,7 @@ The rule is the same for both: **close every jumper on the side with the sockets
 
 ## Connectors
 
-Both are 5-pin JST SH, 1.0 mm pitch: **SM05B-SRSS-TB** on the board, SHR-05V-S on the cable. PH (2.0 mm) and GH (1.25 mm) were tried first, but leave no room between the sockets to push a plug in. The pins are tiny, so buy ready-made cables.
+Both are 5-pin JST SH, 1.0 mm pitch: **SM05B-SRSS-TB** on the board, SHR-05V-S on the cable. PH (2.0 mm) and GH (1.25 mm) were tried first, but leave no room between the sockets to push a plug in. The pins are tiny, so buy ready-made cables. The owner agreed to JST SH on 17 December 2026.
 
 | Pin | J3, encoder (under the nice!nano) | J4, TrackPoint (beside the 5-way switch) |
 | --- | --- | --- |
@@ -136,7 +136,6 @@ Work continues with the default until you answer.
 
 | Question | Default |
 | --- | --- |
-| Are JST SH connectors all right? They are the only size that fits with room for the plug. | Yes |
 | Which version: original, or display bezel? The bezel version's encoder is 2.6 mm away from this position. | Original |
 | What do the plate's five screws go into? | The board doesn't rely on them |
 
