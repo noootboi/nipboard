@@ -36,7 +36,7 @@ These have no third-party source:
 
 - `Battery`: a 755060 cell, 7.5 × 50 × 60 mm (a 55 mm cell plus a 5 mm protection board). Its leads go through the wall notch.
 - `JST_PH`: a JST PH 2-pin pair, drawn as boxes sized to the holder's 5.85 mm and 4.85 mm gaps.
-- `FiveWaySwitch`: a 10 × 10 × 2.5 mm body with a 3.5 mm stick, sitting in the bezel pocket.
+- `FiveWaySwitch`: a 10 × 10 × 2.5 mm body with a 3.5 mm stick, held between the 5-way bezel and base.
 - The sockets, spacers, pins and header (`NanoSpacerL`, `NanoSpacerR`, `NanoSocketL`, `NanoSocketR`, `NanoPins`, `ViewSocket`, `ViewHeader`, `ViewPins`).
 - `TrackpointExtension`: a 5 mm sleeve over the 2.2 mm square stick, a 2.4 mm shaft through the plate, and a 2.2 mm square pin for the cap.
 - `TrackpointModule`: a Lenovo T430 module, made by `cad/scripts/set_trackpoint_t430.py`. See the next section.
@@ -74,7 +74,7 @@ z = 0 is the underside of the plate. Placements are driven by these cells of the
 | `TPM_Angle`, `TPM_PostH` | 0, 3 | Module rotation and post height. At 0 the module sits square to the case on both halves, with its board toward the thumb keys. |
 | `TPM_CapTop` | 12 | Top of the trackpoint cap. The extension length follows from it. |
 | `TPM_NotchR` | 4.75 | Radius of the trackpoint keep-out cylinder. |
-| `FW_X`, `FW_Y`, `FW_Aim`, `FW_RecessDepth` | | Position, stick direction and pocket depth of the 5-way switch. |
+| `FW_X`, `FW_Y`, `FW_Aim`, `FW_RecessDepth` | | Position, stick direction and pocket depth of the 5-way switch. The clip slots in the plate follow the first three. The clips themselves are a fixed size, for `Plate_T` 2.3 and `FW_RecessDepth` 0.4. |
 
 - Switches sit at z = `Plate_T` − 2.5, so the flange rests on the plate top.
 - Flat keycaps sit at `Plate_T` + 3.1 and tilted ones at `Plate_T` + 3.6. The cap's stem bottom rests on the floor of the switch's stem well.

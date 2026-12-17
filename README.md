@@ -41,7 +41,7 @@ The 5-way parts and the trackpoint stem extension are the same in both. See [Dis
 | `cad/nipboard_left.FCStd` | Original version: top plate, case, 5-way parts, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). Needs FreeCAD 26.3 or newer. |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
 | `cad/nipboard_right.FCStd`, `cad/nipboard_right_bezel.FCStd` | The right half, in both versions. See [Right half](#right-half). |
-| `cad/scripts/` | Scripts that make the right half, the switch-clip pockets, the switch models, the cut keycaps and the pictures |
+| `cad/scripts/` | Scripts that make the right half, the switch-clip pockets, the 5-way clips, the switch models, the cut keycaps and the pictures |
 | `cad/parts/README.md` | Where each component model comes from, its licence, and how it's placed |
 | `cad/prototype/top_plate.FCStd` | Original prototype (FreeCAD 1.0), unchanged |
 | `stl/nipboard_left_plate.stl` | Original top plate |
@@ -54,11 +54,12 @@ The 5-way parts and the trackpoint stem extension are the same in both. See [Dis
 | `stl/nipboard_right_*.stl` | Plates, cases, bezel and 5-way parts for the right half |
 | `stl/keycaps/` | F, G, V, B and H, J, N, M keycaps with the corner cut for the trackpoint |
 | `PRINTING.md` | Print order, starting settings, and what to measure first |
-| `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base (left half, both versions) |
+| `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base, which clip together and into the plate (left half, both versions) |
 | `step/nipboard_left_assembly.step` | Original plate, case and 5-way parts as one STEP assembly. There is no STEP of the bezel version. |
 | `images/` | Renders and the annotated top view. `cad/scripts/render_images.py` makes them again. |
 | `concepts/` | Views from designing the display bezel. They predate the encoder knob. |
-| `config/`, `boards/shields/nipboard/`, `build.yaml` | ZMK firmware for both halves. See [FIRMWARE.md](FIRMWARE.md) for flashing, the pin map and wiring. |
+| `config/`, `boards/shields/nipboard/`, `build.yaml` | ZMK firmware for both halves. See [FIRMWARE.md](FIRMWARE.md) for flashing and the pin map. |
+| `WIRING.md`, `images/wiring/` | A wiring diagram for each component |
 
 ## Adjusting the design
 
@@ -85,7 +86,7 @@ Each model file has a **Params** spreadsheet. Change a value and the model updat
 | `Nano_Z` | `Plate_T` + 2 | Height of the nice!nano PCB underside (mm). It sits 2 mm above the plate, on the plastic of its pin headers. |
 | `View_Z` | 8.4 | Height of the nice!view PCB underside (mm), to clear the nice!nano's USB-C connector and chips. The display bezel does not follow this cell. |
 
-The 5-way recess, its wire hole and the reference 5-way parts all follow `FW_X`, `FW_Y` and `FW_Aim`. The trackpoint posts, module, stem extension, cap and keep-out follow `TP_X`, `TP_Y` and the `TPM_*` cells, so they stay lined up with the plate hole. Switches and keycaps follow `Plate_T`.
+The 5-way recess, its wire hole, its clip slots and the reference 5-way parts all follow `FW_X`, `FW_Y` and `FW_Aim`. The trackpoint posts, module, stem extension, cap and keep-out follow `TP_X`, `TP_Y` and the `TPM_*` cells, so they stay lined up with the plate hole. Switches and keycaps follow `Plate_T`.
 
 ## Display bezel version
 
@@ -104,7 +105,7 @@ These cells are only in `cad/nipboard_left_bezel.FCStd`:
 | Cell | Default | Controls |
 | --- | --- | --- |
 | `Knob_Dia` | 17.2 | Encoder knob diameter (mm) |
-| `Knob_Top` | 17.61 | Height of the top of the knob (mm, 0 = plate underside). Level with the top of the 5-way switch. |
+| `Knob_Top` | 17.61 | Height of the top of the knob (mm, 0 = plate underside). About 0.4 mm above the top of the 5-way bezel. |
 | `Knob_Base` | `Plate_T` + 1 | Height of the bottom of the knob (mm, 0 = plate underside) |
 | `Knob_Fit` | 0.1 | Clearance between the knob bore and the D-shaft, per side (mm). Raise it if the print is too tight. |
 | `Knob_Relief` | 0.6 | Gap between the knob and the bezel (mm). Keep it under 1.0 or it cuts the thin wall in front of the display. |
@@ -208,9 +209,12 @@ Two overlaps in the model aren't real:
 
 - Turned the nice!nano components-up, 2 mm above the plate. Its USB-C port is now 1.7 mm higher, and the nice!view went up 1.1 mm to clear it. The display bezel is 1.1 mm taller to match (top at z 12.1), with a higher USB-C opening and its skirt cut back over the pins. The plates and cases did not change. `cad/scripts/flip_nano.py` made the change.
 
+- Made the 5-way mount clip together, so it needs no glue. The base hooks under the plate at its tail and snaps in with two legs. The bezel has a post on its bottom edge that hooks through the base, and one wide clip on its top edge that snaps over the top of the base. That holds the switch between them and leaves both sides open for its pads. All four plates have three new slots for it. The clips fit a 2.3 mm plate with the 0.4 mm recess, so if you change `Plate_T` or `FW_RecessDepth`, the 5-way parts must be made again. `cad/scripts/add_fiveway_clips.py` makes them. See [PRINTING.md](PRINTING.md#5-way-mount) for how to print and fit them.
+
 ## Still to check
 
 - The switch clips haven't been tried in a printed plate. Do the [one-switch clip test](PRINTING.md#2-display-bezel-and-plate-bezel-version-only) first.
+- The 5-way clips haven't been printed. Do the [5-way clip test](PRINTING.md#5-way-mount) first.
 - The T430 module's outline in the model is scaled from photos, and its thickness below the bracket is assumed. Measure yours before printing a case (see [PRINTING.md](PRINTING.md#measure-before-printing-the-case)).
 - Each cut keycap has a small opening (about 3.7 × 2 mm) into its hollow underside, on the side facing the trackpoint. The wall next to it is about 0.8 mm.
 - The bezel and knob haven't been test-printed. The bezel clears the nice!nano's board by 1.1 mm along the pins on the key side, so trim pins or solder that stick up more than 1 mm.

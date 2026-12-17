@@ -51,7 +51,20 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 - **Orientation:** as exported, floor on the bed, opening up.
 - **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. Supports are needed under the case. The underside has two recesses, each about 70 × 20 mm and 1 mm above the bed, and the screw counterbores are 2 mm deep. Turn supports on for those.
 - **Check:** the plate sits on the case, the trackpoint posts take the module screws, and the battery, JST holder and switch pockets take their parts. Measure the items in the table below before you print the case.
-- The 5-way parts print with this step.
+
+### 5-way mount
+
+Print these with the plate, so you can test the clips before filling it. They need no glue.
+
+- **Files:** `stl/5-way-bottom_2.stl` (base) and `stl/5-way_top_2.stl` (bezel). Right half: `stl/nipboard_right_5way_base.stl` and `stl/nipboard_right_5way_bezel.stl`.
+- **Orientation:** as exported. Both lie on their sloping front face. Don't stand the base on its foot: the legs would snap along the layers.
+- **Starting settings for the A1 with 0.4 mm nozzle:** PETG, 0.12 mm layers, 3 walls, 100% infill, no supports. PETG bends better than PLA. The bezel's top clip prints standing up, so it is the part most likely to crack.
+- **Clean up:** clear any plastic from the gaps beside the base's two legs. They must bend freely.
+- **Fit the base:** with the plate out of the case, hook the toe at the narrow end into its slot, then press the front down until both legs click under the plate.
+- **Fit the switch and bezel:** run the wires through the base's opening and the plate. Put the switch in the bezel with its pads facing the open sides. Tilt the top of the bezel away from the base, push the post on its bottom edge through the hole in the base, then swing the top in until the clip snaps over the top of the base.
+- **Check:** nothing lifts when you pull on it, and the stick moves freely.
+- **To take it apart:** lift the back edge of the top clip to free the bezel, then tilt it forward and pull the post out. Squeeze the two legs toward each other under the plate to free the base.
+- **If it fails:** the hook sizes are `LEG_CATCH` and `CLIP_CATCH` at the top of `cad/scripts/add_fiveway_clips.py`.
 
 ### 4. Trackpoint keycaps
 
