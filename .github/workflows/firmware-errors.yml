@@ -1,0 +1,48 @@
+name: Firmware errors
+
+# Builds both halves. Shows any build errors on the run's page, and fails if a
+# setting or device this keyboard needs is missing from the result.
+on:
+  workflow_dispatch:
+  push:
+    branches: [zmk-latest]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/zmkfirmware/zmk-build-arm:4.1-branch
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p /tmp/ws && cp -R config /tmp/ws/ && cd /tmp/ws
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+      - shell: bash
+        run: |
+          cd /tmp/ws; bad=0
+          for half in left right; do
+            args=""; [ $half = left ] && args="-S studio-rpc-usb-uart"
+            west build -s zmk/app -d build/$half -b nice_nano//zmk $args -- -DSHIELD="nipboard_$half nice_view" \
+              -DZMK_CONFIG=/tmp/ws/config -DZMK_EXTRA_MODULES="$GITHUB_WORKSPACE" > $half.log 2>&1 && {
+              miss=""
+              for want in ZMK_INPUT_MOUSE_PS2=y PS2_UART=y EC11=y ZMK_POINTING=y ZMK_DISPLAY=y ZMK_SPLIT=y ZMK_BLE_EXPERIMENTAL_CONN=y; do
+                grep -q "^CONFIG_$want" build/$half/zephyr/.config || miss="$miss $want"
+              done
+              for want in nfct-pins-as-gpios rst-gpios zmk,kscan-composite; do
+                grep -q -- "$want" build/$half/zephyr/zephyr.dts || miss="$miss $want"
+              done
+              mem=$(grep -E 'FLASH:|RAM:' $half.log | tr -s ' ' | paste -sd' ')
+              warn=$(grep -ciE 'warning:' $half.log)
+              echo "::notice title=$half::missing:${miss:- none}; compiler warnings: $warn; $(echo "$mem" | sed 's/%/%25/g')"
+              [ -n "$miss" ] && bad=1
+              continue
+            }
+            bad=1
+            msg=$(grep -vE '^(--|\[|Parsed|Loaded|Merged)' $half.log | grep -iE -A6 'error|undefined|not found' | head -c 3500)
+            msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=$half::$msg"
+          done
+          exit $bad

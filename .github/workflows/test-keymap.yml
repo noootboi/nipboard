@@ -20,7 +20,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     container:
-      image: docker.io/zmkfirmware/zmk-build-arm:3.5
+      image: docker.io/zmkfirmware/zmk-build-arm:4.1-branch
     steps:
       - uses: actions/checkout@v6
       # In a folder of its own: this repo has a zephyr/ folder already.
@@ -35,7 +35,7 @@ jobs:
         run: |
           python3 scripts/test_keymap.py write /tmp/ws/case
           cd /tmp/ws
-          west build -s zmk/app -d build -b native_posix_64 -- -DCONFIG_ASSERT=y -DZMK_CONFIG=/tmp/ws/case
+          west build -s zmk/app -d build -b native_sim//zmk_test_mock -- -DCONFIG_ASSERT=y -DZMK_CONFIG=/tmp/ws/case
       - name: Type and check
         run: |
           timeout 300 /tmp/ws/build/zephyr/zmk.exe > /tmp/ws/log.txt

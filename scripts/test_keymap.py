@@ -126,7 +126,7 @@ def write(folder):
     os.makedirs(folder, exist_ok=True)
     keymap = os.path.join(SHIELD, "nipboard.keymap").replace("\\", "/")
     lines = "\n".join(f"        ZMK_MOCK_{'PRESS' if p else 'RELEASE'}(0,{k},{ms})" for k, p, ms in events())
-    with open(os.path.join(folder, "native_posix_64.keymap"), "w", newline="\n") as f:
+    with open(os.path.join(folder, "native_sim.keymap"), "w", newline="\n") as f:
         f.write(f"""// Made by scripts/test_keymap.py. Don't edit.
 #include <dt-bindings/zmk/kscan_mock.h>
 #include "{keymap}"
@@ -139,7 +139,7 @@ def write(folder):
     >;
 }};
 """)
-    with open(os.path.join(folder, "native_posix_64.conf"), "w", newline="\n") as f:
+    with open(os.path.join(folder, "native_sim.conf"), "w", newline="\n") as f:
         f.write("CONFIG_ZMK_BLE=n\nCONFIG_ZMK_POINTING=y\nCONFIG_LOG_BUFFER_SIZE=65536\n")
 
 

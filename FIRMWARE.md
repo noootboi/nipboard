@@ -19,14 +19,15 @@ TrackPoint behaviour.
 
 Everything is pinned so the build can't change under you:
 
-- ZMK **v0.3** (`config/west.yml` and `.github/workflows/build.yml`).
-  ZMK's `main` has moved to Zephyr 4.1, where `nice_nano_v2` is renamed
-  `nice_nano//zmk`, so an unpinned config breaks without warning.
+- ZMK **`main` at commit `603bc3c`** (6 December 2026, Zephyr 4.1), in
+  `config/west.yml` and `.github/workflows/build.yml`. ZMK has made no release
+  since v0.3. The `new-wiring` branch still builds with v0.3.
 - badjeff's PS/2 TrackPoint driver at commit `5ff0b24` (the same module the
   do52 uses).
-- urob's zmk-helpers at tag `v0.3`.
+- urob's zmk-helpers at commit `7bcba18`.
 
-Board: `nice_nano_v2`, which is also correct for nice!nano v2 clones.
+Board: `nice_nano//zmk` (called `nice_nano_v2` in ZMK v0.3), which is also
+correct for nice!nano v2 clones.
 
 ## Getting the firmware
 
@@ -307,11 +308,12 @@ layer, top-left key).
 ## Building locally
 
 GitHub builds the firmware for you (see above), so you only need this to build
-without pushing. These steps follow the ZMK v0.3 docs, but haven't been run.
+without pushing. These steps follow ZMK's docs for Zephyr 4.1, but haven't
+been run.
 
-**Install the tools.** Follow steps 1 and 4 of ZMK v0.3's
-[native setup](https://v0-3-branch.zmk.dev/docs/development/local-toolchain/setup/native):
-Zephyr 3.5's dependencies, and Zephyr SDK 0.16.3. Skip its steps 2 and 3, which
+**Install the tools.** Follow steps 1 and 4 of ZMK's
+[native setup](https://zmk.dev/docs/development/local-toolchain/setup/native):
+Zephyr 4.1's dependencies, and the Zephyr SDK. Skip its steps 2 and 3, which
 the commands below replace. Use Python 3.12. The ZMK Studio build needs an older
 `protobuf`, and the tools that go with it have no ready-made Windows package for
 newer Python versions.
@@ -334,7 +336,7 @@ pip install west
 west init -l config
 west update
 west zephyr-export
-pip install -r zephyr/scripts/requirements-base.txt
+west packages pip --install
 pip install "setuptools<82" "protobuf~=4.25" grpcio-tools
 ```
 
@@ -344,9 +346,9 @@ The last line is for ZMK Studio, so only the left half needs it.
 Type the full paths: PowerShell doesn't fill in `$PWD` inside these arguments.
 
 ```
-west build -s zmk/app -d build/left -b nice_nano_v2 -S studio-rpc-usb-uart -- "-DSHIELD=nipboard_left nice_view" "-DZMK_CONFIG=C:/nipboard-ws/nipboard/config" "-DZMK_EXTRA_MODULES=C:/nipboard-ws/nipboard" -DCONFIG_ZMK_STUDIO=y
+west build -s zmk/app -d build/left -b nice_nano//zmk -S studio-rpc-usb-uart -- "-DSHIELD=nipboard_left nice_view" "-DZMK_CONFIG=C:/nipboard-ws/nipboard/config" "-DZMK_EXTRA_MODULES=C:/nipboard-ws/nipboard" -DCONFIG_ZMK_STUDIO=y
 
-west build -s zmk/app -d build/right -b nice_nano_v2 -- "-DSHIELD=nipboard_right nice_view" "-DZMK_CONFIG=C:/nipboard-ws/nipboard/config" "-DZMK_EXTRA_MODULES=C:/nipboard-ws/nipboard"
+west build -s zmk/app -d build/right -b nice_nano//zmk -- "-DSHIELD=nipboard_right nice_view" "-DZMK_CONFIG=C:/nipboard-ws/nipboard/config" "-DZMK_EXTRA_MODULES=C:/nipboard-ws/nipboard"
 ```
 
 The firmware ends up in `build/left/zephyr/zmk.uf2` and `build/right/zephyr/zmk.uf2`.
