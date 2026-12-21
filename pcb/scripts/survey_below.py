@@ -8,6 +8,7 @@ grid point the higher of the two tops is kept. A top is found by slicing every
 0.25 mm (below -1.5; 0.2 / 0.3 first), so it is only known to the next level
 up, i.e. it is conservative by up to 0.25 mm.
 """
+import os
 import sys
 
 sys.path.append(r"C:\Program Files\FreeCAD 26.3\bin")
@@ -24,7 +25,7 @@ LEVELS = [-1.3, -1.5] + [-1.5 - 0.25 * i for i in range(1, 45)]   # down to -12.
 LEVELS = [z for z in LEVELS if z >= -12.75]
 PROBE = -1.19            # anything here reaches into the board space
 BELOW_NAMES = ["Body001", "NiceNano", "NiceView", "EC11", "FiveWaySwitch", "TrackpointModule",
-               "Battery", "JST_PH", "PowerSwitch", "ResetButton", "TrackpointExtension", "FiveWayBase"]
+               "Battery", "TrackpointExtension", "FiveWayBase"]
 OTHER_NAMES = ["NanoSpacerL", "NanoSpacerR", "FiveWayBezel", "TrackpointCap", "TrackpointKeepOut"]
 LEFT_OUT = ["Body (plate)", "SW_* switches", "KC_* keycaps", "NanoSocketL/R", "NanoPins",
             "ViewSocket", "ViewPins", "ViewHeader"]
@@ -129,7 +130,7 @@ def survey(path, side, X, Y, mask):
 
 
 def main(left, right, out):
-    ol = opening(r"C:\nipboard v2\nipboard-loop\pcb\positions_left.json")
+    ol = opening(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "positions_left.json"))
     xs = np.arange(int(np.floor(ol[:, 0].min())), int(np.ceil(ol[:, 0].max())) + 1)
     ys = np.arange(int(np.floor(ol[:, 1].min())), int(np.ceil(ol[:, 1].max())) + 1)
     X, Y = np.meshgrid(xs.astype(float), ys.astype(float))

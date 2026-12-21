@@ -55,10 +55,11 @@ def expected(fw, parts, keys):
     at = lambda pin: ("J1" if pin in MIDDLE else "U1", pin)
     nets = {f: {at(pin)} for f, pin in fw.items()}
     nets["GND"] = {("U1", "GND3"), ("U1", "GND4"), ("U1", "GND14"), ("J2", "GND"), ("J3", "C"), ("J3", "PUSH_GND"),
-                   ("J4", "GND"), ("J6", "GND"), (switch["thumb1"], "2"), (switch["thumb2"], "2")}
+                   ("J4", "GND"), ("S2", "GND"), ("J6", "-"), (switch["thumb1"], "2"), (switch["thumb2"], "2")}
     nets["VCC"] = {("U1", "VCC"), ("J2", "VCC"), ("J4", "VCC"), ("R1", "2"), ("R2", "2")}
-    nets["RST"] = {("U1", "RST"), ("J6", "RST")}
-    nets["RAW"] = {("U1", "RAW")}
+    nets["RST"] = {("U1", "RST"), ("S2", "RST")}
+    nets["RAW"] = {("U1", "RAW"), ("S1", "COM")}       # battery > power switch > RAW
+    nets["BAT+"] = {("J6", "+"), ("S1", "BAT")}
     for name, k in keys.items():
         if "net_col" in k:
             sw = switch[name]

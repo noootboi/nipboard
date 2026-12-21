@@ -295,13 +295,63 @@ class Placer:
                     return
         raise SystemExit(f"no room for {ref} within {reach} mm")
 
+    def edge_at(self, x, y, dx, dy):
+        """The first point of the board met coming from CAD (x, y), off the board, in the direction (dx, dy)."""
+        for k in range(1500):
+            X, Y = self.page(x + dx * 0.02 * k, y + dy * 0.02 * k)
+            if self.poly.Contains(vec(X, Y)):
+                return X, Y
+        raise SystemExit(f"no board edge from ({x}, {y})")
+
+    def on_edge(self, ref, x, y, dx, dy, front, body, reach=8):
+        """A part worked through a case wall: square to the board's edge, its actuator
+        (local +y) out over the edge and its front copper (local y = front) 0.35 mm
+        inside it. The edge is found from CAD (x, y) going (dx, dy); the part slides
+        along the edge to the nearest place where its pads and body (x0, y0, x1, y1)
+        touch nothing else."""
+        blocked = pcbnew.SHAPE_POLY_SET()
+        for p in self.obstacles({ref} | self.waiting):
+            p = pcbnew.SHAPE_POLY_SET(p)
+            p.Inflate(mm(0.25), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, mm(0.01))
+            blocked.BooleanAdd(p)
+        tx, ty = -dy, dx                                   # along the edge, CAD
+        for d in sorted((i * 0.2 for i in range(-5 * reach, 5 * reach + 1)), key=abs):
+            a, b, e = (self.edge_at(x + tx * (d + s), y + ty * (d + s), dx, dy) for s in (-2, 2, 0))
+            ux, uy = b[0] - a[0], b[1] - a[1]
+            nx, ny = uy / math.hypot(ux, uy), -ux / math.hypot(ux, uy)
+            if nx * dx - ny * dy > 0:                          # make it point out of the board
+                nx, ny = -nx, -ny
+            angle = math.degrees(math.atan2(nx, ny))
+            X, Y = e[0] - nx * (front + 0.35), e[1] - ny * (front + 0.35)
+            fp = self.put(ref, X, Y, angle)
+            shape = pcbnew.SHAPE_POLY_SET()
+            for pad in fp.Pads():
+                for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+                    if pad.IsOnLayer(layer) or pad.GetDrillSizeX():
+                        shape.BooleanAdd(pad.GetEffectivePolygon(layer))
+            x0, y0, x1, y1 = body
+            shape.BooleanAdd(polygon([(X + u, Y + v) for u, v in (rotate(*c, angle) for c in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))]))
+            shape.BooleanIntersection(blocked)
+            if shape.OutlineCount() == 0:
+                self.waiting.discard(ref)
+                print(f"  {ref}: on the board edge {d:+.1f} mm from its target, at {angle:.1f} degrees")
+                return
+        raise SystemExit(f"no room for {ref} on the board edge near ({x}, {y})")
+
     def place_loose(self):
-        self.waiting = {"J4", "J6", "R1", "R2"} | {f"D{i}" for i in range(19, 24)}
+        self.waiting = {"J4", "J6", "R1", "R2", "S1", "S2"} | {f"D{i}" for i in range(19, 24)}
         t = self.tilt
+        # Worked through the case wall. The power switch on the inner side, where the wall
+        # is 2 mm thin, the reset button on the back wall, beside the old one's place.
+        # Front copper: the switch's mounting pads; for the button, 0.5 mm from its locating
+        # hole to the edge. Body: as drawn on Fab.
+        self.on_edge("S1", 135, -8, -1, 0, 1.83, (-3.35, -1.0, 3.35, 1.6))
+        self.on_edge("S2", 95.8, 58, 0, -1, 1.4, (-1.75, -1.45, 1.75, 1.45))
         for i in range(5):                                  # 5-way diodes, behind the 5-way switch
             self.nearest(f"D{19 + i}", *self.page(53 + 2.8 * i, 1.5), [90, -90, 0, 180], gap=0.4)
         self.nearest("J4", *self.page(76, -8), [t, t + 15, t - 15])     # cable towards the front
-        self.nearest("J6", *self.page(92, 48), [t, t + 180, t + 90, t - 90])
+        # The battery lead's pads, beyond the battery's end, where its plug lies.
+        self.nearest("J6", *self.page(74, 40), [t, t + 180, t + 90, t - 90])
         near = self.parts["J4"][0].GetPosition()
         for ref in ("R1", "R2"):
             self.nearest(ref, pcbnew.ToMM(near.x), pcbnew.ToMM(near.y), [t, t + 90, t + 180, t - 90], gap=0.4)
@@ -309,7 +359,7 @@ class Placer:
     def text(self, words, X, Y, face, angle=0, size=0.9, justify=pcbnew.GR_TEXT_H_ALIGN_CENTER):
         t = pcbnew.PCB_TEXT(self.board)
         t.SetText(words), t.SetLayer(pcbnew.B_SilkS if face == "B" else pcbnew.F_SilkS), t.SetMirrored(face == "B")
-        t.SetTextSize(vec(size, size)), t.SetTextThickness(mm(min(0.15, size * 0.15)))
+        t.SetTextSize(vec(size, size)), t.SetTextThickness(mm(0.15))   # the thinnest line JLCPCB prints clearly
         t.SetHorizJustify(justify), t.SetTextAngleDegrees(angle), t.SetPosition(vec(X, Y))
         self.board.Add(t)
 
@@ -331,7 +381,10 @@ class Placer:
                     back = not -90 < angle <= 90
                     # Seen from below, left and right change places.
                     just = pcbnew.GR_TEXT_H_ALIGN_RIGHT if back != (face == "B") else pcbnew.GR_TEXT_H_ALIGN_LEFT
-                    self.text(name.split("_")[-1], X + vx * out, Y + vy * out, face, angle + 180 if back else angle, 0.8, just)
+                    # 1 mm text is JLCPCB's clear minimum. Smaller where 1 mm doesn't fit: the JST pins are
+                    # only 1 mm apart, and J5's DOWN would reach a clip opening. J6: the battery's + and -.
+                    size = {"J1": 1.0, "J6": 1.0}.get(ref, 0.8)
+                    self.text(name.split("_")[-1], X + vx * out, Y + vy * out, face, angle + 180 if back else angle, size, just)
             half, j = ("LEFT", "JL") if face == "B" else ("RIGHT", "JR")
             self.text("nipboard draft 2", *self.page(28.6, 33), face, 86, 1.2)
             self.text(f"{half} HALF underside", *self.page(39, 0.9), face, -4, 1.0)

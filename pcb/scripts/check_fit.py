@@ -28,7 +28,8 @@ SOCKET_BODY = [(-9.1, -4.7), (-7.6, -4.7), (-7.6, -6), (-2.5, -6), (-2.5, -8.3),
 MIN_CASE, MIN_COPPER_EDGE, MIN_HOLE_EDGE, MIN_ENCODER, MIN_STEM, MIN_BELOW, TOL = 0.35, 0.3, 0.5, 0.5, 3.0, 0.3, 0.1
 PCB_BOTTOM = -1.2
 # Height below the board by reference.
-HEIGHTS = [(r"SW\d+$", 1.95), (r"D\d+$", 1.35), (r"R\d+$", 0.65), (r"J[LR]\d*$", 0.4), (r"J[34]$", CONNECTOR_HEIGHT)]
+HEIGHTS = [(r"SW\d+$", 1.95), (r"D\d+$", 1.35), (r"R\d+$", 0.65), (r"J[LR]\d*$", 0.4), (r"J[34]$", CONNECTOR_HEIGHT),
+           (r"S1$", 1.6), (r"S2$", 1.35)]     # power switch, reset button
 FAR = 5.0                # distances are only measured up to this
 
 

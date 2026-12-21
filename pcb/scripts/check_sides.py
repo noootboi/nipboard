@@ -36,7 +36,9 @@ SIDES = {"left": dict(under=pcbnew.B_Cu, silk=pcbnew.B_SilkS, mine="JL", other="
 VIEW = ["SDA", "SCL", "VCC", "GND", "CS"]
 J1 = {"1": "101", "2": "102", "3": "107"}
 J5 = {"1": "COM", "2": "LEFT", "3": "DOWN", "4": "PRESS", "5": "UP", "6": "RIGHT"}
-J6 = {"1": "RST", "2": "GND"}
+S1 = {"1": "BAT", "2": "COM"}      # pad 3 is the switch's unused throw
+S2 = {"1": "RST", "2": "GND"}
+J6 = {"1": "+", "2": "-"}             # the battery lead
 J3 = ["A", "C", "B", "PUSH", "PUSH_GND"]
 J4 = ["DATA", "VCC", "CLK", "RESET", "GND"]
 HOLES = [((0, -5.9), 3.0), ((-5, -3.8), 3.0), ((5, 5.15), 1.55), ((0, 0), 5.0)]    # in the switch's own axes
@@ -148,11 +150,11 @@ def local(side, key, rot, lx, ly):
     return page(side, key["x"] + lx * c - ly * s, key["y"] + lx * s + ly * c)
 
 
-def jst_order(pads, side):
+def jst_order(pads, side, count=5):
     """Signal pads of a side-entry JST header, left to right as seen from its own face with the cable opening towards you."""
     sig = [p for p in pads if p.GetNumber().isdigit()]
     mp = [p for p in pads if not p.GetNumber().isdigit()]
-    if len(sig) != 5 or not mp:
+    if len(sig) != count or not mp:
         return None
     view = lambda p: (-at(p)[0], at(p)[1]) if side == "left" else at(p)       # B.Cu is seen from behind
     mean = lambda ps: [sum(view(p)[i] for p in ps) / len(ps) for i in (0, 1)]
@@ -214,7 +216,7 @@ def half(board, cu, side, data, put):
                 put(f"{side} {ref} ({name}): no socket pad on the underside at ({p[0]:.2f}, {p[1]:.2f}) for contact {i + 1}")
     # diodes, resistors, wire pads: the underside pads, by number
     for ref, names in [(f"D{i}", {"1": "K", "2": "A"}) for i in range(1, 24)] + [(r, {"1": "1", "2": "2"}) for r in ("R1", "R2")] \
-            + [("J1", J1), ("J5", J5), ("J6", J6)]:
+            + [("J1", J1), ("J5", J5), ("J6", J6), ("S1", S1), ("S2", S2)]:
         f = fp(ref)
         pads = by_number(f, L) if f else {}
         for num, name in names.items():
@@ -222,11 +224,11 @@ def half(board, cu, side, data, put):
                 tok[(ref, name)] = cu.of(pads[num])
             else:
                 put(f"{side} {ref}: no pad {num} on the underside layer")
-    for ref, names in (("J3", J3), ("J4", J4)):         # JST headers: the order is whatever the pads' places say
+    for ref, names in (("J3", J3), ("J4", J4)):     # JST headers: the order is whatever the pads' places say
         f = fp(ref)
-        order = jst_order(pads_on(f, L), side) if f else None
+        order = jst_order(pads_on(f, L), side, len(names)) if f else None
         if not order:
-            put(f"{side} {ref}: can't find its 5 signal pads and mounting pads on the underside layer")
+            put(f"{side} {ref}: can't find its {len(names)} signal pads and mounting pads on the underside layer")
             continue
         for p, name in zip(order, names):
             tok[(ref, name)] = cu.of(p)
@@ -241,7 +243,7 @@ def labels(board, side, put):
         pads = by_number(f, SIDES[side]["under"]) if f else {}
         for num, word in names.items():
             if num in pads and not any(
-                    re.search(rf"(?<![A-Za-z0-9]){word}(?![A-Za-z0-9])", t, re.I) and near(c, at(pads[num])) <= 8
+                    re.search(rf"(?<![A-Za-z0-9]){re.escape(word)}(?![A-Za-z0-9])", t, re.I) and near(c, at(pads[num])) <= 8
                     and min(pads, key=lambda n: near(c, at(pads[n]))) == num for t, c in tx):
                 put(f"{side} {ref} pad {num}: no label {word!r} on the silkscreen nearer to it than to the other pads")
 
