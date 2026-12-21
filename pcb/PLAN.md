@@ -66,7 +66,7 @@ That leaves about 0.45 mm between the sockets and the battery, or 0.35 mm at the
 
 - **Outline:** the case opening less 0.4 mm all round, 147.5 × 97.8 mm.
 - **EC11 cutout:** the encoder's body plus 0.6 mm all round, through the board. It clears the encoder on both halves.
-- **Other openings:** a 7 mm hole for the TrackPoint stem, three for the 5-way base clips, and the plate's five screw holes (the rear one is a notch).
+- **Other openings:** a 7 mm hole for the TrackPoint stem and three for the 5-way base clips. The plate no longer has screw holes, so neither does the board.
 
 ## Positions, left half
 
@@ -110,7 +110,7 @@ The power switch (S1) and reset button (S2) are on the board, on its underside a
 
 ## Checks
 
-Run these after any change. All passed on 17 December 2026.
+Run these after any change. All passed on 21 December 2026, after the plate's screw holes went and J1 moved under the new middle-pad slot. One project rule, in `board/nipboard.kicad_dru`, lets the ground pads of J3 and J4 join the ground pour with one spoke instead of two.
 
 | Script in `scripts/` | What it proves |
 | --- | --- |
@@ -126,12 +126,12 @@ Run these after any change. All passed on 17 December 2026.
 - **Any of it.** No board, socket or connector has been held in a hand.
 - **Socket barrels:** they are 1.20 mm tall, the same as the board, so they end level with its top. Kailh's drawing recommends a 1.6 mm board. Check one socket and switch in a 1.2 mm board first.
 - **Trimmed pads:** the pad for contact 1 loses a corner to the mirrored hole on all 20 keys, and one pad is 0.6 mm narrower on column 0 and on the top key of column 3. They should solder well, but the joints are smaller than Kailh recommends.
-- **What holds the board up:** the sockets grip the switch pins, and the nice!nano's sockets are soldered through the plate. The screw holes line up, but the CAD model has no posts under them.
+- **What holds the board up:** the sockets grip the switch pins, and the nice!nano's sockets are soldered through the plate. There are no screws: the plate's screw holes were removed on 21 December 2026.
 - **J3 and J4:** their 2.95 mm height, the plug's length (there is 4 mm free in front of each) and which end is pin 1 weren't confirmed from JST's drawing. The pads follow KiCad's footprint. Check each cable wire against the printed names.
 - **Antenna:** poured ground is kept away from the nice!nano's aerial, but tracks and jumpers for the last pins are near it. Bluetooth range is untested.
 - **nice!view and clone boards:** pin order is for genuine ones. Check yours.
 
-**Before ordering,** print the board at 1:1 on paper and try it in both plates and cases.
+**Before ordering,** print the board at 1:1 on paper and try it in both plates and cases. Use `pcb/fit_test/left_from_above.pdf` and `pcb/fit_test/right_from_above.pdf` (the same board, mirrored for the right half). Print on A4 at 100 %, not "fit to page", and check that the outline is 147.5 mm wide before trusting it. They show the outline, every hole at its real size and the pad outlines on both faces. Remake them with `kicad-cli pcb export pdf` after any change to the board (see the command in `pcb/fit_test/README.md`).
 
 ## Questions for the owner
 
@@ -140,7 +140,7 @@ Work continues with the default until you answer.
 | Question | Default |
 | --- | --- |
 | Which version: original, or display bezel? The bezel version's encoder is 2.6 mm away from this position. | Original |
-| What do the plate's five screws go into? | The board doesn't rely on them |
+| What do the plate's five screws go into? | Answered 21 December 2026: nothing. The holes are gone from the plate and the board. |
 
 ## Files
 

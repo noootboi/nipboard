@@ -192,13 +192,20 @@ class Placer:
         self.put("U1", *self.nano, self.tilt)
         v = d["view_pins"]
         self.put("J2", *self.page(*v[0]), self.tilt + 90)
-        for ref, area in (("J1", 10.6), ("J5", 23.2)):      # under their slots in the plate
-            slot = [o["points"] for o in d["plate_openings"] if o["area"] == area][0]
+        # J1 goes under the middle-pad slot: the opening round pad 107, which is at
+        # the same place on both halves, so the slot is centred on it. J5 by its area.
+        p107 = pins["107"]
+        middle = min(d["plate_openings"], key=lambda o: math.dist(
+            p107, (sum(p[0] for p in o["points"]) / len(o["points"]), sum(p[1] for p in o["points"]) / len(o["points"]))))
+        for ref, slot in (("J1", middle["points"]),
+                          ("J5", [o["points"] for o in d["plate_openings"] if o["area"] == 23.2][0])):  # under their slots in the plate
+            if len(slot) != 4:
+                raise SystemExit("%s: expected a 4-cornered slot, got %d points" % (ref, len(slot)))
             X, Y = self.page(sum(p[0] for p in slot) / 4, sum(p[1] for p in slot) / 4)
             i = max(range(4), key=lambda i: math.dist(slot[i], slot[(i + 1) % 4]))
             p, q = sorted((slot[i], slot[(i + 1) % 4]))
             angle = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) + 90
-            off = (0, -1.35) if ref == "J1" else (1.27, 2.54)        # J1: clear of the jumpers beside it
+            off = (0, 0) if ref == "J1" else (1.27, 2.54)        # J1: centred between the two rows of jumpers
             dx, dy = rotate(*off, angle)
             self.put(ref, X - dx, Y - dy, angle)
         # The encoder's connector goes under the controller, at the USB end of the gap

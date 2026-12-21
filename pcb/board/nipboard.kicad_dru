@@ -1,0 +1,8 @@
+(version 1)
+
+# J3 and J4 are 1 mm pitch JST SH connectors with tiny pads. Their ground pad
+# only carries the encoder or TrackPoint ground, so one 0.4 mm spoke into the
+# ground pour is enough, and it keeps the pad easy to solder by hand.
+(rule "one ground spoke on the small connectors"
+  (condition "A.memberOfFootprint('J3') || A.memberOfFootprint('J4')")
+  (constraint min_resolved_spokes 1))
