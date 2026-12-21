@@ -27,8 +27,10 @@ There are two versions of each half. Their plates and cases are **not interchang
 | Plate | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate_for_bezel.stl` |
 | Case | `stl/nipboard_left_case.stl` | `stl/nipboard_left_case_for_bezel.stl` |
 | Extra parts | None | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
-| Plate held by | Screws | The press-fit bezel, with a support ledge under the plate (no plate screws) |
+| Plate held by | No screws and no ledge: see the note below | The press-fit bezel, with a support ledge under the plate (no plate screws) |
 | Encoder axis | 111.885, -5.619 | 113.99, -7.197 (2.6 mm further from the controller) |
+
+**Original version, plate:** its five screw holes were taken out on 21 December 2026, because nothing in the case took the screws. Nothing fixes this plate to the case yet, and the case has no ledge under it. The display bezel version's ledge could be added to its case.
 
 The 5-way parts and the trackpoint stem extension are the same in both. See [Display bezel version](#display-bezel-version) for details.
 
