@@ -32,6 +32,9 @@
  *    no key led back to the base layer.
  *    The scroll encoder now scrolls: its steps used to round down to zero.
  *  - New: two rotary encoders (volume / scroll, brightness / track on MEDIA).
+ *  - New: a Precise layer for a slow pointer (hold G on Mouse_Auto), and
+ *    window snapping on the 5-way switches on NAV (PRECISE_POINTER and
+ *    NAV_FIVEWAY_SNAPS below turn them off).
  *
  * ZMK Studio is enabled, so any of this can be remapped live.
  */
@@ -59,6 +62,26 @@
 #define THUMBS LH1 LH0 RH0 RH1 LEC REC LJ_LEFT LJ_DOWN LJ_PRESS LJ_UP LJ_RIGHT RJ_LEFT RJ_DOWN RJ_PRESS RJ_UP RJ_RIGHT
 
 #define QUICK_TAP_MS 250
+
+// Slow pointer: on the Mouse_Auto layer, hold G for the Precise layer, where the
+// TrackPoints move at a third of the speed (PRECISE_DIVISOR in
+// nipboard_left.overlay). Set to 0 to turn it off: G is then G again.
+#define PRECISE_POINTER 1
+#if PRECISE_POINTER
+#define PRECISE_KEY &mo PRECISE
+#else
+#define PRECISE_KEY &trans
+#endif
+
+// Window snapping: on the Nav layer both 5-way switches send Win + arrow
+// (snap left / right, maximise, restore or minimise) and Win + Tab when
+// pressed. Set to 0 to give them their Base-layer keys on Nav again.
+#define NAV_FIVEWAY_SNAPS 1
+#if NAV_FIVEWAY_SNAPS
+#define NAV_FIVEWAY &kp LG(LEFT) &kp LG(DOWN) &kp LG(TAB) &kp LG(UP) &kp LG(RIGHT)
+#else
+#define NAV_FIVEWAY &trans &trans &trans &trans &trans
+#endif
 
 / {
     behaviors {
@@ -186,8 +209,8 @@
    &trans            &kp LEFT      &kp UP      &kp DOWN     &kp RIGHT         &caps_word            &trans          &kp LSHIFT    &kp LCTRL    &kp LALT        &kp LMETA       &trans
    &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &kp RALT        &trans          &trans
                                                             &kp LBKT          &tl NUMBER RBKT       &trans          &trans
-   &trans            &trans        &trans      &trans       &trans
-   &trans            &trans        &trans      &trans       &trans
+   NAV_FIVEWAY
+   NAV_FIVEWAY
    &caps_word        &trans
             >;
             // Encoders: left = browser tabs, right = undo / redo
@@ -272,7 +295,7 @@
             display-name = "Mouse_Auto";
             bindings = <
    &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &mo SCROLL_TP   &none           &mo SCROLL_TP
-   &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &trans          &trans          &mo SCROLL_TP
+   &trans            &trans        &trans      &trans       &trans            PRECISE_KEY           &trans          &trans        &trans       &trans          &trans          &mo SCROLL_TP
    &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &mo SCROLL_TP   &none           &mo SCROLL_TP
                                                             &trans            &trans                &mkp LCLK       &mkp RCLK
    &trans            &trans        &trans      &trans       &trans
@@ -292,6 +315,22 @@
    &trans            &trans        &trans      &trans       &trans
    &trans            &trans        &trans      &trans       &trans
    &trans            &mkp MCLK
+            >;
+        };
+
+        //11
+        Precise_layer {
+            display-name = "Precise";
+            // Held from Mouse_Auto (G). Every key falls through to Mouse_Auto;
+            // only the TrackPoints change (nipboard_left.overlay).
+            bindings = <
+   &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &trans          &trans          &trans
+   &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &trans          &trans          &trans
+   &trans            &trans        &trans      &trans       &trans            &trans                &trans          &trans        &trans       &trans          &trans          &trans
+                                                            &trans            &trans                &trans          &trans
+   &trans            &trans        &trans      &trans       &trans
+   &trans            &trans        &trans      &trans       &trans
+   &trans            &trans
             >;
         };
     };

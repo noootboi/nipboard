@@ -196,6 +196,22 @@ move the pointer instead, set `LEFT_TP_SCROLLS_ON_MOUSE` to 0 in
 `boards/shields/nipboard/nipboard_left.overlay`. On the Scroll layer both still
 scroll. This hasn't been tried on a real board.
 
+### Slow pointer
+
+While you hold P or / for Mouse_Auto, also hold G for the Precise layer: the
+pointer then moves at a third of its speed, for small, exact moves. Clicks work
+as on Mouse_Auto. A TrackPoint that is scrolling keeps scrolling at its usual
+speed.
+
+- **Speed:** change `PRECISE_DIVISOR` in
+  `boards/shields/nipboard/nipboard_left.overlay` (2 is half speed, 4 a
+  quarter).
+- **To turn it off:** set `PRECISE_POINTER` to 0 near the top of
+  `boards/shields/nipboard/nipboard.keymap`. G is then plain G on Mouse_Auto.
+
+This hasn't been tried on a real board. The keymap tests check that holding G
+types nothing and that clicks still work, but they can't move a TrackPoint.
+
 ### Sensitivity
 
 While you hold the Scroll layer, the top two keys of the left outer pinky
@@ -247,7 +263,8 @@ single key next to the thumbs is the encoder press, and a red key is the one
 you hold to reach that layer.
 
 Layers (same as the do52): Base, Game, Game Mouse, Nav, Number, Symbol,
-Media, Function, Configuration, Mouse_Auto, Scroll.
+Media, Function, Configuration, Mouse_Auto, Scroll, and Precise (new: see
+[Slow pointer](#slow-pointer)).
 
 Thumbs (base layer):
 
@@ -269,6 +286,12 @@ Thumbs (base layer):
     repeating. To repeat one, tap it, then press it again within 0.25 s and hold.
 - Left 5-way: arrows, press = Print Screen. Right 5-way: Home / Page Down /
   Insert / Page Up / End (same as the do52 DPADs).
+- Window snapping: while you hold Backspace or Tab (Nav), both 5-way switches
+  send Win + arrow: left and right snap the window to that side, up maximises,
+  down restores or minimises, and a press is Win + Tab (task view). Hold
+  Backspace with the right thumb to use the left switch, or Tab with the left
+  thumb for the right one. These are Windows shortcuts. To turn it off, set
+  `NAV_FIVEWAY_SNAPS` to 0 near the top of the keymap.
 - Game layers: on the Media layer, the left outer pinky column switches them.
   The home-row key turns Game Mouse on or off, the bottom key does the same for
   Game, and the top key goes back to Base. From Base, hold Delete for Media.

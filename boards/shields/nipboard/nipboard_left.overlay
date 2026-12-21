@@ -45,6 +45,13 @@
  */
 #define LEFT_TP_SCROLLS_ON_MOUSE 1
 
+/*
+ * Slow pointer: on the Precise layer (hold G on Mouse_Auto) the pointer moves
+ * at 1 / PRECISE_DIVISOR of its speed. It comes after "scroller", so a
+ * TrackPoint that scrolls keeps scrolling at its usual speed.
+ */
+#define PRECISE_DIVISOR 3
+
 #if LEFT_TP_SCROLLS_ON_MOUSE
 #define LEFT_TP_SCROLL_LAYERS SCROLL_TP MOUSE  // the first match is used, so "mouse" below is skipped
 #else
@@ -76,6 +83,12 @@
                                <&zip_xy_to_scroll_mapper>;
         };
 
+        precise {
+            layers = <PRECISE>;
+            input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>,
+                               <&zip_xy_scaler 1 PRECISE_DIVISOR>;
+        };
+
         mouse {
             layers = <MOUSE>;
             input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>;
@@ -93,6 +106,12 @@
                                <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT)>,
                                <&zip_xy_scaler 1 8>,
                                <&zip_xy_to_scroll_mapper>;
+        };
+
+        precise {
+            layers = <PRECISE>;
+            input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP)>,
+                               <&zip_xy_scaler 1 PRECISE_DIVISOR>;
         };
 
         mouse {

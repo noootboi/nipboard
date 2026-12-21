@@ -68,6 +68,8 @@ CASES = [
     ("0 then 1, overlapping", "Space+ 320 Bspc+ 60 M+ 40 Bspc- 40 M- 40 Space-", "+N0 +N1 -N0 -N1"),
     # --- other layers
     ("Mouse layer click", "P+ 320 Bspc+ 40 Bspc- 40 P-", "+LCLK -LCLK"),
+    ("Precise layer: G types nothing, clicks still work",
+     "P+ 320 G+ 60 Bspc+ 40 Bspc- 40 G- 40 P-", "+LCLK -LCLK"),
     ("Game layer: in, no mods, back to Base",
      "Del+ 320 Shift+ 40 Shift- 40 Del- 200 F+ 400 F- 200 "
      "Tab+ 320 [+ 40 [- 40 Tab- 200 F+ 400 F-",
@@ -82,6 +84,9 @@ CASES = [
     # --- 5-way switches
     ("left 5-way", "LJ_LEFT+ 40 LJ_LEFT- 40 LJ_UP+ 40 LJ_UP-", "+LEFT -LEFT +UP -UP"),
     ("right 5-way", "RJ_DOWN+ 40 RJ_DOWN- 40 RJ_RIGHT+ 40 RJ_RIGHT-", "+PG_DN -PG_DN +END -END"),
+    ("left 5-way snaps windows on Nav", "Bspc+ 320 LJ_LEFT+ 40 LJ_LEFT- 40 LJ_PRESS+ 40 LJ_PRESS- 40 Bspc-",
+     "+LG(LEFT) -LG(LEFT) +LG(TAB) -LG(TAB)"),
+    ("right 5-way snaps windows on Nav", "Tab+ 320 RJ_UP+ 40 RJ_UP- 40 Tab-", "+LG(UP) -LG(UP)"),
 ]
 
 GAP = 2000  # ms after each case, so nothing carries over to the next one
@@ -158,7 +163,7 @@ def read_log(path):
             page, code, mods = (int(x, 16) for x in m.groups()[1:])
             name = (KEYS if page == 7 else MEDIA).get(code, f"{page:X}:{code:02X}")
             if mods:
-                name = f"LS({name})" if mods == 2 else f"MODS{mods:02X}({name})"
+                name = {2: f"LS({name})", 8: f"LG({name})"}.get(mods, f"MODS{mods:02X}({name})")
             got[-1].append(("+" if m[1] == "pressed" else "-") + name)
         # Mouse buttons have a one-byte code; ordinary keys log a longer one.
         m = re.search(r"on_keymap_binding_(pressed|released): position \d+ keycode 0x(\w\w)\s*$", line)
