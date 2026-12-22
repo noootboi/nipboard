@@ -11,17 +11,18 @@ The settings are for a **Bambu Lab A1 with a 0.4 mm nozzle**. Every part fits th
 | Version | Plate | Case | Extra parts |
 | --- | --- | --- | --- |
 | Original | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_case.stl` | None |
+| PCB (revision 3) | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_for_pcb.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
 | Display bezel | `stl/nipboard_left_plate_for_bezel.stl` | `stl/nipboard_left_case_for_bezel.stl` | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 
-Both versions use `stl/nipboard_left_trackpoint_extension.stl` and the 5-way parts `stl/5-way_top_2.stl` and `stl/5-way-bottom_2.stl`.
+All three versions use `stl/nipboard_left_trackpoint_extension.stl` and the 5-way parts `stl/5-way_top_2.stl` and `stl/5-way-bottom_2.stl`.
 
 The right half uses the same names with `right` in place of `left`, plus `stl/nipboard_right_5way_base.stl` and `stl/nipboard_right_5way_bezel.stl`. Print the encoder knob and trackpoint extension a second time from the left files, because they are symmetric.
 
-**The two versions' plates and cases do not mix.** Don't put a plate from one version with a case from the other.
+**Don't mix the cases.** The original and PCB versions share a plate, but each needs its own case. The bezel version's plate and case fit only each other.
 
 ## Print order
 
-### 1. Trackpoint extension (both versions)
+### 1. Trackpoint extension (all versions)
 
 - **File:** `stl/nipboard_left_trackpoint_extension.stl`
 - **Orientation:** as exported, sleeve on the bed. It is 14.7 mm tall.
@@ -43,14 +44,25 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 - **If the tongues are too tight or loose:** they have no Params cell. Change them in the model or sand them.
 - **If the knob binds on the D-shaft:** raise `Knob_Fit`. If it rubs the bezel: keep `Knob_Relief` under 1.0. If the EC11 travels more than 1.0 mm before it clicks: raise `Knob_Base` to `Plate_T` + 2.
 
-**One-switch clip test:** before filling the plate, press one switch into one cutout. Print the plate without supports: the roofs of the clip pockets are only 5 mm wide and bridge on their own. Pass: the switch clicks in, sits flat, and stays put when you push it from below. If it doesn't click, check the pockets for sagging plastic, then lower `Clip_Web` from 1.5 to 1.4. If it clicks but rattles, raise `Clip_Web` to 1.6. To take a switch out, push its two clips inwards through the pockets under the plate.
+**Plate for the original and PCB versions:** `stl/nipboard_left_plate.stl`, flat as exported, with the same settings as the bezel version's plate.
+
+**One-switch clip test (all versions):** before filling the plate, press one switch into one cutout. Print the plate without supports: the roofs of the clip pockets are only 5 mm wide and bridge on their own. Pass: the switch clicks in, sits flat, and stays put when you push it from below. If it doesn't click, check the pockets for sagging plastic, then lower `Clip_Web` from 1.5 to 1.4. If it clicks but rattles, raise `Clip_Web` to 1.6. To take a switch out, push its two clips inwards through the pockets under the plate.
 
 ### 3. Case (last)
 
-- **File:** `stl/nipboard_left_case.stl` (original) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
+- **File:** `stl/nipboard_left_case.stl` (original), `cad/revision/stl/nipboard_left_case_for_pcb.stl` (PCB) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
 - **Orientation:** as exported, floor on the bed, opening up.
 - **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. Supports are needed under the case. The underside has two recesses, each about 70 × 20 mm and 1 mm above the bed, and the screw counterbores are 2 mm deep. Turn supports on for those.
 - **Check:** the plate sits on the case, the trackpoint posts take the module screws, and the battery, JST holder and switch pockets take their parts. Measure the items in the table below before you print the case.
+- **Friction fit (original and PCB versions):** the plate is held by friction, with no screws. The model has no gap between the plate and the case walls on purpose: the print's tolerance and layer lines make the grip. Try the bare plate in the case before you fit any parts to it.
+
+**PCB version's case:**
+
+- **Before printing it:** do the paper fit test in [pcb/fit_test](pcb/fit_test/README.md).
+- **Thin wall:** the wall behind the recess for the power switch, on the inner side, is only about 0.6 mm thick. Check in the slicer's preview that it's there and has no gaps, and don't press hard on it.
+- **Power switch slot:** clear any stringing or support plastic from the slot, the recess outside it and the groove above it. The switch's handle comes down the groove when the board goes in.
+- **Reset hole:** check that a pin goes through the 1.6 mm hole in the back wall.
+- **Check:** with the board fitted to the plate, it goes straight down into the case without force on the power switch, and the handle moves freely both ways. The handle ends about level with the bottom of the recess, so use a fingernail or a pen tip.
 
 ### 5-way mount
 
@@ -80,11 +92,11 @@ Print these with the plate, so you can test the clips before filling it. They ne
 | --- | --- | --- | --- | --- | --- |
 | Battery | Length, cell and protection board | 60 mm (55 cell + 5 board) | 62.0 mm pocket | | Use a shorter cell. The pocket is in `Body001`, no Params cell |
 | Battery | Width | 50 mm | 50.5 mm pocket | | Same |
-| Battery | Thickness | 7.5 mm, top at z -3.5 | Top at or below z -3.5 (0.6 mm below the switches' centre posts at z -2.9) | | Use a thinner cell. The model has no swelling allowance |
+| Battery | Thickness | 7.5 mm, top at z -3.5 | Top at or below z -3.5 (0.6 mm below the switches' centre posts at z -2.9, or about 0.45 mm below the PCB version's sockets) | | Use a thinner cell. The model has no swelling allowance |
 | Battery | Lead exit side | Leads exit through a 2.0 x 5.2 mm slot in the wall, case x 53.5 to 55.5, y 45.7 to 50.9 | Slot at the pocket's end | | Flip the cell, or move the slot in `Sketch022` |
 | JST, narrow half (4.8 mm) | Body width | 4.85 mm slot, 6.7 mm long | Under 4.85 mm | | Widen the slot in the case sketch |
 | JST, wide half (5.8 mm) | Body width | 5.85 mm slot, 6.0 mm long | Under 5.85 mm | | Same |
-| JST pair | Height | 4.5 mm (z -9.5 to -5.0) | 6.5 mm, to stay under the switches' centre posts at z -2.9 | | Use a lower housing |
+| JST pair | Height | 4.5 mm (z -9.5 to -5.0) | 6.5 mm, to stay under the switches' centre posts at z -2.9. PCB version: 4.5 mm, as modelled, because the board's parts hang lower | | Use a lower housing |
 | JST pair | Mated length | 12.7 mm | None: the holder is open at both ends. The step between the two slots sets the position | | Nothing to change |
 | JST polarity | Which lead is +, with a multimeter | Not in the model | Battery + to nice!nano B+ | | Clone packs are often reversed. Swap the plug before you connect |
 | EC11 | Push travel | 1.0 mm gap under the knob (`Knob_Base` = `Plate_T` + 1) | Under 1.0 mm | | Raise `Knob_Base` to `Plate_T` + 2 (bezel only) |
@@ -94,7 +106,9 @@ Print these with the plate, so you can test the clips before filling it. They ne
 | Trackpoint module | Bracket's underside to the top of the stick | 5.0 mm | 4.8 to 5.2 mm | | Change `TPM_PostH` by the difference |
 | Trackpoint stick | Height of the 2.2 mm square part | 2.5 mm | At least 2.2 mm. Photos show a wider collar at its base | | Shorten the sleeve in `TrackpointExtension` |
 | Trackpoint stick | Square size | 2.2 mm (sleeve bore 2.3 mm) | Under 2.3 mm | | The bore has no Params cell. Edit `TrackpointExtension` |
-| Power switch | Body | 8.7 x 3.7 mm pocket (model) | 8.7 x 3.7 mm | | The pocket has no Params cell. Edit the case sketch |
-| Reset button | Body | 6.5 x 6.5 mm pocket (model) | 6.5 x 6.5 mm | | Same as above |
+| Power switch (hand-wired versions) | Body | 8.7 x 3.7 mm pocket (model) | 8.7 x 3.7 mm | | The pocket has no Params cell. Edit the case sketch |
+| Reset button (hand-wired versions) | Body | 6.5 x 6.5 mm pocket (model) | 6.5 x 6.5 mm | | Same as above |
 
-The USB-C notch floor is at z 2.4 in both cases. The port's centre is at z 5.9. In the model, a plug body up to 12.35 x 6.5 mm clears both cases and the bezel.
+The PCB version's power switch and reset button are soldered to the board, so they have no pockets to measure. Buy the exact parts listed in [pcb/PLAN.md](pcb/PLAN.md#parts-for-one-half).
+
+The USB-C notch floor is at z 2.4 in all the cases. The port's centre is at z 5.9. In the model, a plug body up to 12.35 x 6.5 mm clears the cases and the bezel.

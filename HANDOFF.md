@@ -1,46 +1,49 @@
-# nipboard: handoff (2026-12-16)
+# nipboard: handoff (2026-12-22)
 
-DIY wireless split keyboard with a trackpoint, modelled in FreeCAD 26.3. Repo: `C:\nipboard v2\nipboard` (GitHub `noootboi/nipboard`, branch `main`).
+DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZMK firmware. Work folder: `C:\nipboard v2\nipboard-pcb`, branch `pcb-rebuild`, commit `dc14316`, pushed to GitHub `noootboi/nipboard`. Every step, finding and decision is in `REVISION.md`; read that first.
 
-**Last request:** "start a new session". No new task was given, so ask the owner what's next.
+**Goal, in the owner's words:** "Revise the entirety of the 3d model, firmware and pcb. split each of these steps into smaller actions first and have an advisor agent overseeing everything to prevent heavy looping and mistakes. allow for frequent context resets." Latest message: "start a new session and summarise everything you did then everything left to do".
 
-**State:** The switch-clip pockets (`2b6d51d`) and the components-up nice!nano (`d8c8b7d`) are pushed. The clip-together 5-way mount is saved in all four models, the plate and 5-way STLs, the STEP and the docs, checked from disk, and on `main`. Its script is `cad/scripts/add_fiveway_clips.py`. Nothing has been printed. Details are in `README.md`, `PRINTING.md`, `FIRMWARE.md` and `cad/parts/README.md`.
+## Done
 
-## Waiting on the owner
+- **Audits** of the CAD, PCB and firmware, reviewed by an advisor agent.
+- **PCB version's case, both halves** (new copies): groove so the S1 handle clears the wall on the way in, wider S1 slot and a larger recess outside, room behind the reset button, three leftover floor holes closed, two 0.5 mm floor strips thickened. Fit checks pass; STLs are watertight.
+- **PCB:** "rev 3" and larger 5-way labels, routing unchanged, `make_board.py --labels`, new `space_below.json`, order files. ERC, DRC, fit, sides, self-test and 3D checks pass.
+- **Firmware:** Shift instead of the bootloader key on the Function layer, with a test case. Sleep after 30 idle minutes on battery.
+- **Docs:** `PLAN.md`, `WIRING.md` and `FIRMWARE.md` corrected.
+- **GitHub, at `dc14316`:** all four checks passed: firmware build, firmware errors, wiring and the keymap test. Nothing has been tried on real parts.
 
-1. Measure the T430 trackpoint module before printing a case (table in `PRINTING.md`). Most important: depth below the bracket (under 3 mm, assumed 1) and height of the stick's 2.2 mm square part (at least 2.2 mm). No source had full dimensions.
-2. Measure the battery, JST, EC11, power switch and reset button (same table).
-3. Print one plate and try one switch in it (the one-switch clip test in `PRINTING.md`) before filling a plate. Print and clip the 5-way mount with it.
-4. Print in the order in `PRINTING.md`.
+## Left
 
-## Possible next work, only if the owner picks it
+1. Done: `README.md` and `PRINTING.md` corrected with the owner's OK (22 December 2026).
+2. Ask the owner: fix the same floor holes and thin strips in a copy of the hand-wired case?
+3. Ask the owner whether the revised PCB case should replace `cad/nipboard_left_pcb.FCStd` and `nipboard_right_pcb.FCStd`, and whether to merge into `main`.
+4. For the owner, with real parts: measure the battery, T430 module, JST, EC11 (table in `PRINTING.md`); one-switch clip test; paper fit test (`pcb/fit_test`); trial print of the case; both RAW tests on the clone (`pcb/PLAN.md`, build step 4). Then order the board.
+5. Older ideas, only if the owner picks them: pin the do52 `zmk-config` dependency, re-render `images/`.
 
-- Pin the do52 `zmk-config` dependency.
-- Re-render `images/`: the pictures still show the old plates, the components-down nice!nano and the glued 5-way mount.
-- Delete the merged branch `right-half-and-trackpoint-fix` (local and GitHub).
 
 ## Decisions to keep
 
-- Trackpoint: Lenovo T430, `TPM_Spacing` 19, `TPM_Angle` 0 on both halves, `TPM_PostH` 3. Square to the case, so no pointer rotation should be needed in the firmware. Tightest gap: 1.3 mm to the encoder (right half, original version).
-- USB-C notch at z 2.4.
-- nice!nano components-up, 2 mm above the plate (the owner measured it). That lifted the nice!view (`View_Z` 8.4) and the top of the display bezel by 1.1 mm. Made by `cad/scripts/flip_nano.py`, which runs once per left file. The bezel is a fixed shape, so it doesn't follow `View_Z`.
-- Switch-clip pockets: `Clip_Web` 1.5 (clips hook 1.65 mm below the flange in Kailh's drawing), 5 mm wide, 1 mm past the cutout, on all four sides because the switch model and the drawing disagree on the clip sides. Made by `cad/scripts/add_clip_pockets.py`. Saved in all four models, the plate STLs and the STEP. The pictures in `images/` still show the old plates.
-- 5-way mount clips together without glue: a toe and two snap legs hold the base in the plate, and a hooked bottom post and one wide snap clip over the top hold the bezel on the base. Keep the bezel's sides open: the switch's pads come out there, so the owner rejected side arms. The hooks have 0.1 mm of play. Made by `cad/scripts/add_fiveway_clips.py`, which runs once per left file and also exports the two 5-way STLs, lying on their sloping faces. The parts are fixed shapes.
+- The plate is a **friction fit**: 0 mm gap on purpose. No gap, ridges or screws.
+- Keep the 3000 mAh pouch cell (755060) with nice!nano **clones**. The maker's 2000 mAh limit is for genuine boards.
+- 1.2 mm board, JST SH for the TrackPoint and encoder, solder jumpers, original CAD version (not bezel).
+- S1 groove 1.0 mm deep, slot 4.2 mm, 0.59 mm wall behind the recess. Don't turn the inner thumb switch in the CAD: the PCB scripts add its 180°. Don't change the TrackPoint direction flags.
 
-## Working rules
+## Files
 
-- Ask before committing, pushing, deleting objects or overwriting saved files. Commit with the GitHub no-reply address in `git log`.
-- Don't edit the right-half files by hand. Run `cad/scripts/make_right_half.py`, then `set_right_view(doc)` in FreeCAD, and save.
-- Don't rerun `set_trackpoint_t430.py`: it converts the old T460s files only.
-- Don't edit the open document `nipboard_left1`, an old copy.
-- Close a `.FCStd` in FreeCAD before git or a script replaces it.
+- Models: `cad/revision/nipboard_left_pcb_rev3.FCStd` and `nipboard_right_pcb_rev3.FCStd` (FreeCAD documents of the same names, open and saved). `Body` is the plate, `Body001` the case; in the right file, `PlateRight` and `CaseRight` mirror them. Made by `cad/scripts/revise_pcb_case.py`. STLs: `cad/revision/stl/`.
+- PCB: `pcb/board/nipboard.kicad_pcb`, `pcb/PLAN.md`, `pcb/order/`. Firmware: `boards/shields/nipboard/`, `config/nipboard.conf`, `scripts/test_keymap.py`.
 
-## Traps
+## Rules
 
-- `nipboard_left` has no display bezel; it is in `nipboard_left_bezel`. Leave the file the owner is using in front.
-- Remove `cad/scripts/__pycache__` after importing the scripts. The docs mix LF and CRLF line endings, so keep each file's own.
-- Full 3D booleans on the 5-way parts are slow in sweeps. Test motion on a thin slice.
-- `execute_code_headless`, `gh` and plain `python` don't work. Use `C:\Program Files\FreeCAD 26.3\bin\freecadcmd.exe` and `python.exe` from the shell. `git push` works.
-- Headless saves drop view data. The scripts copy it back.
-- Point-by-point `isInside` scans of the case, and a full self-check on `EC11`, lock FreeCAD for minutes. Use `distToShape` on a copy with `freecadcmd`.
-- Booleans on the KLP keycaps give wrong volumes. Cut meshes in Blender 4.4.
+- `C:\nipboard v2\nipboard` is the owner's: read only. Don't change the main CAD, STL, STEP, `README.md` or `PRINTING.md` without a yes. Ask before every commit and push, never to `main`. Commit as `noootboi` with the GitHub no-reply address in `git log`.
+- `make_board`, `route`, `check_fit` and `check_sides` need `C:\Program Files\KiCad\9.0\bin\python.exe`; other scripts need `C:\Program Files\FreeCAD 26.3\bin\python.exe`. Never print the KiCad or JSON data files.
+
+## What failed
+
+- A 0.2 mm plate gap: undone, it would have loosened the friction fit.
+- `Refine` on the case's new cuts can make the shape invalid; the script turns it off.
+- `make_board.py` without `--labels` deletes all tracks.
+- The self-test's "deleted track" fault only runs inside the full `check_sides.py --self-test` (9 minutes; run it in the background).
+- `gh`, plain `python` and `execute_code_headless` don't work. Saving a model from FreeCAD's Python in the shell drops its colours; edit in the open FreeCAD instead.
+- Whole-case booleans and distance sweeps are slow: cut out a small box of the case first.

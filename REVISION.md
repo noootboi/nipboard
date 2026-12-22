@@ -35,7 +35,7 @@ Read as: check every part of the CAD, PCB and firmware, and fix what is wrong or
 - [x] 0.1 Read the docs, firmware and scripts list
 - [x] 0.2 Run every existing check for a baseline
 - [x] G0 Advisor checks this plan: go, with changes (made below)
-- [ ] 0.3 Ask the owner, once the audits are done: how the plate is held down, whether fixes also go into the hand-wired models, whether local commits are allowed
+- [ ] 0.3 Ask the owner. Answered: friction fit, commits and push. Open: whether fixes also go into the hand-wired models
 
 ### A. 3D model (files: `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd`)
 - [x] A1 Audit: every printed body is valid, one closed solid, and recomputes without errors
@@ -88,9 +88,9 @@ Read as: check every part of the CAD, PCB and firmware, and fix what is wrong or
 ### D. All three together
 - [x] D1 Key positions agree between CAD, PCB and the firmware's ZMK Studio layout
 - [x] D2 Pins agree between the board, the firmware and `WIRING.md`
-- [ ] D3 Update the docs that a change made wrong. Done except `README.md` (lines 30 and 33 say "no ledge") and `PRINTING.md` (no word on the PCB case or its 0.6 mm wall behind the switch recess): both need the owner's OK
+- [x] D3 Update the docs that a change made wrong. `README.md` and `PRINTING.md` too, with the owner's OK (22 December 2026)
 - [x] G4 Advisor reviews everything: go for handing it to the owner, no-go for printing the case or ordering yet
-- [ ] D4 Ask the owner about saving over the main CAD files, committing and pushing
+- [ ] D4 Ask the owner about saving over the PCB CAD files and merging into `main`. Committed and pushed as `dc14316`
 
 ## Results
 
@@ -111,7 +111,9 @@ Read as: check every part of the CAD, PCB and firmware, and fix what is wrong or
 - B8: `pcb/order/`. Holes in the drill files match the board: 210 plated, 124 unplated.
 - C6, D2: `check_wiring.py` passes after the keymap change. The keymap test itself only runs on GitHub.
 - C5c: read in the pinned ZMK source, not built yet: it sleeps only on battery, all three key inputs have `wakeup-source`, and TrackPoint movement restarts the timer, so a drifting stick would keep a half awake.
+- GitHub at `dc14316`: firmware build, firmware errors, wiring and keymap test all passed.
 - D1: key positions in CAD, PCB and firmware agree within 0.12 mm and 0.01° on both halves.
+- D3: measured on the STLs, the hand-wired and PCB cases carry the plate on the same strip and four pads (507 and 505 mm²).
 
 ## Findings
 
@@ -160,6 +162,5 @@ Number each one, with the step that found it: `A3-1`, `B2-1`.
 
 ## Questions for the owner
 
-1. May `pcb-rebuild` be pushed? Committing is agreed (22 December 2026). The firmware build and the keymap test only run on GitHub.
-2. May `README.md` and `PRINTING.md` be corrected? The README says nothing fixes the plate and there is no ledge. Neither covers the PCB version's case.
-3. The hand-wired case has the same leftover floor holes and thin strips. Fix those in a copy too?
+1. Answered yes and done: `README.md` and `PRINTING.md` corrected for the PCB version's case and the friction fit.
+2. The hand-wired case has the same leftover floor holes and thin strips. Fix those in a copy too?
