@@ -20,10 +20,10 @@ Order **two boards, 1.2 mm thick**, two layers. The thickness matters: with 1.6 
 | Left | All 26 marked JL: every jumper on the underside | Every jumper on top |
 | Right | All 26 marked JR: every jumper on the underside | Every jumper on top |
 
-The rule is the same for both: **close every jumper on the side with the sockets, and none on the other side.** They are beside the nice!nano's pins (21) and the display's pins (4). The reference numbers aren't printed on the board.
+The rule is the same for both: **close every jumper on the side with the sockets, and none on the other side.** They are beside the nice!nano's pins (22) and the display's pins (4). The reference numbers aren't printed on the board.
 
 - **Never close both faces.** That joins VCC to GND.
-- **Only the wrong face closed:** VCC, RAW and RST don't reach GND, but RAW (battery or USB voltage) reaches the display's SDA pin and could damage the display. Check the jumpers before plugging anything in.
+- **Only the wrong face closed:** VCC, RAW and RST don't reach GND, but RAW (the battery's voltage, or on some clones perhaps USB's 5 V) reaches the display's SDA pin and could damage the display. Check the jumpers before plugging anything in.
 - Ground comes from one nice!nano pin, the third from the USB end. The other two GND pins are left unconnected, which is what keeps the wrong face from shorting the supply.
 
 ## Building a half
@@ -31,7 +31,7 @@ The rule is the same for both: **close every jumper on the side with the sockets
 1. Pick the side, and mark the top face so you can't mix them up.
 2. On the underside, solder the diodes (band on the side with the printed bar), the 20 sockets, J3, J4, the power switch S1 and the reset button S2 and, if the TrackPoint module has no pull-ups, R1 and R2. S1 and S2 go at the board's edges, with the handle and the plunger pointing out over the edge.
 3. Close the 26 jumpers on the underside. One of them takes the battery, through the power switch, to RAW.
-4. Before fitting the controller, test with a multimeter: VCC to GND, RAW to GND and RST to GND must all be open, and so must RAW to every display pin. The display's VCC pin must not reach GND either. Don't skip this: on the wrong face, nothing shorts the supply, but the nice!nano's ground lands on the wrong nets and RAW reaches the display.
+4. First test the controller by itself with a multimeter. RAW and B+ must be connected. With USB plugged in and no battery, RAW must not read 5 V. If either is wrong, stop: this board's battery wiring doesn't suit that controller. Then, before fitting it, test the board: VCC to GND, RAW to GND and RST to GND must all be open, and so must RAW to every display pin. The display's VCC pin must not reach GND either. Don't skip this: on the wrong face, nothing shorts the supply, but the nice!nano's ground lands on the wrong nets and RAW reaches the display.
 5. Put the nice!nano and nice!view sockets through the plate, lay the board against the plate, and solder the socket tails from below.
 6. Solder the wires for the middle pads (J1) and the 5-way switch (J5), and the battery lead to J6: red to +, black to −. Go by the names printed on the side you are working on. The battery lead keeps its JST PH plug pair, so the battery can still be unplugged; check the battery's polarity, which isn't the same from every seller.
 7. Push in the switches while holding the sockets from behind. **The inner thumb switch goes in turned round by 180°.**
@@ -106,11 +106,13 @@ The model counts rows from the bottom and the wiring counts from the top. The po
 | nice!nano sockets | 2 | 12-pin [Mill-Max 315-43-112-41-003000](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-112-41-003000/4455232), 2.41 mm tails. DigiKey lists it as discontinued, so find a supplier or substitute first. |
 | nice!view socket | 1 | 5-pin, in the plate's slot |
 
-The power switch (S1) and reset button (S2) are on the board, on its underside at the edge, worked through the case wall. The power switch is on the inner side, where the wall is 2 mm thin: its handle sits in a slot with a recess outside it. The reset button is on the back wall, pressed with a pin through a 1.6 mm hole. The case has a support under the board beside each: two posts for the power switch, as the encoder comes up 2 mm behind it, and a block behind the reset button that takes the push of the pin. The battery's lead is soldered to J6; a JST PH socket on the board has no room underneath. These case changes are only in `cad/nipboard_left_pcb.FCStd` and `cad/nipboard_right_pcb.FCStd` so far.
+The power switch (S1) and reset button (S2) are on the board, on its underside at the edge, worked through the case wall. The power switch is on the inner side, where the wall is 2 mm thin: its handle sits in a slot with a recess outside it. The reset button is on the back wall, pressed with a pin through a 1.6 mm hole. The case has a support under the board beside each: two posts for the power switch, as the encoder comes up 2 mm behind it, and a block behind the reset button that takes the push of the pin. The battery's lead is soldered to J6; a JST PH socket on the board has no room underneath. These case changes are in `cad/nipboard_left_pcb.FCStd` and `cad/nipboard_right_pcb.FCStd`.
+
+**The case for this board is revision 3.** The plate is a friction fit, held by the print's tolerance and layer lines. Measure the battery before printing: the pocket is for a 755060 cell, with no room for swelling. The models are `cad/revision/nipboard_left_pcb_rev3.FCStd` and `nipboard_right_pcb_rev3.FCStd`, made by `cad/scripts/revise_pcb_case.py`, with STLs in `cad/revision/stl/`. The plates in `stl/` fit it. Don't print the older PCB case: there, the power switch's handle blocks the board on its way in. The handle ends about level with the bottom of its recess, so move it with a fingernail or a pen tip.
 
 ## Checks
 
-Run these after any change. All passed on 21 December 2026, after the plate's screw holes went and J1 moved under the new middle-pad slot. One project rule, in `board/nipboard.kicad_dru`, lets the ground pads of J3 and J4 join the ground pour with one spoke instead of two.
+Run these after any change. All but `add_sockets.py` passed again on 22 December 2026, with the new labels and the revision 3 case. `add_sockets.py` last ran on 21 December; the sockets haven't moved since, and they clear the new case by 0.6 mm. One project rule, in `board/nipboard.kicad_dru`, lets the ground pads of J3 and J4 join the ground pour with one spoke instead of two.
 
 | Script in `scripts/` | What it proves |
 | --- | --- |
@@ -130,6 +132,8 @@ Run these after any change. All passed on 21 December 2026, after the plate's sc
 - **J3 and J4:** their 2.95 mm height, the plug's length (there is 4 mm free in front of each) and which end is pin 1 weren't confirmed from JST's drawing. The pads follow KiCad's footprint. Check each cable wire against the printed names.
 - **Antenna:** poured ground is kept away from the nice!nano's aerial, but tracks and jumpers for the last pins are near it. Bluetooth range is untested.
 - **nice!view and clone boards:** pin order is for genuine ones. Check yours.
+- **The battery goes into RAW,** which is the same as B+ on a genuine nice!nano, [says its maker](https://nicekeyboards.com/docs/nice-nano/getting-started/). Clones can differ, so do both tests in step 4 of the build.
+- **Charging a 3000 mAh battery:** the genuine nice!nano's maker [recommends 2000 mAh at most](https://nicekeyboards.com/docs/nice-nano/), but this build uses a clone with a different charger, for which no limit was found. The charge current and the full voltage haven't been measured. See the battery notes in [`WIRING.md`](../WIRING.md).
 
 **Before ordering,** print the board at 1:1 on paper and try it in both plates and cases. Use `pcb/fit_test/left_from_above.pdf` and `pcb/fit_test/right_from_above.pdf` (the same board, mirrored for the right half). Print on A4 at 100 %, not "fit to page", and check that the outline is 147.5 mm wide before trusting it. They show the outline, every hole at its real size and the pad outlines on both faces. Remake them with `kicad-cli pcb export pdf` after any change to the board (see the command in `pcb/fit_test/README.md`).
 

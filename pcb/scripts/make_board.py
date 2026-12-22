@@ -4,6 +4,7 @@
 
 Starts a fresh pcb/board/nipboard.kicad_pcb from the schematic and the positions
 measured from the CAD model, so it DELETES any tracks. Run route.py after it.
+To renew only the printed labels and keep the routing, add --labels.
 
 The page shows the left half from above, F.Cu up. The right half is the same
 board turned over, so a point (x, y) of the right model is at (-x, y) here.
@@ -390,13 +391,13 @@ class Placer:
                     just = pcbnew.GR_TEXT_H_ALIGN_RIGHT if back != (face == "B") else pcbnew.GR_TEXT_H_ALIGN_LEFT
                     # 1 mm text is JLCPCB's clear minimum. Smaller where 1 mm doesn't fit: the JST pins are
                     # only 1 mm apart, and J5's DOWN would reach a clip opening. J6: the battery's + and -.
-                    size = {"J1": 1.0, "J6": 1.0}.get(ref, 0.8)
-                    self.text(name.split("_")[-1], X + vx * out, Y + vy * out, face, angle + 180 if back else angle, size, just)
+                    word = name.split("_")[-1]
+                    size = 1.0 if ref in ("J1", "J6") or ref == "J5" and word != "DOWN" else 0.8
+                    self.text(word, X + vx * out, Y + vy * out, face, angle + 180 if back else angle, size, just)
             half, j = ("LEFT", "JL") if face == "B" else ("RIGHT", "JR")
-            self.text("nipboard draft 2", *self.page(28.6, 33), face, 86, 1.2)
+            self.text("nipboard rev 3", *self.page(28.6, 33), face, 86, 1.2)
             self.text(f"{half} HALF underside", *self.page(39, 0.9), face, -4, 1.0)
             self.text(f"close all {j} jumpers", *self.page(39, -0.9), face, -4, 1.0)
-        self.keep_pours_off_antenna()
 
     def keep_pours_off_antenna(self):
         """No ground copper between the pin rows at the front end, where the aerial is."""
@@ -416,6 +417,7 @@ class Placer:
         self.place_fixed()
         self.place_loose()
         self.labels()
+        self.keep_pours_off_antenna()
         if not pcbnew.SaveBoard(self.file, self.board):
             raise SystemExit(f"couldn't save {self.file}")
         b = self.board.GetBoardEdgesBoundingBox()
@@ -423,5 +425,21 @@ class Placer:
               f"{self.poly.HoleCount(0)} openings")
 
 
+def renew_labels(file=PCB / "board/nipboard.kicad_pcb"):
+    """Print the labels again on a finished board. Parts, tracks and pours stay as they are."""
+    p = Placer.__new__(Placer)
+    p.board = pcbnew.LoadBoard(str(file))
+    p.parts = {fp.GetReference(): (fp, None) for fp in p.board.GetFootprints()}
+    silk = (pcbnew.F_SilkS, pcbnew.B_SilkS)
+    old = [d for d in p.board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() in silk]
+    for d in old:
+        p.board.Delete(d)
+    p.labels()
+    new = sum(d.GetClass() == "PCB_TEXT" and d.GetLayer() in silk for d in p.board.GetDrawings())
+    if not pcbnew.SaveBoard(str(file), p.board):
+        raise SystemExit(f"couldn't save {file}")
+    print(f"{len(old)} labels removed, {new} printed, {len(p.board.GetTracks())} tracks and vias kept")
+
+
 if __name__ == "__main__":
-    Placer().run()
+    renew_labels() if "--labels" in sys.argv else Placer().run()

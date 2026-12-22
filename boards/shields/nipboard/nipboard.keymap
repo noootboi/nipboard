@@ -31,6 +31,9 @@
  *    which ZMK switches off again at once (see conditional_layers below), so
  *    no key led back to the base layer.
  *    The scroll encoder now scrolls: its steps used to round down to zero.
+ *    The Shift key on the Function layer was &bootloader, so Shift + an F-key
+ *    disconnected the left half. It is Shift there now, and &bootloader stays
+ *    on the Configuration layer.
  *  - New: two rotary encoders (volume / scroll, brightness / track on MEDIA).
  *  - New: a Precise layer for a slow pointer (hold G on Mouse_Auto), and
  *    window snapping on the 5-way switches on NAV (PRECISE_POINTER and
@@ -268,7 +271,7 @@
             bindings = <
    &trans            &trans        &trans      &trans       &trans            &trans                &trans          &kp F7        &kp F8       &kp F9          &kp F10         &trans
    &trans            &trans        &trans      &trans       &trans            &trans                &trans          &kp F4        &kp F5       &kp F6          &kp F11         &trans
-   &bootloader       &trans        &trans      &trans       &trans            &trans                &trans          &kp F1        &kp F2       &kp F3          &kp F12         &trans
+   &trans            &trans        &trans      &trans       &trans            &trans                &trans          &kp F1        &kp F2       &kp F3          &kp F12         &trans
                                                             &trans            &trans                &trans          &trans
    &trans            &trans        &trans      &trans       &trans
    &trans            &trans        &trans      &trans       &trans

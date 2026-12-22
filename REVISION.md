@@ -1,0 +1,165 @@
+# nipboard revision: progress
+
+Request (22 December 2026): "Revise the entirety of the 3d model, firmware and pcb. split each of these steps into smaller actions first and have an advisor agent overseeing everything to prevent heavy looping and mistakes. allow for frequent context resets."
+
+Read as: check every part of the CAD, PCB and firmware, and fix what is wrong or missing. Start point: branch `pcb-rebuild` at `de23c11`.
+
+## Starting again after a context reset
+
+1. Read this file only. Then do the first step below without a tick.
+2. Read just the files that step names.
+3. When a step is done, tick it and add its result under **Results** in one to three lines, before starting the next.
+4. At each gate (G), send the advisor the results since the last gate, and wait for the answer. In a new session, start a new advisor and give it this file.
+
+## Rules
+
+- **Two tries.** If a fix fails twice, stop and ask the advisor. If its answer fails too, move the step to **Parked** and go on.
+- **One change at a time**, and run that part's checks after each.
+- An audit step changes nothing. It only adds findings.
+- Never print `.kicad_pcb`, `.kicad_sch` or the JSON data files.
+- CAD work happens on new files in `cad/revision/`. Never save over an existing `.FCStd`, `.stl` or `.step`: ask the owner first.
+- `C:\nipboard v2\nipboard` is read only. Don't touch `main`. Commit and push only when the owner asks.
+- PCB files come from the scripts: change `make_schematic.py`, `make_board.py` or `route.py`, not their output.
+- Decided, don't reopen: 1.2 mm board, JST SH, solder jumpers, original version (not bezel).
+- Nothing has been tried on real parts, so never write that it works, only what was checked.
+- Each CAD fix is a script that edits a copy, as `cad/scripts/fix_plate_holes.py` does. For the right half, run it on a copy of the right PCB model: its printed parts mirror the left bodies inside that file. Don't run `make_right_half.py`: it overwrites `cad/` and `stl/`.
+- Router: `C:\nipboard v2\tools\freerouting\freerouting-cli.exe`. Two routing runs at most.
+- S1 is at (121.14, -7.50) and S2 at (95.40, 47.24). If either has to move more than 0.1 mm, ask the advisor first: no script makes their case openings.
+- Don't change a TrackPoint direction flag: that can't be settled without the hardware.
+- Any command over a minute: split it into parallel parts. Opening a model is slow, so extract its shapes once (`.brep`) and work on those.
+- `make_board`, `route`, `check_fit` and `check_sides` use KiCad's Python (`C:\Program Files\KiCad\9.0\bin\python.exe`). Everything else uses FreeCAD's (`C:\Program Files\FreeCAD 26.3\bin\python.exe`).
+
+## Steps
+
+### 0. Set up
+- [x] 0.1 Read the docs, firmware and scripts list
+- [x] 0.2 Run every existing check for a baseline
+- [x] G0 Advisor checks this plan: go, with changes (made below)
+- [ ] 0.3 Ask the owner, once the audits are done: how the plate is held down, whether fixes also go into the hand-wired models, whether local commits are allowed
+
+### A. 3D model (files: `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd`)
+- [x] A1 Audit: every printed body is valid, one closed solid, and recomputes without errors
+- [x] A2 Audit: what differs between the PCB copies and the main models, and left against right
+- [x] A3 Audit: plate against case: side gap, what the plate rests on, what holds it down
+- [x] A4 Audit: every part against every other part, for overlaps and gaps under 0.3 mm
+- [x] A5 Audit: power switch slot, reset hole, their supports, USB-C opening, battery pocket and lead path
+- [x] A6 Audit: thin walls and printability of plate, case and 5-way parts
+- [x] G1 Advisor picks which findings to fix, and in what order (see Advisor's decisions)
+- [x] A7 Fix them in `cad/revision/*_rev3.FCStd` with `cad/scripts/revise_pcb_case.py`, run inside FreeCAD on the left copy, then the right
+  - [x] A7a Gap between plate and wall: made, then taken out again. The owner wants a friction fit
+  - [x] A7b Groove, wider slot and lower, deeper recess for S1
+  - [x] A7c Plug the three floor holes
+  - [x] A7d Shorten the underside recesses
+  - [x] A7e Snap ridges: not needed, the plate is a friction fit
+  - [x] A7f Hide the old switch and button; note on the thumb switch
+- [x] A8 Run the same scripts on the right PCB model, and repeat A1, A3 and A4 on both, plus: does the plate with its board go straight down into the case
+- [x] A9 Export the PCB version's STLs (there are none yet) and check them with `check_stl.py`
+- [x] A10 Look at both halves from two angles
+
+### B. PCB (files: `pcb/`)
+- [x] B1 Audit: each footprint against its maker's drawing, one at a time. No drawing after two searches: record "unconfirmed" and go on
+  - [x] S1, S2, J3 and J4, diode: same pads as KiCad's own footprints, correctly mirrored on the other face
+  - [x] Choc socket: matches Kailh's drawing (3.0 mm holes, 2.6 mm pads, 1.85 mm body)
+  - [x] nice!nano and nice!view pin order: right for genuine ones
+- [x] B2 Audit: schematic against `WIRING.md` and the nice!nano's pinout, including the battery path: is RAW the same net as B+, and how to test that on a clone
+- [x] B3 Audit: board against JLCPCB's limits (track, gap, hole, ring, hole to hole, edge, thin spots)
+- [x] B4 Audit: printed labels, polarity marks, version name, both faces
+- [x] G2 Advisor picks which findings to fix, and in what order (see Advisor's decisions)
+- [x] B5 Fix them in the scripts, without routing
+  - [x] B5a Split `labels()` from the aerial keep-out in `make_board.py`, rename "draft 2" to "rev 3", relabel the routed board, and confirm that only text changed
+  - [x] B5b Try 1 mm labels on J5, except DOWN
+- [x] B6 Take in any CAD change from A (positions, openings), then route once
+- [x] B7 Remake `space_below.json` from the revised PCB models first: it doesn't know the S1 and S2 supports. Then run all the board checks, including the self-test and the 3D check against the revised CAD
+- [x] B8 Make the order files (Gerbers, drill, parts list) and check them by looking at them
+- [x] B9 Remake the paper fit test
+
+### C. Firmware (files: `boards/`, `config/`, `scripts/`)
+- [x] C1 Audit: settings and devices against the pinned ZMK and driver sources
+- [x] C2 Audit: battery life: sleep, wake keys, TrackPoint and display power
+- [x] C3 Audit: keymap layer by layer: dead keys, ways back, stuck layers
+- [x] C4 Audit: TrackPoint direction and scaling, encoders, 5-way directions on both halves
+- [x] G3 Advisor picks which findings to fix, and in what order (see Advisor's decisions)
+- [x] C5 Fix them, with a case in `scripts/test_keymap.py` for each keymap change
+  - [x] C5a C4-1: correct the "mounted mirrored" sentences. No flag changes
+  - [x] C5b C3-1: Shift instead of the bootloader on the Function layer
+  - [x] C5c C2-1: sleep after 30 minutes, in `config/nipboard.conf`
+- [x] C6 Check pins with `scripts/check_wiring.py`. The builds run on GitHub, so they wait for the owner's go-ahead to push
+
+### D. All three together
+- [x] D1 Key positions agree between CAD, PCB and the firmware's ZMK Studio layout
+- [x] D2 Pins agree between the board, the firmware and `WIRING.md`
+- [ ] D3 Update the docs that a change made wrong. Done except `README.md` (lines 30 and 33 say "no ledge") and `PRINTING.md` (no word on the PCB case or its 0.6 mm wall behind the switch recess): both need the owner's OK
+- [x] G4 Advisor reviews everything: go for handing it to the owner, no-go for printing the case or ordering yet
+- [ ] D4 Ask the owner about saving over the main CAD files, committing and pushing
+
+## Results
+
+- 0.2: netlist, fit and both-sides checks pass. GitHub's build, firmware-errors, wiring and keymap runs passed at `de23c11`. The self-test passes too (9 minutes), and so do the wiring and STL checks.
+- A1: all bodies in both PCB models are one valid closed solid. A forced recompute of the left plate and case gives the same volumes and no errors.
+- A2: plate and 5-way parts are identical to the main models. Only the case differs, by the S1 and S2 supports, the filled old pockets and two small cuts. The right half is an exact mirror of the left.
+- A3: see A3-1 and A3-2.
+
+- A7, on both `cad/revision/*_rev3.FCStd` files: the plate's opening is the original, with no gap. S1 groove 1.0 mm deep and slot 4.2 mm long, with 0.47 mm around the handle over its whole travel. Recess 12 mm wide down to z -7.4, 0.59 mm of wall left behind it. Case volume 47241.1 -> 47493.1 mm³, valid, one solid, both halves the same.
+- A7, added after the audit: the reset button was 0.067 mm from the wall, which is less than a print's error, so the wall could have pressed it. A relief gives 0.45 mm.
+- A8, both halves: nothing on the plate or board touches the case on the way straight down. The plate touches the wall without overlapping it. With the plate pushed 0.2 mm in 8 directions, as a stand-in for print error, S1 and S2 stay at least 0.2 mm clear, seated and all the way down (the advisor found 0.03 mm with a 0.8 mm groove, so it is now 1.0), and the board edge is 0.39 mm from the wall. The only overlap left is A4-3.
+- A9: `cad/revision/stl/`, both watertight. The plate STLs in `stl/` fit this version unchanged.
+- B5: only the 48 printed texts changed. 1155 tracks, 120 vias, 106 parts and the pours are the same. DRC, with every warning on, finds nothing.
+- B6, B9: no position, hole or outline changed, so no routing and no new fit test.
+- B7: the new `space_below.json` differs in 46 points: the S1 and S2 supports, and the plugged holes. Netlist, sides and fit checks pass with it.
+- A10: both halves looked at from above and below, plus the S1 slot from inside and outside.
+- B7: the self-test noticed all 9 planted faults. The 3D check finds nothing cutting into the board on either revised half.
+- B8: `pcb/order/`. Holes in the drill files match the board: 210 plated, 124 unplated.
+- C6, D2: `check_wiring.py` passes after the keymap change. The keymap test itself only runs on GitHub.
+- C5c: read in the pinned ZMK source, not built yet: it sleeps only on battery, all three key inputs have `wakeup-source`, and TrackPoint movement restarts the timer, so a drifting stick would keep a half awake.
+- D1: key positions in CAD, PCB and firmware agree within 0.12 mm and 0.01° on both halves.
+
+## Findings
+
+Number each one, with the step that found it: `A3-1`, `B2-1`.
+
+- **A3-1** The plate touches the case wall all the way round (gap 0.000 mm). On purpose: it is a friction fit (owner, 22 December 2026).
+- **A3-2** No feature in the case holds the plate down; the friction fit does (see A3-1). It rests on about 507 mm² of case: a strip along the back edge and four pads. The README says there is no ledge, which is wrong.
+- **A4-1** The PCB models still contain the old slide switch and tactile reset button, which S1 and S2 replaced. The old reset button overlaps the filled pocket by 117 mm³.
+- **A4-2** The inner thumb switch isn't turned 180° in the CAD, though the build needs it that way. Its leg cuts 0.5 mm³ into the board.
+- **A4-3** (known) The encoder's legs reach 0.7 mm into the case floor, 1.2 mm³ of overlap.
+- **A4-4** (known, expected) Switch pins inside the sockets, encoder flat against the plate, battery and TrackPoint module resting on the case.
+- **A5-1** The power switch handle ends 0.41 mm short of the recess face and 1.4 mm short of the case's outside. A fingertip can't reach it. Its slot leaves 0.16 to 0.23 mm at each end of its travel. Moving S1 outwards on the board would help: there is 0.94 mm between its body and the wall.
+- **A5-2** Three holes go through the case floor at (49.26, -4.99), (117.31, -17.67) and (53.45, 54.87): 4.2 mm counterbore, 2.8 mm hole. They match three of the five plate holes that were removed on 21 December, and now do nothing.
+- **A6-1** The case floor is 0.5 mm thick along two strips (45 and 9 mm²) where the underside recesses reach under the edge of the battery pocket. No part of the cell is over them.
+- **A6-2** The plate is 0.3 mm thick under the nice!nano's and nice!view's sockets. The board backs it from below, so this only matters while handling the bare plate.
+- **G0-1** (advisor, confirmed) The plate and board can't go straight down into the case: S1's handle reaches 0.57 mm into the wall, and the wall above its slot is closed. S2 is clear.
+- **G0-2** (advisor) `check_fit.py` can't see the case supports for S1 and S2, because `space_below.json` was made before they existed.
+- **G0-3** (advisor) `PLAN.md` says 21 + 4 jumpers, but the board has 22 + 4 = 26.
+- **G0-4** (advisor) `WIRING.md`'s "all GND pins are joined" describes the nice!nano itself, so it doesn't clash with the board using one.
+- **B2-1** The planned battery is 3000 mAh. The genuine nice!nano's maker recommends 2000 mAh at most ([source](https://nicekeyboards.com/docs/nice-nano/)), because it advises charging at 0.25 to 0.5C. The build uses a clone, with another charger chip and no stated limit. Kept by the owner; the charging notes are in `WIRING.md`.
+- **B2-2** The board feeds the battery into RAW. On a genuine nice!nano that is right: the maker says RAW and GND equal B+ and B- ([source](https://nicekeyboards.com/docs/nice-nano/getting-started/)). Its pages don't say what RAW carries with USB in. Clones need the two tests in `PLAN.md`'s build step 4.
+- **B3** No problem: tracks 0.25 mm, vias 0.6/0.3 mm, holes at least 0.61 mm apart, copper 0.3 mm from the edge.
+- **B4-1** 32 of the 48 printed labels are 0.8 mm tall, and JLCPCB asks for 1 mm. `make_board.py` does this on purpose: J3 and J4 have pins 1 mm apart. Only J5 might take 1 mm.
+- **B4-2** "nipboard draft 2" is still printed on both faces.
+- **C2-1** The keyboard never sleeps. A TrackPoint takes about 3 to 3.85 mA (driver's docs), so a 3000 mAh battery lasts a few weeks, used or not (32 to 41 days for the TrackPoint alone, less with the controller). ZMK's sleep also cuts VCC, which would turn the TrackPoint off. Not tested on hardware.
+- **C3-1** On the Function layer, the left Shift key is `&bootloader`. Shift + an F-key would drop the left half off the computer. The same key is also on the Configuration layer.
+- **C4-1** `FIRMWARE.md` and `nipboard_left.overlay` say the TrackPoints are mounted mirrored. In the CAD both sit the same way round (stick 15.80 mm from the module's left edge on both), so both should move the same way.
+
+## Parked
+
+## Owner's decisions
+
+- 22 December 2026: the plate is a friction fit in the case, held by the print's tolerance and layer lines. Don't add a gap, ridges or screws. This overrules the advisor's decisions on the gap and the ridges below.
+- 22 December 2026: keep the 3000 mAh Li-ion pouch cell (755060). The pocket stays as it is.
+- 22 December 2026: each half sleeps after 30 idle minutes.
+
+## Advisor's decisions
+
+- G1 to G3, order: C5a, C5b, A7a, A7b, A7c, A7d, A7e, A7f, right half, straight-down check on both halves, A9, B7's `space_below.json`, B5, all checks, B8, docs.
+- **Don't turn the inner thumb switch in the CAD** (A4-2): `make_board.py`, `check_fit.py` and `check_sides.py` already add the 180°. Only put a note on it.
+- S1: groove 0.7 mm deep from the old wall face, with the rim's chamfer filled there. Slot and groove 4.2 mm wide, because the plate can now shift 0.2 mm. Recess top at z -1.2, and extended downwards with a bevel for a fingertip.
+- Ridges: 0.6 mm proud, 10 mm from the groove, and only where the real keycaps, pressed 3.2 mm down, clear them. Export a small test piece.
+- If S1 or S2 fails against its own support in `check_fit`, measure the real gap in the CAD. Move nothing.
+- Skip A4-3 (the builder trims the encoder legs).
+- G0: go, with changes. Likely loops: the plate hold-down (one design, chosen by the owner), CAD and PCB chasing each other (S1, S2), TrackPoint direction.
+
+## Questions for the owner
+
+1. May `pcb-rebuild` be pushed? Committing is agreed (22 December 2026). The firmware build and the keymap test only run on GitHub.
+2. May `README.md` and `PRINTING.md` be corrected? The README says nothing fixes the plate and there is no ledge. Neither covers the PCB version's case.
+3. The hand-wired case has the same leftover floor holes and thin strips. Fix those in a copy too?

@@ -57,6 +57,7 @@ CASES = [
     ("Number layer, quickly", "Space+ 60 M+ 40 M- 40 Space-", "+N1 -N1"),
     ("Nav layer from Tab", "Tab+ 320 S+ 40 S- 40 Tab-", "+UP -UP"),
     ("Function layer", "Esc+ 320 M+ 40 M- 40 Esc-", "+F1 -F1"),
+    ("Shift with an F-key", "Esc+ 320 Shift+ 40 M+ 40 M- 40 Shift- 40 Esc-", "+LSHFT +F1 -F1 -LSHFT"),
     ("Media layer", "Del+ 320 A+ 40 A- 40 Del-", "+BRI_DN -BRI_DN"),
     # --- Symbol: two thumbs
     ("Symbol, Space first", "Space+ 320 Bspc+ 320 M+ 40 M- 40 Bspc- 40 Space-", "+LS(N1) -LS(N1)"),

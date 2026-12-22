@@ -172,15 +172,16 @@ The nice!view uses the OLED-style header plus one extra pin:
 - **Pull-ups:** the driver uses CLK and DATA without the nRF's internal
   pull-ups (same as the do52). If your module doesn't pull CLK and DATA up to
   VCC itself, add a 4.7 kΩ resistor from each to VCC.
-- **Supply:** use VCC (3.3 V), never RAW, which carries the battery or USB
-  voltage. The nRF's pins can't take 5 V, and a module powered from RAW could
-  put it on CLK and DATA. The controller chip on the T430 module
+- **Supply:** use VCC (3.3 V), never RAW, which carries the battery's
+  voltage, and on some clones perhaps USB's 5 V. Both are too much for the
+  nRF's pins, and a module powered from RAW could put them on CLK and DATA. The controller chip on the T430 module
   (PTPM754) is [specified for 5 V](https://github.com/alonswartz/trackpoint/blob/master/datasheets/tpm754.pdf),
   so 3.3 V is outside its datasheet. The driver's author uses a T430 module
   with this driver, but test yours on a breadboard before you build it in.
-- **Direction:** the two TrackPoints are mounted mirrored. If one moves the
-  wrong way, change the `INPUT_TRANSFORM_*` flags in that TrackPoint's
-  listener (`tp_left_listener` / `tp_right_listener` in
+- **Direction:** both TrackPoints are mounted the same way round, so they
+  should move the pointer the same way. If one moves the wrong way, change
+  the `INPUT_TRANSFORM_*` flags in that TrackPoint's listener
+  (`tp_left_listener` / `tp_right_listener` in
   `boards/shields/nipboard/nipboard_left.overlay`).
 
 As on the do52, the TrackPoint only moves the pointer while the Mouse_Auto
@@ -249,6 +250,17 @@ every start and ignores the value saved with the keys.
   nice!view. The left half also reports the right half's level, but only to
   the computer, over Bluetooth. Many computers show just one level (the left
   half's) unless you install a separate tool.
+- **Sleep:** each half sleeps after 30 minutes without use, to save its battery.
+  It never sleeps on USB power. Any key wakes it, and so does pressing the 5-way
+  switch or the encoder. Moving the TrackPoint or turning the encoder doesn't.
+  - Each half has its own timer, so press a key on each to wake both. The
+    computer only hears the right half once the left half is awake.
+  - Waking is a restart: Bluetooth takes a moment to reconnect, and the key you
+    woke it with may not be typed.
+  - If a half never sleeps, its TrackPoint may be drifting, because any movement
+    restarts the timer.
+  - To change the time, edit `CONFIG_ZMK_IDLE_SLEEP_TIMEOUT` in
+    `config/nipboard.conf`.
 - Reset button: between RST and GND.
 
 ## Keymap

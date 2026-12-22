@@ -47,7 +47,7 @@ All GND pins are joined on the board, so use whichever is closest. There is only
 
 - The pad order comes from a photo of a T430 module. Check GND and VCC with a multimeter before you connect power.
 - **Pull-ups:** with nothing powered, measure the resistance from VCC to DATA and from VCC to CLK. Around 10 kΩ or less means the module has pull-ups. If it reads much higher, or open, add the two 4.7 kΩ resistors.
-- **Power it from VCC, never RAW.** RAW carries the battery or USB voltage, and 5 V on CLK or DATA can damage the nice!nano.
+- **Power it from VCC, never RAW.** RAW carries the battery's voltage, and on some clones perhaps USB's 5 V. Either on CLK or DATA can damage the nice!nano.
 - **Test each module on a breadboard first.** VCC is 3.3 V, but the chip on the T430 module is specified for 5 V. The driver's author uses a T430 module with it, so it should work, but the datasheet doesn't promise it.
 - With the firmware running, RESET goes to 3.3 V for 0.6 s about a second after start-up, then stays at 0 V. If it stays high, the TrackPoint can't start.
 
@@ -96,8 +96,11 @@ Lay the row and column wires where they're shortest. Only the connections matter
 ![Power and reset wiring](images/wiring/power_and_reset.svg)
 
 - **Check the battery plug's polarity with a multimeter first.** Clone packs are often reversed.
+- **Use a cell with its own protection board.** The charger on a clone [doesn't replace it](https://done.land/components/microcontroller/families/nordic/nrf52840/developmentboards/promicroclone/powersupply/).
+- **Unplug USB once the battery is full, and don't run the battery flat.** The keyboard draws power while it charges, which can keep the charger from noticing that the battery is full.
+- The maker of the genuine nice!nano [recommends 2000 mAh at most](https://nicekeyboards.com/docs/nice-nano/). This build uses a clone with 3000 mAh, for which no limit was found. Watch the first charge: nothing should get hot, and the battery must not go above 4.2 V.
 - The battery only charges while the power switch is on.
-- A genuine nice!nano v2 charges at 100 mA, so 3000 mAh takes more than 30 hours. Its BOOST jumper raises that to 500 mA. Check your clone's own documentation before you bridge anything.
+- A genuine nice!nano v2 charges at 100 mA, so 3000 mAh takes more than 30 hours. Its BOOST jumper raises that to 500 mA. Clones are said to charge at 100 mA too, and about 300 mA with their jumper, but nobody has confirmed that here. Measure yours before you bridge anything.
 
 ## Parts per half
 

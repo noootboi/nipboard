@@ -66,8 +66,8 @@
  * (TrackPoint scrolls). Hold the MOUSE / SCROLL_TP layer-taps on the right
  * pinky and ring finger (P, /, O, =, ', \) to use it.
  *
- * If one TrackPoint moves the wrong way (they are mounted mirrored), change
- * the INPUT_TRANSFORM_* flags for that listener only.
+ * Both TrackPoints are mounted the same way round. If one still moves the wrong
+ * way, change the INPUT_TRANSFORM_* flags for that listener only.
  */
 / {
     tp_left_listener: tp_left_listener {

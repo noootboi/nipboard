@@ -186,7 +186,7 @@ class Sheet:
     def write(self):
         libs = " ".join(symbol_text(s, "nipboard:") for s in SYMBOLS)
         return (f'(kicad_sch (version 20250114) (generator "make_schematic") (generator_version "9.0") (uuid "{self.root}") (paper "A2")\n'
-                f'(title_block (title "nipboard, both halves") (rev "draft 2") (comment 1 "Made by pcb/scripts/make_schematic.py"))\n'
+                f'(title_block (title "nipboard, both halves") (rev "3") (comment 1 "Made by pcb/scripts/make_schematic.py"))\n'
                 f'(lib_symbols {libs})\n' + "\n".join(self.items)
                 + '\n(sheet_instances (path "/" (page "1"))) (embedded_fonts no))\n')
 
