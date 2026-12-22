@@ -8,6 +8,10 @@ model: the right half's printed parts are live mirrors of the left bodies inside
 that file. Each step is one or two features at the end of the case body, and a
 step that is already there is skipped, so running it twice changes nothing.
 
+On a copy of a hand-wired model, run only the two floor steps (done on 22 December
+2026 for cad/revision/nipboard_left_rev3.FCStd and nipboard_right_rev3.FCStd):
+    revise(FreeCAD.getDocument("nipboard_left_rev3"), steps=("plugs", "floor"))
+
 The plate's opening is NOT changed: the plate is a friction fit, held by the
 print's tolerance and layer lines, so it has no gap in the model on purpose.
 

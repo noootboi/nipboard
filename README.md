@@ -21,16 +21,18 @@ A wireless split keyboard with a trackpoint. Both halves are modeled. Nothing ha
 
 There are three versions of each half: the original, wired by hand; the PCB version, where [one circuit board](pcb/PLAN.md) replaces that wiring; and the display bezel version, also wired by hand. The original and PCB versions use the same plate, but each has its own case. The bezel version's plate and case fit only each other. This table is for the left half. The right half's files have the same names with `right` in place of `left`.
 
-| | Original | PCB (revision 3) | Display bezel |
+| | Original (case revision 3) | PCB (revision 3) | Display bezel |
 | --- | --- | --- | --- |
-| Model | `cad/nipboard_left.FCStd` | `cad/revision/nipboard_left_pcb_rev3.FCStd` | `cad/nipboard_left_bezel.FCStd` |
+| Model | `cad/revision/nipboard_left_rev3.FCStd` | `cad/revision/nipboard_left_pcb_rev3.FCStd` | `cad/nipboard_left_bezel.FCStd` |
 | Plate | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate_for_bezel.stl` |
-| Case | `stl/nipboard_left_case.stl` | `cad/revision/stl/nipboard_left_case_for_pcb.stl` | `stl/nipboard_left_case_for_bezel.stl` |
+| Case | `cad/revision/stl/nipboard_left_case_rev3.stl` | `cad/revision/stl/nipboard_left_case_for_pcb.stl` | `stl/nipboard_left_case_for_bezel.stl` |
 | Extra parts | None | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 | Plate held by | Friction fit: see the note below | Friction fit: see the note below | The press-fit bezel, with an extra support ledge under the plate (no plate screws) |
 | Encoder axis | 111.885, -5.619 | 111.885, -5.619 | 113.99, -7.197 (2.6 mm further from the controller) |
 
 **Friction fit (original and PCB versions):** the plate has no screws. It's held in the case by friction, from the print's tolerance and layer lines, so the model has no gap between the plate and the case walls on purpose. The plate rests on a strip along the back edge and on four smaller pads. Its five old screw holes were taken out on 21 December 2026.
+
+**Original version:** print the revision 3 case. It closes three leftover screw holes in the floor and thickens two 0.5 mm strips beside the battery pocket. The older case, `stl/nipboard_left_case.stl`, still has both faults but otherwise fits the same.
 
 **PCB version:** don't print a case from `cad/nipboard_left_pcb.FCStd` or `cad/nipboard_right_pcb.FCStd`. In those older models, the power switch's handle blocks the board on its way into the case.
 
@@ -42,7 +44,9 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 
 | Path | What it is |
 | --- | --- |
-| `cad/nipboard_left.FCStd` | Original version: top plate, case, 5-way parts, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). Needs FreeCAD 26.3 or newer. |
+| `cad/revision/nipboard_left_rev3.FCStd`, `cad/revision/nipboard_right_rev3.FCStd` | Original version with the revision 3 case, both halves: copies of the models below with the case floor fixed |
+| `cad/revision/stl/nipboard_left_case_rev3.stl`, `cad/revision/stl/nipboard_right_case_rev3.stl` | Revision 3 cases for the original version. Print these. |
+| `cad/nipboard_left.FCStd` | Original version, before the case floor was fixed: top plate, case, 5-way parts, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). Needs FreeCAD 26.3 or newer. |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
 | `cad/revision/nipboard_left_pcb_rev3.FCStd`, `cad/revision/nipboard_right_pcb_rev3.FCStd` | PCB version, revision 3, both halves. `cad/scripts/revise_pcb_case.py` made the changes to the case. |
 | `cad/revision/stl/nipboard_left_case_for_pcb.stl`, `cad/revision/stl/nipboard_right_case_for_pcb.stl` | Cases for the PCB version |
@@ -53,7 +57,7 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `cad/parts/README.md` | Where each component model comes from, its licence, and how it's placed |
 | `cad/prototype/top_plate.FCStd` | Original prototype (FreeCAD 1.0), unchanged |
 | `stl/nipboard_left_plate.stl` | Top plate for the original and PCB versions |
-| `stl/nipboard_left_case.stl` | Original case |
+| `stl/nipboard_left_case.stl` | Older case for the original version. Print the revision 3 case instead. |
 | `stl/nipboard_left_plate_for_bezel.stl` | Top plate for the bezel version |
 | `stl/nipboard_left_case_for_bezel.stl` | Case for the bezel version |
 | `stl/nipboard_left_display_bezel.stl` | Display bezel, turned face down for printing |
@@ -63,7 +67,7 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `stl/keycaps/` | F, G, V, B and H, J, N, M keycaps with the corner cut for the trackpoint |
 | `PRINTING.md` | Print order, starting settings, and what to measure first |
 | `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base, which clip together and into the plate (left half, all versions) |
-| `step/nipboard_left_assembly.step` | Original plate, case and 5-way parts as one STEP assembly. There is no STEP of the other versions. |
+| `step/nipboard_left_assembly.step` | Original plate, older case and 5-way parts as one STEP assembly. There is no STEP of the other versions. |
 | `images/` | Renders and the annotated top view. `cad/scripts/render_images.py` makes them again. |
 | `concepts/` | Views from designing the display bezel. They predate the encoder knob. |
 | `config/`, `boards/shields/nipboard/`, `build.yaml` | ZMK firmware for both halves. See [FIRMWARE.md](FIRMWARE.md) for flashing and the pin map. |

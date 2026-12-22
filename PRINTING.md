@@ -10,7 +10,7 @@ The settings are for a **Bambu Lab A1 with a 0.4 mm nozzle**. Every part fits th
 
 | Version | Plate | Case | Extra parts |
 | --- | --- | --- | --- |
-| Original | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_case.stl` | None |
+| Original | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_rev3.stl` | None |
 | PCB (revision 3) | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_for_pcb.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
 | Display bezel | `stl/nipboard_left_plate_for_bezel.stl` | `stl/nipboard_left_case_for_bezel.stl` | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 
@@ -50,7 +50,7 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 
 ### 3. Case (last)
 
-- **File:** `stl/nipboard_left_case.stl` (original), `cad/revision/stl/nipboard_left_case_for_pcb.stl` (PCB) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
+- **File:** `cad/revision/stl/nipboard_left_case_rev3.stl` (original), `cad/revision/stl/nipboard_left_case_for_pcb.stl` (PCB) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
 - **Orientation:** as exported, floor on the bed, opening up.
 - **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. Supports are needed under the case. The underside has two recesses, each about 70 × 20 mm and 1 mm above the bed, and the screw counterbores are 2 mm deep. Turn supports on for those.
 - **Check:** the plate sits on the case, the trackpoint posts take the module screws, and the battery, JST holder and switch pockets take their parts. Measure the items in the table below before you print the case.

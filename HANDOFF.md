@@ -16,7 +16,7 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 ## Left
 
 1. Done: `README.md` and `PRINTING.md` corrected with the owner's OK (22 December 2026).
-2. Ask the owner: fix the same floor holes and thin strips in a copy of the hand-wired case?
+2. Done: the hand-wired case's floor holes and thin strips are fixed in copies, `cad/revision/nipboard_left_rev3.FCStd` and `nipboard_right_rev3.FCStd`, with STLs in `cad/revision/stl/`. `README.md` and `PRINTING.md` name them as the case to print.
 3. Ask the owner whether the revised PCB case should replace `cad/nipboard_left_pcb.FCStd` and `nipboard_right_pcb.FCStd`, and whether to merge into `main`.
 4. For the owner, with real parts: measure the battery, T430 module, JST, EC11 (table in `PRINTING.md`); one-switch clip test; paper fit test (`pcb/fit_test`); trial print of the case; both RAW tests on the clone (`pcb/PLAN.md`, build step 4). Then order the board.
 5. Older ideas, only if the owner picks them: pin the do52 `zmk-config` dependency, re-render `images/`.
