@@ -172,15 +172,16 @@ The nice!view uses the OLED-style header plus one extra pin:
 - **Pull-ups:** the driver uses CLK and DATA without the nRF's internal
   pull-ups (same as the do52). If your module doesn't pull CLK and DATA up to
   VCC itself, add a 4.7 kΩ resistor from each to VCC.
-- **Supply:** use VCC (3.3 V), never RAW, which carries the battery or USB
-  voltage. The nRF's pins can't take 5 V, and a module powered from RAW could
-  put it on CLK and DATA. The controller chip on the T430 module
+- **Supply:** use VCC (3.3 V), never RAW, which carries the battery's
+  voltage, and on some clones perhaps USB's 5 V. Both are too much for the
+  nRF's pins, and a module powered from RAW could put them on CLK and DATA. The controller chip on the T430 module
   (PTPM754) is [specified for 5 V](https://github.com/alonswartz/trackpoint/blob/master/datasheets/tpm754.pdf),
   so 3.3 V is outside its datasheet. The driver's author uses a T430 module
   with this driver, but test yours on a breadboard before you build it in.
-- **Direction:** the two TrackPoints are mounted mirrored. If one moves the
-  wrong way, change the `INPUT_TRANSFORM_*` flags in that TrackPoint's
-  listener (`tp_left_listener` / `tp_right_listener` in
+- **Direction:** both TrackPoints are mounted the same way round, so they
+  should move the pointer the same way. If one moves the wrong way, change
+  the `INPUT_TRANSFORM_*` flags in that TrackPoint's listener
+  (`tp_left_listener` / `tp_right_listener` in
   `boards/shields/nipboard/nipboard_left.overlay`).
 
 As on the do52, the TrackPoint only moves the pointer while the Mouse_Auto
@@ -195,6 +196,22 @@ pointer and the left one scrolls, so you can do both together. To make both
 move the pointer instead, set `LEFT_TP_SCROLLS_ON_MOUSE` to 0 in
 `boards/shields/nipboard/nipboard_left.overlay`. On the Scroll layer both still
 scroll. This hasn't been tried on a real board.
+
+### Slow pointer
+
+While you hold P or / for Mouse_Auto, also hold G for the Precise layer: the
+pointer then moves at a third of its speed, for small, exact moves. Clicks work
+as on Mouse_Auto. A TrackPoint that is scrolling keeps scrolling at its usual
+speed.
+
+- **Speed:** change `PRECISE_DIVISOR` in
+  `boards/shields/nipboard/nipboard_left.overlay` (2 is half speed, 4 a
+  quarter).
+- **To turn it off:** set `PRECISE_POINTER` to 0 near the top of
+  `boards/shields/nipboard/nipboard.keymap`. G is then plain G on Mouse_Auto.
+
+This hasn't been tried on a real board. The keymap tests check that holding G
+types nothing and that clicks still work, but they can't move a TrackPoint.
 
 ### Sensitivity
 
@@ -233,6 +250,17 @@ every start and ignores the value saved with the keys.
   nice!view. The left half also reports the right half's level, but only to
   the computer, over Bluetooth. Many computers show just one level (the left
   half's) unless you install a separate tool.
+- **Sleep:** each half sleeps after 30 minutes without use, to save its battery.
+  It never sleeps on USB power. Any key wakes it, and so does pressing the 5-way
+  switch or the encoder. Moving the TrackPoint or turning the encoder doesn't.
+  - Each half has its own timer, so press a key on each to wake both. The
+    computer only hears the right half once the left half is awake.
+  - Waking is a restart: Bluetooth takes a moment to reconnect, and the key you
+    woke it with may not be typed.
+  - If a half never sleeps, its TrackPoint may be drifting, because any movement
+    restarts the timer.
+  - To change the time, edit `CONFIG_ZMK_IDLE_SLEEP_TIMEOUT` in
+    `config/nipboard.conf`.
 - Reset button: between RST and GND.
 
 ## Keymap
@@ -247,7 +275,8 @@ single key next to the thumbs is the encoder press, and a red key is the one
 you hold to reach that layer.
 
 Layers (same as the do52): Base, Game, Game Mouse, Nav, Number, Symbol,
-Media, Function, Configuration, Mouse_Auto, Scroll.
+Media, Function, Configuration, Mouse_Auto, Scroll, and Precise (new: see
+[Slow pointer](#slow-pointer)).
 
 Thumbs (base layer):
 
@@ -269,6 +298,12 @@ Thumbs (base layer):
     repeating. To repeat one, tap it, then press it again within 0.25 s and hold.
 - Left 5-way: arrows, press = Print Screen. Right 5-way: Home / Page Down /
   Insert / Page Up / End (same as the do52 DPADs).
+- Window snapping: while you hold Backspace or Tab (Nav), both 5-way switches
+  send Win + arrow: left and right snap the window to that side, up maximises,
+  down restores or minimises, and a press is Win + Tab (task view). Hold
+  Backspace with the right thumb to use the left switch, or Tab with the left
+  thumb for the right one. These are Windows shortcuts. To turn it off, set
+  `NAV_FIVEWAY_SNAPS` to 0 near the top of the keymap.
 - Game layers: on the Media layer, the left outer pinky column switches them.
   The home-row key turns Game Mouse on or off, the bottom key does the same for
   Game, and the top key goes back to Base. From Base, hold Delete for Media.

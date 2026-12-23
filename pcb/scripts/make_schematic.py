@@ -27,7 +27,7 @@ NANO = ["D1", "D0", "GND", "GND", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"
 NET = {"D0": "COL0", "D4": "COL1", "D5": "COL2", "D9": "COL3", "D14": "COL4", "D18": "COL5",
        "D19": "ROW0", "D20": "ROW1", "D21": "ROW2", "D15": "FIVEWAY_COM", "D16": "THUMB_OUTER", "D10": "THUMB_INNER",
        "D1": "DISP_CS", "D2": "DISP_SDA", "D3": "DISP_SCL", "D6": "TP_DATA", "D7": "TP_CLK", "D8": "TP_RESET",
-       "RST": "RESET", "VCC": "VCC", "GND": "GND", "RAW": None}
+       "RST": "RESET", "VCC": "VCC", "GND": "GND", "RAW": "RAW"}
 # The controller's holes: A1-A12 is the row with D1 to D9 on the left half, B1-B12
 # the row with RAW to D10. On the right half the two rows change places.
 HOLES = [f"{r}{i + 1}" for r in "AB" for i in range(12)]
@@ -38,13 +38,14 @@ def jumpers():
     """(side, pin 1 net, pin 2 net) of every jumper: L ones closed on the left half, R ones on the right.
 
     Ground comes only from row 3. The controller's other GND pins stay
-    unconnected, so that closing the wrong face can't tie VCC to ground.
+    unconnected, so that closing the wrong face can't tie VCC to ground. RAW has
+    a jumper too: the battery reaches it through the power switch.
     """
     out = []
     for i in range(12):
         for a, side in (("A", "L"), ("B", "L"), ("A", "R"), ("B", "R")):
             name = NANO[i + 12 * ((a == "B") != (side == "R"))]
-            if name != "RAW" and not (name == "GND" and i != 2):
+            if not (name == "GND" and i != 2):
                 out.append((side, f"HOLE_{a}{i + 1}", NET[name]))
     for i in (0, 1, 3, 4):
         out += [("L", f"VIEW_{i + 1}", VIEW[i]), ("R", f"VIEW_{i + 1}", VIEW[4 - i])]
@@ -70,7 +71,11 @@ CONNECTORS = [
      [("DATA", "TP_DATA"), ("VCC", "VCC"), ("CLK", "TP_CLK"), ("RESET", "TP_RESET"), ("GND", "GND"), ("MP", "GND")]),
     ("J5", "FiveWay", "5-way switch", HDR.format("2x03"),
      [("COM", "FIVEWAY_COM")] + [(d, "FW_" + d) for d in ("LEFT", "DOWN", "PRESS", "UP", "RIGHT")]),
-    ("J6", "ResetButton", "Reset button", WIRES.format(2), [("RST", "RESET"), ("GND", "GND")]),
+    # On the board's edges, facing the case wall. None: not connected. The battery's lead keeps
+    # its in-line JST PH plug and is soldered to J6: a PH socket on the board has no room underneath.
+    ("S1", "PowerSwitch", "PCM12SMTR", "nipboard:PCM12_Reversible", [("BAT", "BAT_PLUS"), ("COM", "RAW")]),
+    ("S2", "ResetButton", "EVQ-P7C01P", "nipboard:EVQP7C_Reversible", [("RST", "RESET"), ("GND", "GND")]),
+    ("J6", "Battery", "Battery lead", WIRES.format(2), [("+", "BAT_PLUS"), ("-", "GND")]),
 ]
 
 
@@ -181,7 +186,7 @@ class Sheet:
     def write(self):
         libs = " ".join(symbol_text(s, "nipboard:") for s in SYMBOLS)
         return (f'(kicad_sch (version 20250114) (generator "make_schematic") (generator_version "9.0") (uuid "{self.root}") (paper "A2")\n'
-                f'(title_block (title "nipboard, both halves") (rev "draft 2") (comment 1 "Made by pcb/scripts/make_schematic.py"))\n'
+                f'(title_block (title "nipboard, both halves") (rev "4") (comment 1 "Made by pcb/scripts/make_schematic.py"))\n'
                 f'(lib_symbols {libs})\n' + "\n".join(self.items)
                 + '\n(sheet_instances (path "/" (page "1"))) (embedded_fonts no))\n')
 
@@ -197,7 +202,7 @@ def draw():
     for c in range(6):
         for r, letter in enumerate(KEYS[c].split(",")):
             x, y, i = grid(38.1 + 63.5 * c), grid(27.94 + 17.78 * r), 3 * c + r + 1
-            sw = s.part(f"SW{i}", "KeySwitch", letter, x, y, SW if c and i != 10 else SW + "_Outer", Key=f"c{c}r{2 - r}")
+            sw = s.part(f"SW{i}", "KeySwitch", letter, x, y, SW if c else SW + "_Outer", Key=f"c{c}r{2 - r}")
             di = s.part(f"D{i}", "Diode", "1N4148W", grid(x + 12.7), y, DI)
             s.label(f"COL{c}", sw["1"], True)
             s.wire(sw["2"], di["2"])
@@ -220,7 +225,8 @@ def draw():
     for i, (ref, name, value, fp, pins) in enumerate(CONNECTORS):
         j = s.part(ref, name, value, grid(246.38 + 63.5 * (i % 2)), grid(109.22 + 35.56 * (i // 2)), fp)
         for k, (_, net) in enumerate(pins):
-            s.label(net, j["MP" if pins[k][0] == "MP" else str(k + 1)], True)
+            at = j["MP" if pins[k][0] == "MP" else str(k + 1)]
+            s.no_connect(at) if net is None else s.label(net, at, True)
     s.note("TrackPoint pull-ups: fit only if the module has none", 116.84, 152.4)
     for i, net in enumerate(("TP_CLK", "TP_DATA")):
         q = s.part(f"R{i + 1}", "Resistor", "4.7k", grid(144.78), grid(165.1 + 12.7 * i), "nipboard:R_0805_Reversible", dnp=True)
@@ -252,8 +258,10 @@ def pad(num, x, y, size, drill, kind="thru_hole", shape="circle"):
 
 
 def smd(num, x, y, w, h, face, ratio=0.15):
-    return (f'(pad "{num}" smd roundrect (at {n(x)} {n(y)}) (size {n(w)} {n(h)}) (layers "{face}.Cu" "{face}.Mask" "{face}.Paste") '
-            f'(roundrect_rratio {ratio}))')
+    """A flat pad. ratio 0: a plain rectangle."""
+    shape = f"roundrect (at {n(x)} {n(y)})" if ratio else f"rect (at {n(x)} {n(y)})"
+    return (f'(pad "{num}" smd {shape} (size {n(w)} {n(h)}) (layers "{face}.Cu" "{face}.Mask" "{face}.Paste")'
+            + (f' (roundrect_rratio {ratio}))' if ratio else ')'))
 
 
 def link(num, x, y):
@@ -280,13 +288,13 @@ def wire_pads(count):
                      "\n".join(pads + [fp_box(1.27 * count, 2.1, f + ".CrtYd", 0.05, 0, 0.2) for f in "FB"]), -3, "smd")
 
 
-def plug(pitch, pad_w, pad_h, pad_y, mp_x, mp_y, mp_w, mp_h, name, part):
+def plug(pitch, pad_w, pad_h, pad_y, mp_x, mp_y, mp_w, mp_h, name, part, count=5):
     """A side-entry JST connector that can be soldered to either face. Looking at
     the face it is on, with the cable side towards you, pin 1 is on the left. So
     the pins on B.Cu run the other way and no jumpers are needed."""
     pads = []
     for face, s in (("F", 1), ("B", -1)):
-        pads += [smd(k + 1, s * pitch * (k - 2), pad_y, pad_w, pad_h, face) for k in range(5)]
+        pads += [smd(k + 1, s * pitch * (k - (count - 1) / 2), pad_y, pad_w, pad_h, face) for k in range(count)]
         pads += [smd("MP", m * mp_x, mp_y, mp_w, mp_h, face) for m in (-1, 1)]
     top, low = pad_y - pad_h / 2 - 0.25, mp_y + mp_h / 2 + 0.25
     box_ = [fp_box(mp_x + mp_w / 2 + 0.25, (low - top) / 2, f + ".CrtYd", 0.05, 0, (low + top) / 2) for f in "FB"]
@@ -299,7 +307,7 @@ def socket(outer=False):
     Hole and pad positions from Kailh's drawing KHA-PG1350-005EN and the owner's
     keyswitch library (SW_Hotswap_Kailh_Choc_V1V2), plus the mirror image. The
     mirrored hole for contact 2 cuts into contact 1's pad, so that corner goes.
-    outer=True takes 0.6 mm off one pad, for column 0 (case wall) and SW10 (rear notch)."""
+    outer=True takes 0.65 mm off one pad, for column 0, which is next to the case wall."""
     hole = lambda x, y, d: pad("", x, y, d, d, "np_thru_hole")
     body = [hole(0, 0, 5.05), hole(0, 5.9, 3.05)] + [hole(s * 5, 3.8, 3.05) for s in (-1, 1)] + [hole(s * 5, -5.15, 1.6) for s in (-1, 1)]
     r = 1.525 + 0.27
@@ -314,11 +322,41 @@ def socket(outer=False):
         body.append(f'(pad "1" smd custom (at {n(s * ax)} {n(ay)}) (size 1 1) (layers "{face}.Cu" "{face}.Mask" "{face}.Paste") '
                     '(options (clearance outline) (anchor circle)) (primitives (gr_poly (pts '
                     + " ".join(f"(xy {n(s * (x - ax))} {n(y - ay)})" for x, y in pts) + ') (width 0) (fill yes))))')
-        cut = 0.6 if outer and face == "B" else 0
+        cut = 0.65 if outer and face == "B" else 0
         body.append(smd(2, -s * (8.5 - cut / 2), 3.8, 2.6 - cut, 2.6, face, 0.1))
         body += [fp_box(4.8, 3.5, face + ".Fab", 0.1, -s * 2.65, 4.85),     # the socket
                  fp_box(6.75, 3.6, face + ".CrtYd", 0.05, -s * 2.5, 4.8)]
     return footprint("Choc_V2_Hotswap" + "_Outer" * outer, "Kailh Choc V2 (PG1353) in a CPG135001S30 hot-swap socket, on either face", "\n".join(body), -3.5, "smd")
+
+
+def slide_switch():
+    """C&K PCM12SMTR, a right-angle slide switch, on either face. Pads from KiCad's
+    SW_SPDT_PCM12, plus the mirror image on B.Cu. The handle points to +y, past the
+    board's edge. Pad 2 is the common; the switch joins it to 1 or to the third
+    terminal, which is only soldered down: it is unnumbered, like the mounting pads,
+    so that its pads on the two faces aren't one net to be joined."""
+    body = [pad("", s * 1.5, 0.33, 0.9, 0.9, "np_thru_hole") for s in (-1, 1)]
+    for face, s in (("F", 1), ("B", -1)):
+        body += [smd(num, s * x, -1.43, 0.7, 1.5, face, 0) for num, x in (("1", -2.25), ("2", 0.75), ("", 2.25))]
+        # the two in front are 0.1 mm shorter than KiCad's, to stay clear of the board's edge
+        body += [smd("", m * 3.65, y, 1.0, h, face, 0) for m in (-1, 1) for y, h in ((-0.78, 0.8), (1.38, 0.7))]
+        body += [fp_box(3.35, 1.3, face + ".Fab", 0.1, 0, 0.3), fp_box(0.65, 0.78, face + ".Fab", 0.1, s * -0.75, 2.38),
+                 fp_box(4.42, 2.95, face + ".CrtYd", 0.05, 0, 0.47)]
+    return footprint("PCM12_Reversible", "C&K PCM12SMTR right-angle slide switch, on either face. Handle towards +y",
+                     "\n".join(body), -3.5, "smd")
+
+
+def side_button():
+    """Panasonic EVQ-P7C01P, a side-push tactile switch, on either face. Pads and
+    locating holes from KiCad's SW_SPST_EVQP7C, which is the same both ways round.
+    The plunger points to +y, past the board's edge."""
+    body = [pad("", 0, s * 0.9, 0.7, 0.7, "np_thru_hole") for s in (-1, 1)]
+    for face in "FB":
+        body += [smd(num, x, y, 1.4, 1.05, face, 0.25) for num, y in (("1", -0.72), ("2", 0.72)) for x in (-1.8, 1.8)]
+        body += [fp_box(1.75, 1.45, face + ".Fab", 0.1), fp_box(0.85, 0.325, face + ".Fab", 0.1, 0, 1.775),
+                 fp_box(2.75, 2.025, face + ".CrtYd", 0.05, 0, 0.325)]
+    return footprint("EVQP7C_Reversible", "Panasonic EVQ-P7C01P side-push switch, on either face. Plunger towards +y",
+                     "\n".join(body), -2.5, "smd")
 
 
 def holes(rows, count):
@@ -351,6 +389,8 @@ FOOTPRINTS = {
     "Jumper": footprint("Jumper", "Solder jumper, open. Pad 1 goes to the hole, pad 2 to the signal",
                         "\n".join([smd(1, -0.6, 0, 0.9, 1.3, "F"), smd(2, 0.6, 0, 0.9, 1.3, "F"), fp_box(1.15, 0.75, "F.CrtYd", 0.05)]).replace(' "F.Paste"', ""), -1.5, "smd exclude_from_pos_files exclude_from_bom"),
     "JST_Reversible_1x05": plug(*PLUGS[PLUG_TYPE]),
+    "PCM12_Reversible": slide_switch(),
+    "EVQP7C_Reversible": side_button(),
     "Holes_MiddlePads": footprint("Holes_MiddlePads", "3 holes, 2 mm apart, for the wires to the nice!nano's middle pads",
                                   "\n".join([pad(str(i + 1), 0, 2 * (i - 1), 1.4, 0.8, shape="circle" if i else "rect") for i in range(3)] + [fp_box(1, 3, "F.CrtYd", 0.05)]), -4),
     "NiceNano_Sockets": footprint(

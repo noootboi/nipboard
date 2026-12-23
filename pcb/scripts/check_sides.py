@@ -15,12 +15,16 @@ Needs KiCad's Python, and the internet for ZMK's pin names (like check_netlist).
 whether the check noticed.
 """
 import argparse
+import concurrent.futures
 import json
 import math
+import os
 import pathlib
 import re
+import subprocess
 import sys
 
+import numpy as np
 import pcbnew
 
 PCB = pathlib.Path(__file__).resolve().parent.parent
@@ -36,7 +40,9 @@ SIDES = {"left": dict(under=pcbnew.B_Cu, silk=pcbnew.B_SilkS, mine="JL", other="
 VIEW = ["SDA", "SCL", "VCC", "GND", "CS"]
 J1 = {"1": "101", "2": "102", "3": "107"}
 J5 = {"1": "COM", "2": "LEFT", "3": "DOWN", "4": "PRESS", "5": "UP", "6": "RIGHT"}
-J6 = {"1": "RST", "2": "GND"}
+S1 = {"1": "BAT", "2": "COM"}      # pad 3 is the switch's unused throw
+S2 = {"1": "RST", "2": "GND"}
+J6 = {"1": "+", "2": "-"}             # the battery lead
 J3 = ["A", "C", "B", "PUSH", "PUSH_GND"]
 J4 = ["DATA", "VCC", "CLK", "RESET", "GND"]
 HOLES = [((0, -5.9), 3.0), ((-5, -3.8), 3.0), ((5, 5.15), 1.55), ((0, 0), 5.0)]    # in the switch's own axes
@@ -81,6 +87,32 @@ class Union:
         return u
 
 
+class Pour:
+    """One patch of a pour. Its outline can have thousands of corners, so first look which of its
+    edges come near the other shape: with none, one point tells inside from outside."""
+
+    def __init__(self, polygon):
+        self.p = polygon
+        rings = [polygon.Outline(0)] + [polygon.Hole(0, h) for h in range(polygon.HoleCount(0))]
+        ends = []
+        for r in rings:
+            q = np.array([(r.CPoint(i).x, r.CPoint(i).y) for i in range(r.PointCount())], float)
+            ends.append(np.hstack([q, np.roll(q, -1, 0)]))
+        e = np.vstack(ends)
+        self.x0, self.x1 = np.minimum(e[:, 0], e[:, 2]), np.maximum(e[:, 0], e[:, 2])
+        self.y0, self.y1 = np.minimum(e[:, 1], e[:, 3]), np.maximum(e[:, 1], e[:, 3])
+
+    def BBox(self):
+        return self.p.BBox()
+
+    def Collide(self, other, clearance):
+        polygon = isinstance(other, Pour)
+        b = other.BBox()
+        if not ((self.x1 >= b.GetLeft()) & (self.x0 <= b.GetRight()) & (self.y1 >= b.GetTop()) & (self.y0 <= b.GetBottom())).any():
+            return self.p.Contains(b.GetPosition())
+        return self.p.Collide(other.p if polygon else other, clearance)
+
+
 class Copper:
     """Which pads, tracks, vias and zones touch, by shape overlap on each layer."""
 
@@ -108,7 +140,7 @@ class Copper:
             for l in layers:
                 if z.IsOnLayer(l) and z.GetFilledPolysList(l).OutlineCount():
                     for k in range(z.GetFilledPolysList(l).OutlineCount()):     # each island of a pour on its own
-                        new(("zone", z.m_Uuid.AsString(), l, k), lambda _, z=z, l=l, k=k: z.GetFilledPolysList(l).UnitSet(k), [l], True)
+                        new(("zone", z.m_Uuid.AsString(), l, k), lambda _, z=z, l=l, k=k: Pour(z.GetFilledPolysList(l).UnitSet(k)), [l], True)
         for its in items.values():
             its.sort(key=lambda i: i[0])
             for i, a in enumerate(its):
@@ -148,11 +180,11 @@ def local(side, key, rot, lx, ly):
     return page(side, key["x"] + lx * c - ly * s, key["y"] + lx * s + ly * c)
 
 
-def jst_order(pads, side):
+def jst_order(pads, side, count=5):
     """Signal pads of a side-entry JST header, left to right as seen from its own face with the cable opening towards you."""
     sig = [p for p in pads if p.GetNumber().isdigit()]
     mp = [p for p in pads if not p.GetNumber().isdigit()]
-    if len(sig) != 5 or not mp:
+    if len(sig) != count or not mp:
         return None
     view = lambda p: (-at(p)[0], at(p)[1]) if side == "left" else at(p)       # B.Cu is seen from behind
     mean = lambda ps: [sum(view(p)[i] for p in ps) / len(ps) for i in (0, 1)]
@@ -214,7 +246,7 @@ def half(board, cu, side, data, put):
                 put(f"{side} {ref} ({name}): no socket pad on the underside at ({p[0]:.2f}, {p[1]:.2f}) for contact {i + 1}")
     # diodes, resistors, wire pads: the underside pads, by number
     for ref, names in [(f"D{i}", {"1": "K", "2": "A"}) for i in range(1, 24)] + [(r, {"1": "1", "2": "2"}) for r in ("R1", "R2")] \
-            + [("J1", J1), ("J5", J5), ("J6", J6)]:
+            + [("J1", J1), ("J5", J5), ("J6", J6), ("S1", S1), ("S2", S2)]:
         f = fp(ref)
         pads = by_number(f, L) if f else {}
         for num, name in names.items():
@@ -222,11 +254,11 @@ def half(board, cu, side, data, put):
                 tok[(ref, name)] = cu.of(pads[num])
             else:
                 put(f"{side} {ref}: no pad {num} on the underside layer")
-    for ref, names in (("J3", J3), ("J4", J4)):         # JST headers: the order is whatever the pads' places say
+    for ref, names in (("J3", J3), ("J4", J4)):     # JST headers: the order is whatever the pads' places say
         f = fp(ref)
-        order = jst_order(pads_on(f, L), side) if f else None
+        order = jst_order(pads_on(f, L), side, len(names)) if f else None
         if not order:
-            put(f"{side} {ref}: can't find its 5 signal pads and mounting pads on the underside layer")
+            put(f"{side} {ref}: can't find its {len(names)} signal pads and mounting pads on the underside layer")
             continue
         for p, name in zip(order, names):
             tok[(ref, name)] = cu.of(p)
@@ -241,7 +273,7 @@ def labels(board, side, put):
         pads = by_number(f, SIDES[side]["under"]) if f else {}
         for num, word in names.items():
             if num in pads and not any(
-                    re.search(rf"(?<![A-Za-z0-9]){word}(?![A-Za-z0-9])", t, re.I) and near(c, at(pads[num])) <= 8
+                    re.search(rf"(?<![A-Za-z0-9]){re.escape(word)}(?![A-Za-z0-9])", t, re.I) and near(c, at(pads[num])) <= 8
                     and min(pads, key=lambda n: near(c, at(pads[n]))) == num for t, c in tx):
                 put(f"{side} {ref} pad {num}: no label {word!r} on the silkscreen nearer to it than to the other pads")
 
@@ -419,6 +451,7 @@ def break_delete(board, ctx):
     for t in board.GetTracks():
         if t.GetClass() == "PCB_TRACK" and any(p.GetBoundingBox().Contains(t.GetStart()) or p.GetBoundingBox().Contains(t.GetEnd()) for p in pads):
             board.Remove(t)
+            ctx["removed"] = t          # KiCad breaks if Python frees it while the board is in use
             return
     raise Skip("no track on a key")
 
@@ -461,35 +494,51 @@ BREAKS = [("JL pad 2 tied to a neighbouring signal", break_tie), ("a JL moved to
           ("D1 reversed on B.Cu", break_diode)]
 
 
+def one_break(path, ctx, number, base):
+    """Break a fresh copy of the board in one way. Prints what the check says; returns 1 if nothing."""
+    name, brk = BREAKS[number]
+    b = load(path)
+    try:
+        brk(b, ctx)
+    except Skip as e:
+        print(f"  SKIPPED  {name}: {e}")
+        return 0
+    bad, _ = analyse(b, ctx)
+    new, gone = [m for m in bad if m not in base], [m for m in base if m not in bad]
+    if new or gone:
+        print(f"  noticed  {name}: {len(new)} new problems, {len(gone)} gone, e.g. {(new or gone)[0]}")
+        return 0
+    print(f"  MISSED   {name}")
+    return 1
+
+
 def self_test(path, ctx):
+    """Every fault in a process of its own, a few at a time."""
     base, _ = analyse(load(path), ctx)
-    print(f"unbroken board: {len(base)} problems")
-    missed = 0
-    for name, brk in BREAKS:
-        b = load(path)
-        try:
-            brk(b, ctx)
-        except Skip as e:
-            print(f"  SKIPPED  {name}: {e}")
-            continue
-        bad, _ = analyse(b, ctx)
-        new, gone = [m for m in bad if m not in base], [m for m in base if m not in bad]
-        if new or gone:
-            print(f"  noticed  {name}: {len(new)} new problems, {len(gone)} gone, e.g. {(new or gone)[0]}")
-        else:
-            print(f"  MISSED   {name}")
-            missed += 1
-    return missed
+    print(f"unbroken board: {len(base)} problems", flush=True)
+
+    def run(number):
+        r = subprocess.run([sys.executable, __file__, str(path), "--break", str(number)], input=json.dumps(base), capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        told = [line for line in r.stdout.splitlines() if line.startswith("  ")]
+        print("\n".join(told) or f"  CRASHED  {BREAKS[number][0]}: {r.stderr[-300:]}", flush=True)
+        return r.returncode != 0 or not told
+
+    with concurrent.futures.ThreadPoolExecutor(5) as pool:
+        return sum(pool.map(run, range(len(BREAKS))))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("board", nargs="?", default=str(PCB / "board" / "nipboard.kicad_pcb"))
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--break", type=int, dest="number", help=argparse.SUPPRESS)       # used by --self-test
     a = ap.parse_args()
     pins = cw.Pins(cw.zmk_pin_file(None, cw.zmk_version()))
     ctx = {"data": {s: json.loads((PCB / f"positions_{s}.json").read_text(encoding="utf-8")) for s in SIDES},
            "fw": {s: cw.trace(s, pins)[0] for s in SIDES}}
+    if a.number is not None:
+        raise SystemExit(one_break(a.board, ctx, a.number, json.load(sys.stdin)))
     if a.self_test:
         raise SystemExit(bool(self_test(a.board, ctx)))
     bad, summary = analyse(load(a.board), ctx)

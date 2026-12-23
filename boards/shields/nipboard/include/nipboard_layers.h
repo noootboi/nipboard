@@ -16,3 +16,4 @@
 #define CONFIG    8
 #define MOUSE     9
 #define SCROLL_TP 10
+#define PRECISE   11  // slow pointer, held from the Mouse_Auto layer (not on the do52)
