@@ -5,7 +5,7 @@
 Default board: pcb/board/nipboard.kicad_pcb. Needs KiCad's Python (pcbnew). Reads pcb/positions_left.json,
 pcb/positions_right.json and, if it exists, pcb/space_below.json. All geometry is compared in page
 coordinates (mm, y down): left half (x, y) -> (30 + x, 90 - y), right half (x, y) -> (30 - x, 90 - y).
-Importing this module needs no pcbnew; the names at the top are used by make_board.py.
+Importing this module needs no pcbnew; make_board.py uses EDGE from it.
 """
 import json
 import math
@@ -14,10 +14,8 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-GAP_TO_CASE = 0.4        # between the board's edge and the case wall (what make_board draws)
-EDGE = 0.3               # copper to any board edge
-STEM_HOLE = 3.5          # radius of the hole round the TrackPoint stem (what make_board draws)
-ENCODER_GAP, CLIP_GAP = 0.6, 0.5
+EDGE = 0.3               # copper to any board edge. JLCPCB needs 0.2. Tracks keep 0.3 and pours 0.35 (nipboard.kicad_dru)
+CLIP_GAP = 0.5           # copper to the 5-way base's clips
 CONNECTOR_HEIGHT = 2.95  # J3 and J4 below the board: JST SM05B-SRSS-TB
 # Choc V2, in the switch's own axes (y up): name, x, y, smallest hole, largest hole.
 SWITCH = [("post", 0, 0, 4.9, 5.1), ("pin1", 0, -5.9, 3.0, 99), ("pin2", -5, -3.8, 3.0, 99), ("leg", 5, 5.15, 1.55, 99)]
@@ -25,11 +23,11 @@ SWITCH = [("post", 0, 0, 4.9, 5.1), ("pin1", 0, -5.9, 3.0, 99), ("pin2", -5, -3.
 SOCKET_BODY = [(-9.1, -4.7), (-7.6, -4.7), (-7.6, -6), (-2.5, -6), (-2.5, -8.3), (2.3, -8.3), (2.3, -6.9), (4.1, -6.9),
                (4.1, -4.9), (2.3, -4.9), (2.3, -3.6), (-2.8, -3.6), (-2.8, -1.3), (-7.6, -1.3), (-7.6, -2.7), (-9.1, -2.7)]
 # Checks (mm).
-MIN_CASE, MIN_COPPER_EDGE, MIN_HOLE_EDGE, MIN_ENCODER, MIN_STEM, MIN_BELOW, TOL = 0.35, 0.3, 0.5, 0.5, 3.0, 0.3, 0.1
+MIN_CASE, MIN_COPPER_EDGE, MIN_HOLE_EDGE, MIN_ENCODER, MIN_STEM, MIN_BELOW, TOL = 0.5, EDGE, 0.5, 0.5, 3.0, 0.3, 0.1
 PCB_BOTTOM = -1.2
-# Height below the board by reference.
-HEIGHTS = [(r"SW\d+$", 1.95), (r"D\d+$", 1.35), (r"R\d+$", 0.65), (r"J[LR]\d*$", 0.4), (r"J[34]$", CONNECTOR_HEIGHT),
-           (r"S1$", 1.6), (r"S2$", 1.35)]     # power switch, reset button
+# Height below the board by reference. S1 and S2 reach into the case's wall, where this check's
+# 1 mm grid is too coarse: check_case.py measures them, and everything else, against the case itself.
+HEIGHTS = [(r"SW\d+$", 1.95), (r"D\d+$", 1.35), (r"R\d+$", 0.65), (r"J[LR]\d*$", 0.4), (r"J[34]$", CONNECTOR_HEIGHT)]
 FAR = 5.0                # distances are only measured up to this
 
 
@@ -53,12 +51,6 @@ def inside(p, poly):
 
 def box_distance(p, b):
     return math.hypot(max(b[0] - p[0], 0, p[0] - b[2]), max(b[1] - p[1], 0, p[1] - b[3]))
-
-
-def screws(d):
-    """Centres of the plate's five 2.8 mm screw holes."""
-    return [[sum(p[i] for p in o["points"]) / len(o["points"]) for i in (0, 1)]
-            for o in d["plate_openings"] if 6.0 < o["area"] < 6.3 and len(o["points"]) > 8]
 
 
 # ---- plain geometry on lists of (x, y) ----

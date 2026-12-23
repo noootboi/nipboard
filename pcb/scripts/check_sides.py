@@ -15,12 +15,16 @@ Needs KiCad's Python, and the internet for ZMK's pin names (like check_netlist).
 whether the check noticed.
 """
 import argparse
+import concurrent.futures
 import json
 import math
+import os
 import pathlib
 import re
+import subprocess
 import sys
 
+import numpy as np
 import pcbnew
 
 PCB = pathlib.Path(__file__).resolve().parent.parent
@@ -83,6 +87,32 @@ class Union:
         return u
 
 
+class Pour:
+    """One patch of a pour. Its outline can have thousands of corners, so first look which of its
+    edges come near the other shape: with none, one point tells inside from outside."""
+
+    def __init__(self, polygon):
+        self.p = polygon
+        rings = [polygon.Outline(0)] + [polygon.Hole(0, h) for h in range(polygon.HoleCount(0))]
+        ends = []
+        for r in rings:
+            q = np.array([(r.CPoint(i).x, r.CPoint(i).y) for i in range(r.PointCount())], float)
+            ends.append(np.hstack([q, np.roll(q, -1, 0)]))
+        e = np.vstack(ends)
+        self.x0, self.x1 = np.minimum(e[:, 0], e[:, 2]), np.maximum(e[:, 0], e[:, 2])
+        self.y0, self.y1 = np.minimum(e[:, 1], e[:, 3]), np.maximum(e[:, 1], e[:, 3])
+
+    def BBox(self):
+        return self.p.BBox()
+
+    def Collide(self, other, clearance):
+        polygon = isinstance(other, Pour)
+        b = other.BBox()
+        if not ((self.x1 >= b.GetLeft()) & (self.x0 <= b.GetRight()) & (self.y1 >= b.GetTop()) & (self.y0 <= b.GetBottom())).any():
+            return self.p.Contains(b.GetPosition())
+        return self.p.Collide(other.p if polygon else other, clearance)
+
+
 class Copper:
     """Which pads, tracks, vias and zones touch, by shape overlap on each layer."""
 
@@ -110,7 +140,7 @@ class Copper:
             for l in layers:
                 if z.IsOnLayer(l) and z.GetFilledPolysList(l).OutlineCount():
                     for k in range(z.GetFilledPolysList(l).OutlineCount()):     # each island of a pour on its own
-                        new(("zone", z.m_Uuid.AsString(), l, k), lambda _, z=z, l=l, k=k: z.GetFilledPolysList(l).UnitSet(k), [l], True)
+                        new(("zone", z.m_Uuid.AsString(), l, k), lambda _, z=z, l=l, k=k: Pour(z.GetFilledPolysList(l).UnitSet(k)), [l], True)
         for its in items.values():
             its.sort(key=lambda i: i[0])
             for i, a in enumerate(its):
@@ -421,6 +451,7 @@ def break_delete(board, ctx):
     for t in board.GetTracks():
         if t.GetClass() == "PCB_TRACK" and any(p.GetBoundingBox().Contains(t.GetStart()) or p.GetBoundingBox().Contains(t.GetEnd()) for p in pads):
             board.Remove(t)
+            ctx["removed"] = t          # KiCad breaks if Python frees it while the board is in use
             return
     raise Skip("no track on a key")
 
@@ -463,35 +494,51 @@ BREAKS = [("JL pad 2 tied to a neighbouring signal", break_tie), ("a JL moved to
           ("D1 reversed on B.Cu", break_diode)]
 
 
+def one_break(path, ctx, number, base):
+    """Break a fresh copy of the board in one way. Prints what the check says; returns 1 if nothing."""
+    name, brk = BREAKS[number]
+    b = load(path)
+    try:
+        brk(b, ctx)
+    except Skip as e:
+        print(f"  SKIPPED  {name}: {e}")
+        return 0
+    bad, _ = analyse(b, ctx)
+    new, gone = [m for m in bad if m not in base], [m for m in base if m not in bad]
+    if new or gone:
+        print(f"  noticed  {name}: {len(new)} new problems, {len(gone)} gone, e.g. {(new or gone)[0]}")
+        return 0
+    print(f"  MISSED   {name}")
+    return 1
+
+
 def self_test(path, ctx):
+    """Every fault in a process of its own, a few at a time."""
     base, _ = analyse(load(path), ctx)
-    print(f"unbroken board: {len(base)} problems")
-    missed = 0
-    for name, brk in BREAKS:
-        b = load(path)
-        try:
-            brk(b, ctx)
-        except Skip as e:
-            print(f"  SKIPPED  {name}: {e}")
-            continue
-        bad, _ = analyse(b, ctx)
-        new, gone = [m for m in bad if m not in base], [m for m in base if m not in bad]
-        if new or gone:
-            print(f"  noticed  {name}: {len(new)} new problems, {len(gone)} gone, e.g. {(new or gone)[0]}")
-        else:
-            print(f"  MISSED   {name}")
-            missed += 1
-    return missed
+    print(f"unbroken board: {len(base)} problems", flush=True)
+
+    def run(number):
+        r = subprocess.run([sys.executable, __file__, str(path), "--break", str(number)], input=json.dumps(base), capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        told = [line for line in r.stdout.splitlines() if line.startswith("  ")]
+        print("\n".join(told) or f"  CRASHED  {BREAKS[number][0]}: {r.stderr[-300:]}", flush=True)
+        return r.returncode != 0 or not told
+
+    with concurrent.futures.ThreadPoolExecutor(5) as pool:
+        return sum(pool.map(run, range(len(BREAKS))))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("board", nargs="?", default=str(PCB / "board" / "nipboard.kicad_pcb"))
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--break", type=int, dest="number", help=argparse.SUPPRESS)       # used by --self-test
     a = ap.parse_args()
     pins = cw.Pins(cw.zmk_pin_file(None, cw.zmk_version()))
     ctx = {"data": {s: json.loads((PCB / f"positions_{s}.json").read_text(encoding="utf-8")) for s in SIDES},
            "fw": {s: cw.trace(s, pins)[0] for s in SIDES}}
+    if a.number is not None:
+        raise SystemExit(one_break(a.board, ctx, a.number, json.load(sys.stdin)))
     if a.self_test:
         raise SystemExit(bool(self_test(a.board, ctx)))
     bad, summary = analyse(load(a.board), ctx)

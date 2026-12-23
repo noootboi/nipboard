@@ -186,7 +186,7 @@ class Sheet:
     def write(self):
         libs = " ".join(symbol_text(s, "nipboard:") for s in SYMBOLS)
         return (f'(kicad_sch (version 20250114) (generator "make_schematic") (generator_version "9.0") (uuid "{self.root}") (paper "A2")\n'
-                f'(title_block (title "nipboard, both halves") (rev "3") (comment 1 "Made by pcb/scripts/make_schematic.py"))\n'
+                f'(title_block (title "nipboard, both halves") (rev "4") (comment 1 "Made by pcb/scripts/make_schematic.py"))\n'
                 f'(lib_symbols {libs})\n' + "\n".join(self.items)
                 + '\n(sheet_instances (path "/" (page "1"))) (embedded_fonts no))\n')
 
@@ -202,7 +202,7 @@ def draw():
     for c in range(6):
         for r, letter in enumerate(KEYS[c].split(",")):
             x, y, i = grid(38.1 + 63.5 * c), grid(27.94 + 17.78 * r), 3 * c + r + 1
-            sw = s.part(f"SW{i}", "KeySwitch", letter, x, y, SW if c and i != 10 else SW + "_Outer", Key=f"c{c}r{2 - r}")
+            sw = s.part(f"SW{i}", "KeySwitch", letter, x, y, SW if c else SW + "_Outer", Key=f"c{c}r{2 - r}")
             di = s.part(f"D{i}", "Diode", "1N4148W", grid(x + 12.7), y, DI)
             s.label(f"COL{c}", sw["1"], True)
             s.wire(sw["2"], di["2"])
@@ -307,7 +307,7 @@ def socket(outer=False):
     Hole and pad positions from Kailh's drawing KHA-PG1350-005EN and the owner's
     keyswitch library (SW_Hotswap_Kailh_Choc_V1V2), plus the mirror image. The
     mirrored hole for contact 2 cuts into contact 1's pad, so that corner goes.
-    outer=True takes 0.6 mm off one pad, for column 0 (case wall) and SW10 (rear notch)."""
+    outer=True takes 0.65 mm off one pad, for column 0, which is next to the case wall."""
     hole = lambda x, y, d: pad("", x, y, d, d, "np_thru_hole")
     body = [hole(0, 0, 5.05), hole(0, 5.9, 3.05)] + [hole(s * 5, 3.8, 3.05) for s in (-1, 1)] + [hole(s * 5, -5.15, 1.6) for s in (-1, 1)]
     r = 1.525 + 0.27
@@ -322,7 +322,7 @@ def socket(outer=False):
         body.append(f'(pad "1" smd custom (at {n(s * ax)} {n(ay)}) (size 1 1) (layers "{face}.Cu" "{face}.Mask" "{face}.Paste") '
                     '(options (clearance outline) (anchor circle)) (primitives (gr_poly (pts '
                     + " ".join(f"(xy {n(s * (x - ax))} {n(y - ay)})" for x, y in pts) + ') (width 0) (fill yes))))')
-        cut = 0.6 if outer and face == "B" else 0
+        cut = 0.65 if outer and face == "B" else 0
         body.append(smd(2, -s * (8.5 - cut / 2), 3.8, 2.6 - cut, 2.6, face, 0.1))
         body += [fp_box(4.8, 3.5, face + ".Fab", 0.1, -s * 2.65, 4.85),     # the socket
                  fp_box(6.75, 3.6, face + ".CrtYd", 0.05, -s * 2.5, 4.8)]
@@ -338,7 +338,8 @@ def slide_switch():
     body = [pad("", s * 1.5, 0.33, 0.9, 0.9, "np_thru_hole") for s in (-1, 1)]
     for face, s in (("F", 1), ("B", -1)):
         body += [smd(num, s * x, -1.43, 0.7, 1.5, face, 0) for num, x in (("1", -2.25), ("2", 0.75), ("", 2.25))]
-        body += [smd("", m * 3.65, y, 1.0, 0.8, face, 0) for m in (-1, 1) for y in (-0.78, 1.43)]
+        # the two in front are 0.1 mm shorter than KiCad's, to stay clear of the board's edge
+        body += [smd("", m * 3.65, y, 1.0, h, face, 0) for m in (-1, 1) for y, h in ((-0.78, 0.8), (1.38, 0.7))]
         body += [fp_box(3.35, 1.3, face + ".Fab", 0.1, 0, 0.3), fp_box(0.65, 0.78, face + ".Fab", 0.1, s * -0.75, 2.38),
                  fp_box(4.42, 2.95, face + ".CrtYd", 0.05, 0, 0.47)]
     return footprint("PCM12_Reversible", "C&K PCM12SMTR right-angle slide switch, on either face. Handle towards +y",

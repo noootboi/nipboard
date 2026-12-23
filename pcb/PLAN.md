@@ -31,8 +31,8 @@ The rule is the same for both: **close every jumper on the side with the sockets
 1. Pick the side, and mark the top face so you can't mix them up.
 2. On the underside, solder the diodes (band on the side with the printed bar), the 20 sockets, J3, J4, the power switch S1 and the reset button S2 and, if the TrackPoint module has no pull-ups, R1 and R2. S1 and S2 go at the board's edges, with the handle and the plunger pointing out over the edge.
 3. Close the 26 jumpers on the underside. One of them takes the battery, through the power switch, to RAW.
-4. First test the controller by itself with a multimeter. RAW and B+ must be connected. With USB plugged in and no battery, RAW must not read 5 V. If either is wrong, stop: this board's battery wiring doesn't suit that controller. Then, before fitting it, test the board: VCC to GND, RAW to GND and RST to GND must all be open, and so must RAW to every display pin. The display's VCC pin must not reach GND either. Don't skip this: on the wrong face, nothing shorts the supply, but the nice!nano's ground lands on the wrong nets and RAW reaches the display.
-5. Put the nice!nano and nice!view sockets through the plate, lay the board against the plate, and solder the socket tails from below.
+4. First test the controller by itself with a multimeter. RAW and B+ must be connected. With USB plugged in and no battery, RAW must not read 5 V. If either is wrong, stop: this board's battery wiring doesn't suit that controller. Then, before fitting it, test the board: VCC to GND, RAW to GND and RST to GND must all be open, and so must RAW to every display pin, RAW to RST and RAW to pin 008 (D0, column 0). The battery's copper runs close to the solder jumpers of those last two. The display's VCC pin must not reach GND either. Don't skip this: on the wrong face, nothing shorts the supply, but the nice!nano's ground lands on the wrong nets and RAW reaches the display.
+5. Put the nice!nano and nice!view sockets through the plate, lay the board against the plate, and solder the socket tails from below. **Fit the encoder after that, from below:** its legs are wider than the opening in the board, so the board can't go on over it.
 6. Solder the wires for the middle pads (J1) and the 5-way switch (J5), and the battery lead to J6: red to +, black to −. Go by the names printed on the side you are working on. The battery lead keeps its JST PH plug pair, so the battery can still be unplugged; check the battery's polarity, which isn't the same from every seller.
 7. Push in the switches while holding the sockets from behind. **The inner thumb switch goes in turned round by 180°.**
 8. Cover the battery with insulating tape before closing the case.
@@ -57,16 +57,18 @@ The board lies flat against the underside of the plate. Heights are in the CAD m
 
 | Height (mm) | What is there |
 | --- | --- |
-| 0 to −1.2 | **The board** |
+| 0 to −1.2 | **The board** (down to −1.32 if it comes out 10 % thicker, which the maker allows) |
+| −1.4 | Top of the case's three left ledges and of the supports by S1 and S2, which the board can rest on |
 | −3.05 | Bottom of the hot-swap sockets (1.85 ± 0.1 mm, from Kailh's drawing) |
 | −3.5 | Top of the battery, under columns 0 to 3 |
 | −4.15 | Bottom of J3 and J4 |
 
 That leaves about 0.45 mm between the sockets and the battery, or 0.35 mm at the limits of Kailh's tolerance. A swollen battery or thick tape would use it up.
 
-- **Outline:** the case opening less 0.4 mm all round, 147.5 × 97.8 mm.
-- **EC11 cutout:** the encoder's body plus 0.6 mm all round, through the board. It clears the encoder on both halves.
-- **Other openings:** a 7 mm hole for the TrackPoint stem and three for the 5-way base clips. The plate no longer has screw holes, so neither does the board.
+- **Outline:** 146.4 × 96.0 mm, 19 straight lines joined by 19 true arcs. The corners are listed in `scripts/outline.py`.
+- **Gap to the case:** 0.53 mm at the walls the plate slides in, and 0.7 mm or more at the ledges that hold the plate up. The usual errors add up to 0.525 and 0.625 mm: 0.2 for cutting the board, 0.2 for the print, 0.125 for the board in the plate, and 0.1 for a ledge's place. If every error is at its worst at once and the switches also sit loose in the plate, the board could just touch a ledge.
+- **EC11 cutout:** a 13.2 mm square with round corners, 0.6 mm clear of the encoder's body.
+- **Other openings:** a 7 mm hole for the TrackPoint stem and three for the 5-way base's clips, with room for the clips to bend. The plate has no screw holes, so neither does the board.
 
 ## Positions, left half
 
@@ -100,19 +102,19 @@ The model counts rows from the bottom and the wiring counts from the top. The po
 | Hot-swap sockets | 20 | Kailh CPG135001S30 (Choc), for Choc V2 switches |
 | Diodes | 23 | 1N4148W, SOD-123 |
 | Connectors | 2 | JST SM05B-SRSS-TB |
-| Power switch | 1 | C&K PCM12SMTR, right-angle slide switch |
+| Power switch | 1 | C&K PCM12SMTR, right-angle slide switch, 0.3 A. DigiKey lists it as obsolete (December 2026), so look for old stock, or for a copy with the same pads and handle, and check its drawing first |
 | Reset button | 1 | Panasonic EVQ-P7C01P, side-push (LCSC C388883) |
 | Pull-ups | 0 or 2 | 4.7 kΩ, 0805, only if the TrackPoint module has none |
 | nice!nano sockets | 2 | 12-pin [Mill-Max 315-43-112-41-003000](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-112-41-003000/4455232), 2.41 mm tails. DigiKey lists it as discontinued, so find a supplier or substitute first. |
 | nice!view socket | 1 | 5-pin, in the plate's slot |
 
-The power switch (S1) and reset button (S2) are on the board, on its underside at the edge, worked through the case wall. The power switch is on the inner side, where the wall is 2 mm thin: its handle sits in a slot with a recess outside it. The reset button is on the back wall, pressed with a pin through a 1.6 mm hole. The case has a support under the board beside each: two posts for the power switch, as the encoder comes up 2 mm behind it, and a block behind the reset button that takes the push of the pin. The battery's lead is soldered to J6; a JST PH socket on the board has no room underneath. These case changes are in `cad/nipboard_left_pcb.FCStd` and `cad/nipboard_right_pcb.FCStd`.
+The power switch (S1) and reset button (S2) are on the board, on its underside at the edge, worked through the case wall. The power switch is on the inner side, where the wall is 2 mm thin: its handle sits in a slot with a recess outside it. The reset button is on the back wall, pressed with a pin through a 1.6 mm hole. The case has a support under the board beside each: two posts for the power switch, as the encoder comes up 2 mm behind it, and a block behind the reset button that takes the push of the pin. The battery's lead is soldered to J6; a JST PH socket on the board has no room underneath.
 
-**The case for this board is revision 3.** The plate is a friction fit, held by the print's tolerance and layer lines. Measure the battery before printing: the pocket is for a 755060 cell, with no room for swelling. The models are `cad/revision/nipboard_left_pcb_rev3.FCStd` and `nipboard_right_pcb_rev3.FCStd`, made by `cad/scripts/revise_pcb_case.py`, with STLs in `cad/revision/stl/`. The plates in `stl/` fit it. Don't print the older PCB case: there, the power switch's handle blocks the board on its way in. The handle ends about level with the bottom of its recess, so move it with a fingernail or a pen tip.
+**The case for this board is revision 4, and the board fits no other.** In older cases three small ledges on the left stand where the board now has its straight edge. In revision 4 those ledges end under the board, so the board rests on them and backs the plate. The plate is a friction fit, held by the print's tolerance and layer lines. Measure the battery before printing: the pocket is for a 755060 cell, with no room for swelling. The models are `cad/revision/nipboard_left_pcb_rev4.FCStd` and `nipboard_right_pcb_rev4.FCStd`, made from revision 3 by `cad/scripts/revise_pcb_case_rev4.py`, with STLs in `cad/revision/stl/`. The plates in `stl/` fit it. The handle ends about level with the bottom of its recess, so move it with a fingernail or a pen tip.
 
 ## Checks
 
-Run these after any change. All but `add_sockets.py` passed again on 22 December 2026, with the new labels and the revision 3 case. `add_sockets.py` last ran on 21 December; the sockets haven't moved since, and they clear the new case by 0.6 mm. One project rule, in `board/nipboard.kicad_dru`, lets the ground pads of J3 and J4 join the ground pour with one spoke instead of two.
+Run these after any change. All of them passed on 23 December 2026, on the revision 4 board with the revision 4 case. Two project rules are in `board/nipboard.kicad_dru`: the ground pads of J3 and J4 may join the ground pour with one spoke instead of two, and the pours stay 0.35 mm from the edge.
 
 | Script in `scripts/` | What it proves |
 | --- | --- |
@@ -120,22 +122,27 @@ Run these after any change. All but `add_sockets.py` passed again on 22 December
 | `check_sides.py` | Built as a left half and as a right half, every pin of every part reaches the right nice!nano pin for the firmware. It follows the copper itself, not the net names, and tries the jumpers open, on the wrong face and on both faces. |
 | `check_sides.py --self-test` | Breaks copies of the board on purpose and confirms that the check notices. |
 | `check_fit.py` | Every hole, pad and part fits both cases: walls, encoder, stem, clips, battery and the parts below. |
+| `check_outline.py` | The edge is the one in `outline.py`, smooth, has no thin strips, and clears the walls and ledges of both halves with the usual errors added up. `--self-test` plants nine faults in copies. |
+| `check_case.py` | The board, at its thickest, and all its parts go straight down into both cases without touching. |
+| `check_power.py` | The narrowest copper and the resistance from the battery to the controller, the vias that join the ground pours and carry each half's ground, the room round the aerial, and the gap from battery vias to other nets' solder pads. |
+| `check_order.py` | The order files are the board: it draws all nine Gerber files again, labels and paste included, and compares every hole. |
 | `check_3d.py` | A 3D model of the bare board doesn't cut into anything in either CAD half. |
-| `add_sockets.py` | Puts a simple model of the 20 hot-swap sockets into a copy of a CAD half, and checks that none touches anything. `cad/nipboard_left_pcb.FCStd` and `cad/nipboard_right_pcb.FCStd` hold the board, its copper and the sockets. |
+| `add_sockets.py` | Puts a simple model of the 20 hot-swap sockets into a copy of a CAD half, and checks that none touches anything. The revision 4 models already hold the board, its copper and the sockets. |
 
 ## Not checked on real parts
 
 - **Any of it.** No board, socket or connector has been held in a hand.
 - **Socket barrels:** they are 1.20 mm tall, the same as the board, so they end level with its top. Kailh's drawing recommends a 1.6 mm board. Check one socket and switch in a 1.2 mm board first.
-- **Trimmed pads:** the pad for contact 1 loses a corner to the mirrored hole on all 20 keys, and one pad is 0.6 mm narrower on column 0 and on the top key of column 3. They should solder well, but the joints are smaller than Kailh recommends.
+- **Trimmed pads:** the pad for contact 1 loses a corner to the mirrored hole on all 20 keys, and one pad is 0.65 mm narrower on column 0. They should solder well, but the joints are smaller than Kailh recommends.
 - **What holds the board up:** the sockets grip the switch pins, and the nice!nano's sockets are soldered through the plate. There are no screws: the plate's screw holes were removed on 21 December 2026.
 - **J3 and J4:** their 2.95 mm height, the plug's length (there is 4 mm free in front of each) and which end is pin 1 weren't confirmed from JST's drawing. The pads follow KiCad's footprint. Check each cable wire against the printed names.
-- **Antenna:** poured ground is kept away from the nice!nano's aerial, but tracks and jumpers for the last pins are near it. Bluetooth range is untested.
+- **Antenna:** poured ground is kept 4 mm away from the nice!nano's aerial on every side, but 90 mm of thin track and 8 vias for the last pins run under it, the same as on revision 3. Bluetooth range is untested.
+- **Power tracks:** 0.5 mm wide where there is room, and 0.25 mm in the narrowest places. From the battery lead to the controller that is 0.20 ohm on the left half and 0.22 on the right, so about 65 mV is lost at 0.3 A, the power switch's limit.
 - **nice!view and clone boards:** pin order is for genuine ones. Check yours.
 - **The battery goes into RAW,** which is the same as B+ on a genuine nice!nano, [says its maker](https://nicekeyboards.com/docs/nice-nano/getting-started/). Clones can differ, so do both tests in step 4 of the build.
 - **Charging a 3000 mAh battery:** the genuine nice!nano's maker [recommends 2000 mAh at most](https://nicekeyboards.com/docs/nice-nano/), but this build uses a clone with a different charger, for which no limit was found. The charge current and the full voltage haven't been measured. See the battery notes in [`WIRING.md`](../WIRING.md).
 
-**Before ordering,** print the board at 1:1 on paper and try it in both plates and cases. Use `pcb/fit_test/left_from_above.pdf` and `pcb/fit_test/right_from_above.pdf` (the same board, mirrored for the right half). Print on A4 at 100 %, not "fit to page", and check that the outline is 147.5 mm wide before trusting it. They show the outline, every hole at its real size and the pad outlines on both faces. Remake them with `kicad-cli pcb export pdf` after any change to the board (see the command in `pcb/fit_test/README.md`).
+**Before ordering,** print the board at 1:1 on paper and try it in both plates and cases. Use `pcb/fit_test/left_from_above.pdf` and `pcb/fit_test/right_from_above.pdf` (the same board, mirrored for the right half). Print on A4 at 100 %, not "fit to page", and check that the outline is 146.4 mm wide before trusting it. They show the outline, every hole at its real size and the pad outlines on both faces. Remake them with `kicad-cli pcb export pdf` after any change to the board (see the command in `pcb/fit_test/README.md`).
 
 ## Questions for the owner
 
@@ -149,6 +156,6 @@ Work continues with the default until you answer.
 ## Files
 
 - `board/`: the KiCad 9 project. `lib/` holds its symbols and footprints.
-- `positions_left.json`, `positions_right.json`: positions measured from the owner's CAD files of 17 December 2026, which include 5-way mount changes not yet on GitHub. Made by `scripts/extract_positions.py`.
+- `positions_left.json`, `positions_right.json`: positions measured from the revision 4 CAD models. Made by `scripts/extract_positions.py`.
 - `space_below.json`: the free height under the board, the worse of the two halves. Made by `scripts/survey_below.py`.
-- `scripts/make_schematic.py`, then `make_board.py`, then `route.py`: write the schematic, place the parts and route them. Change the scripts, not the files they write. `make_board.py` deletes all tracks.
+- `scripts/make_schematic.py`, then `make_board.py`, then `route.py`: write the schematic, place the parts and lay the tracks. `outline.py` holds the shape of the edge, and `routes.json` the tracks. If a part or the edge moves, `route.py` takes away the tracks that no longer fit and finds new ways for them with `connect.py`. Change the scripts, not the files they write. `make_board.py` deletes all tracks.

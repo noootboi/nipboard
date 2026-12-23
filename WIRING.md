@@ -100,6 +100,7 @@ Lay the row and column wires where they're shortest. Only the connections matter
 - **Unplug USB once the battery is full, and don't run the battery flat.** The keyboard draws power while it charges, which can keep the charger from noticing that the battery is full.
 - The maker of the genuine nice!nano [recommends 2000 mAh at most](https://nicekeyboards.com/docs/nice-nano/). This build uses a clone with 3000 mAh, for which no limit was found. Watch the first charge: nothing should get hot, and the battery must not go above 4.2 V.
 - The battery only charges while the power switch is on.
+- **On the PCB version, leave the controller at its 100 mA charge setting.** The charging current goes through the power switch S1, which is rated for 0.3 A at 6 V, so don't bridge the controller's charge jumper: it takes the charge to 500 mA on a genuine nice!nano, and to about 300 mA on a clone.
 - A genuine nice!nano v2 charges at 100 mA, so 3000 mAh takes more than 30 hours. Its BOOST jumper raises that to 500 mA. Clones are said to charge at 100 mA too, and about 300 mA with their jumper, but nobody has confirmed that here. Measure yours before you bridge anything.
 
 ## Parts per half

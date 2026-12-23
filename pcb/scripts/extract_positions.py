@@ -125,8 +125,15 @@ def main(path, side, out):
         "parts": parts,
         "case_opening_area": r(case[1][0], 1),
         "case_opening": case[1][1],
+        "plate_outline": plate[0][1],
         "encoder_body": loops(get("EC11").Shape, BOARD[0] / 2)[0][1],
         "plate_openings": [{"area": r(a, 1), "points": p} for a, p in plate[1:]],
+        # the 5-way base's legs and hooks, where they are widest in the board's space
+        "clip_outlines": [q for z in (-0.02, -0.1, -0.4, -0.8) for a, q in loops(get("FiveWayBase").Shape, z)],
+        # what the board can rest on: the case's level faces just under it
+        "under_board": [[[r(p.x), r(p.y)] for p in f.OuterWire.discretize(Deflection=0.02)[:-1]]
+                        for f in get("Body001").Shape.Faces
+                        if f.BoundBox.ZLength < 1e-4 and -1.5 < f.BoundBox.ZMin < -1.21 and f.Area > 0.5],
         "in_board_space": {}, "in_space_below": {},
     }
     for n in ("FiveWayBase", "TrackpointExtension") + tuple(parts) + (

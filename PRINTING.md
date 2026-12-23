@@ -11,14 +11,14 @@ The settings are for a **Bambu Lab A1 with a 0.4 mm nozzle**. Every part fits th
 | Version | Plate | Case | Extra parts |
 | --- | --- | --- | --- |
 | Original | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_rev3.stl` | None |
-| PCB (revision 3) | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_for_pcb.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
+| PCB (revision 4) | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
 | Display bezel | `stl/nipboard_left_plate_for_bezel.stl` | `stl/nipboard_left_case_for_bezel.stl` | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 
 All three versions use `stl/nipboard_left_trackpoint_extension.stl` and the 5-way parts `stl/5-way_top_2.stl` and `stl/5-way-bottom_2.stl`.
 
 The right half uses the same names with `right` in place of `left`, plus `stl/nipboard_right_5way_base.stl` and `stl/nipboard_right_5way_bezel.stl`. Print the encoder knob and trackpoint extension a second time from the left files, because they are symmetric.
 
-**Don't mix the cases.** The original and PCB versions share a plate, but each needs its own case. The bezel version's plate and case fit only each other.
+**Don't mix the cases.** The original and PCB versions share a plate, but each needs its own case. The bezel version's plate and case fit only each other. For the PCB version, the case must match the board: a board with "nipboard rev 4" printed on it needs the case with `rev4` in its name.
 
 ## Print order
 
@@ -50,7 +50,7 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 
 ### 3. Case (last)
 
-- **File:** `cad/revision/stl/nipboard_left_case_rev3.stl` (original), `cad/revision/stl/nipboard_left_case_for_pcb.stl` (PCB) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
+- **File:** `cad/revision/stl/nipboard_left_case_rev3.stl` (original), `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl` (PCB) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
 - **Orientation:** as exported, floor on the bed, opening up.
 - **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. Supports are needed under the case. The underside has two recesses, each about 70 × 20 mm and 1 mm above the bed, and the screw counterbores are 2 mm deep. Turn supports on for those.
 - **Check:** the plate sits on the case, the trackpoint posts take the module screws, and the battery, JST holder and switch pockets take their parts. Measure the items in the table below before you print the case.
@@ -59,6 +59,7 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 **PCB version's case:**
 
 - **Before printing it:** do the paper fit test in [pcb/fit_test](pcb/fit_test/README.md).
+- **Ledges:** clear any stringing from the three small ledges on the outer wall. The board sits just above them, with 0.1 to 0.2 mm to spare.
 - **Thin wall:** the wall behind the recess for the power switch, on the inner side, is only about 0.6 mm thick. Check in the slicer's preview that it's there and has no gaps, and don't press hard on it.
 - **Power switch slot:** clear any stringing or support plastic from the slot, the recess outside it and the groove above it. The switch's handle comes down the groove when the board goes in.
 - **Reset hole:** check that a pin goes through the 1.6 mm hole in the back wall.

@@ -6,3 +6,9 @@
 (rule "one ground spoke on the small connectors"
   (condition "A.memberOfFootprint('J3') || A.memberOfFootprint('J4')")
   (constraint min_resolved_spokes 1))
+
+# The board's setup keeps all copper 0.3 mm from the edge. The ground pours, which
+# follow the edge all the way round, stay a little further away.
+(rule "pours away from the edge"
+  (condition "A.Type == 'Zone'")
+  (constraint edge_clearance (min 0.35mm)))

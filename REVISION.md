@@ -92,6 +92,38 @@ Read as: check every part of the CAD, PCB and firmware, and fix what is wrong or
 - [x] G4 Advisor reviews everything: go for handing it to the owner, no-go for printing the case or ordering yet
 - [ ] D4 Ask the owner about saving over the PCB CAD files and merging into `main`. Committed and pushed as `dc14316`
 
+### E. Board redo, rev 4 (asked 22 December 2026)
+
+Request: "remove the jagged edges on the pcb and make sure it can fit the case with tolerances, then redo the entire pcb in kicad and opus 5.6 xhigh. use an advisor throughout and test every aspect extensively and exhaustively. Do not make mistakes."
+
+Owner's choice: one straight left edge, with the case's three left ledges lowered in a new copy (case rev 4). Rev 3 files stay as they are.
+
+- [x] E1 Find the cause: the edge copied every ledge of the case, in 317 tiny straight pieces, 0.39 mm from the wall
+- [x] E2 Gate 1, advisor: go, with corrections (listed below)
+- [x] E3 Case rev 4 with `cad/scripts/revise_pcb_case_rev4.py`: ledges, S1 posts (were -1.25) and S2 block to z -1.4, back strip trimmed 0.4 mm at board height, S2 block 0.1 mm thinner. 47493.1 -> 47362.8 mm³, valid, one solid, both halves the same
+- [x] E4 Edge and openings in `pcb/scripts/outline.py` (corners with true arcs), `check_outline.py`
+- [x] E5 New `positions_*.json` and `space_below.json` from the rev 4 case
+- [x] E6 Gate 2, advisor: go, after changes to the net classes, keep-outs and checks (made)
+- [x] E7 Schematic, footprints, placement, net classes, keep-outs, labels
+- [x] E8 Route, pours, ground vias. The router stalled at 14 missing connections, so the board uses revision 3's tracks: 28 of 1275 pieces broke a rule and were laid again by `connect.py`, power tracks widened to 0.5 mm where there is room, 124 vias join the pours (were 9)
+- [x] E9 All checks, old and new, on both halves: pass. The two self-tests notice all 9 + 9 planted faults
+- [x] E10 Gate 3, advisor: no-go, then go after three changes, all made. A RAW via was 0.22 mm from the bare solder pads of GND, RESET and COL0: now 0.36 mm or more. No poured ground within 4 mm of the aerial (was 138 mm²). A second ground via at JL4, the left controller's only ground. `check_power.py` now tests all three and fails on the board from before. 121 vias join the pours now
+- [x] E11 Order files (checked against the board, all nine layers and 451 holes), fit test, board in the CAD copies (nothing else in them changed), STLs, docs. Every check run again on the final board, one file, same hash before and after
+
+Advisor's corrections to keep to:
+- Ledges and supports at -1.4, not -1.2 or -1.3: a board can be 1.32 mm thick.
+- S1, S2, J4, J6, R1, R2 and D19 to D23 keep their present places as fixed numbers. Don't move S2.
+- S1's front pads 0.1 mm shorter. Column 0 keeps its trimmed pads. SW10 can take the full pad.
+- Gap 0.5 mm or more to the plate's own wall, 0.65 or more beside ledges.
+- Power class (wide): BAT_PLUS, RAW, VCC and the hole side of the jumpers, HOLE_A1, B1, A3, B3, A4, B4. Check it reaches the router.
+- No vias or pads where the case touches the board, plus 0.5 mm. Tracks may cross there, under solder mask. Under the aerial no more than revision 3 had: 90 mm of track and 8 vias.
+- Power tracks never below 0.25 mm, and no more than 0.25 ohm from the battery's lead to the controller (this replaces an earlier limit of 0.45 mm).
+- 25 or more extra ground vias.
+- `WIRING.md` needs a warning: S1 is rated 0.3 A, so no 500 mA charging through it.
+- New checks: exact slices under the parts, a straight-down sweep of plate, board and parts, narrowest copper along the power path, outline faults in the self-test.
+
+Routing, for the owner: the router was started **three** times on this layout, one more than the rule above allows: the real run (stopped after 23 minutes, 14 connections missing) and two short tests on a copy. The advisor's answer: no more starts without the owner's yes. The rest is done by scripts, two tries for each connection.
+
 ## Results
 
 - 0.2: netlist, fit and both-sides checks pass. GitHub's build, firmware-errors, wiring and keymap runs passed at `de23c11`. The self-test passes too (9 minutes), and so do the wiring and STL checks.

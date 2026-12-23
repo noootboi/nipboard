@@ -16,6 +16,7 @@ import FreeCAD
 import Part
 
 # These come after FreeCAD, which clears earlier names when it loads.
+import concurrent.futures
 import json
 import numpy as np
 
@@ -80,33 +81,28 @@ def opening(path):
     return np.array(json.load(open(path))["case_opening"])
 
 
-def survey(path, side, X, Y, mask):
-    """Per grid point: top z and name, for one half. Right x is already mirrored by caller."""
+def survey(path, side, X, Y, mask, names):
+    """Per grid point: top z and name, for some parts of one half, in left coordinates."""
     right = side == "right"
     doc = FreeCAD.openDocument(path)
     top = np.full(X.shape, -np.inf)
     who = np.full(X.shape, "", dtype=object)
     info = {}
     shapes = []
-    for n in BELOW_NAMES + OTHER_NAMES:
+    for n in names:
         o = get(doc, n, right)
         if o is None:
             info[n] = "missing"
             continue
         sh = o.Shape.copy()
         if right:                       # mirror this half's x so it shares left coordinates
-            m = FreeCAD.Matrix()
-            m.A11 = -1
-            sh = sh.transformGeometry(m)
+            sh = sh.mirror(V(0, 0, 0), V(1, 0, 0))
         b = sh.BoundBox
         info[n] = [round(b.XMin, 2), round(b.YMin, 2), round(b.ZMin, 2), round(b.XMax, 2), round(b.YMax, 2), round(b.ZMax, 2)]
         if b.ZMin < PCB_BOTTOM:
             shapes.append((n, sh))
     for n, sh in shapes:
-        pass
-        fine = False
-        lv = [PROBE] + (LEVELS if not fine else
-                        [-1.3, -1.5] + [round(-1.5 - 0.1 * i, 2) for i in range(1, 111)])
+        lv = [PROBE] + LEVELS
         prev = PCB_BOTTOM
         for z in lv:
             if sh.BoundBox.ZMin > z or sh.BoundBox.ZMax < z:
@@ -135,8 +131,17 @@ def main(left, right, out):
     ys = np.arange(int(np.floor(ol[:, 1].min())), int(np.ceil(ol[:, 1].max())) + 1)
     X, Y = np.meshgrid(xs.astype(float), ys.astype(float))
     mask = inside([ol], X, Y)
-    tl, wl, il = survey(left, "left", X, Y, mask)
-    tr, wr, ir = survey(right, "right", X, Y, mask)
+    halves = {}
+    # each half's case, and its other parts, in a process of its own; later parts win only where higher
+    groups = [["Body001"], [n for n in BELOW_NAMES + OTHER_NAMES if n != "Body001"]]
+    with concurrent.futures.ProcessPoolExecutor(4) as pool:
+        jobs = {side: [pool.submit(survey, path, side, X, Y, mask, g) for g in groups]
+                for side, path in (("left", left), ("right", right))}
+        for side, js in jobs.items():
+            (t, w, i), (t2, w2, i2) = (j.result() for j in js)
+            use = t2 > t
+            halves[side] = np.where(use, t2, t), np.where(use, w2, w), i | i2
+    (tl, wl, il), (tr, wr, ir) = halves["left"], halves["right"]
     # no material at all below the board: a hole through the case floor; call it the case bottom
     for t, w in ((tl, wl), (tr, wr)):
         gone = mask & ~np.isfinite(t)
@@ -216,4 +221,5 @@ def main(left, right, out):
             X[0, i0] - 0.5, X[0, i1] + 0.5, i1 - i0 + 1, Y[j0, 0] - 0.5, Y[j1, 0] + 0.5, j1 - j0 + 1, depth[j0:j1 + 1, i0:i1 + 1].min()))
 
 
-main(*sys.argv[1:4])
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
