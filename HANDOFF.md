@@ -16,7 +16,7 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 
 ## Left
 
-1. Ask the owner before committing and pushing revision 4. `README.md` and `PRINTING.md` name the revision 4 PCB case, with the owner's OK (23 December 2026).
+1. Done: revision 4 is committed and pushed to `pcb-rebuild`, and `README.md` and `PRINTING.md` name its PCB case, with the owner's OK (23 December 2026). No pull request yet.
 2. Ask the owner whether the revised PCB case should replace `cad/nipboard_left_pcb.FCStd` and `nipboard_right_pcb.FCStd`, and whether to merge into `main`.
 3. For the owner, with real parts: measure the battery, T430 module, JST, EC11 (table in `PRINTING.md`); one-switch clip test; paper fit test (`pcb/fit_test`); trial print of the case; both RAW tests on the clone (`pcb/PLAN.md`, build step 4). Then order the board.
 4. Older ideas, only if the owner picks them: pin the do52 `zmk-config` dependency, re-render `images/`.
