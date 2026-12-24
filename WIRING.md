@@ -58,7 +58,7 @@ All GND pins are joined on the board, so use whichever is closest. There is only
 - A and B are the outer legs on the three-leg side. C, in the middle, is ground.
 - If the knob works backwards, swap A and B.
 
-**Reaching the middle pads.** The plate has a slot under them, 11.3 × 1.7 mm. The same slot serves both halves: the plate is mirrored and the nice!nano is not, so the left half's pads (101, 102, 107) sit in one end of it and the right half's in the other, with 107 in the middle on both. Solder three thin wires to the pads and lead them down through the slot. Put a small 3-pin plug on them, so the nice!nano can still come off. A clone's pads may sit elsewhere, so hold the board against the plate and look before you print.
+**Reaching the middle pads.** The plate has a slot under them, 11.3 × 1.7 mm. The same slot serves both halves: the plate is mirrored and the nice!nano is not, so the left half's pads (101, 102, 107) sit in one end of it and the right half's in the other, with 107 in the middle on both. Solder three thin wires to the pads and lead them down through the slot. A plug doesn't fit through the slot, or in the 2 mm under the nice!nano. Instead, leave a loop of 10 to 15 mm folded flat there, with wire no more than 1 mm thick, so the nice!nano can still be lifted out. A clone's pads may sit elsewhere, so hold the board against the plate and look before you print.
 
 ## Thumb keys
 
@@ -117,6 +117,7 @@ Lay the row and column wires where they're shortest. Only the connections matter
 3. Wire the nice!view and the TrackPoint.
 4. Check that VCC and GND aren't shorted, and neither are B+ and B−.
 5. Plug in USB and test everything. Connect the battery last.
+6. Before you close the case, follow [Fitting the battery](PRINTING.md#fitting-the-battery): the battery needs tape, and the wires need slack, or the plate can't come out again. Keep wires away from the two holes in the floor and from the post under the inner thumb key.
 
 ## Redrawing
 

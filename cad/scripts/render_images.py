@@ -1,10 +1,10 @@
 # Renders the pictures in images/ from meshes made by export_for_render.py.
 #
 # 1. Export the models (FreeCAD 26.3), once per file:
-#    freecadcmd export_for_render.py -- cad/nipboard_left.FCStd       <work>/mesh_left
-#    freecadcmd export_for_render.py -- cad/nipboard_left_bezel.FCStd <work>/mesh_bezel
+#    freecadcmd export_for_render.py -- cad/revision/nipboard_left_rev6.FCStd       <work>/mesh_left
+#    freecadcmd export_for_render.py -- cad/revision/nipboard_left_bezel_rev6.FCStd <work>/mesh_bezel
 #    (add  --cut-caps <folder>  to use the cut F, G, V, B keycaps world_F.stl ...)
-#    (optional right half: cad/nipboard_right.FCStd -> <work>/mesh_right)
+#    (optional right half: cad/revision/nipboard_right_rev6.FCStd -> <work>/mesh_right)
 # 2. Render (Blender 4.4, EEVEE, headless):
 #    blender.exe -b -P render_images.py -- --left <work>/mesh_left --bezel <work>/mesh_bezel \
 #        [--right <work>/mesh_right] --out <folder> [--only name1,name2] [--width 1600] [--list]
