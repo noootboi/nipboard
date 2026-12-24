@@ -21,20 +21,28 @@ A wireless split keyboard with a trackpoint. Both halves are modeled. Nothing ha
 
 There are three versions of each half: the original, wired by hand; the PCB version, where [one circuit board](pcb/PLAN.md) replaces that wiring; and the display bezel version, also wired by hand. The original and PCB versions use the same plate, but each has its own case. The bezel version's plate and case fit only each other. This table is for the left half. The right half's files have the same names with `right` in place of `left`.
 
-| | Original (case revision 3) | PCB (revision 4) | Display bezel |
+| | Original | PCB (revision 4 board) | Display bezel |
 | --- | --- | --- | --- |
-| Model | `cad/revision/nipboard_left_rev3.FCStd` | `cad/revision/nipboard_left_pcb_rev4.FCStd` | `cad/nipboard_left_bezel.FCStd` |
+| Model | `cad/revision/nipboard_left_rev6.FCStd` | `cad/revision/nipboard_left_pcb_rev6.FCStd` | `cad/revision/nipboard_left_bezel_rev6.FCStd` |
 | Plate | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate_for_bezel.stl` |
-| Case | `cad/revision/stl/nipboard_left_case_rev3.stl` | `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl` | `stl/nipboard_left_case_for_bezel.stl` |
+| Case (revision 6) | `cad/revision/stl/nipboard_left_case_rev6.stl` | `cad/revision/stl/nipboard_left_case_for_pcb_rev6.stl` | `cad/revision/stl/nipboard_left_case_for_bezel_rev6.stl` |
 | Extra parts | None | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 | Plate held by | Friction fit: see the note below | Friction fit: see the note below | The press-fit bezel, with an extra support ledge under the plate (no plate screws) |
 | Encoder axis | 111.885, -5.619 | 111.885, -5.619 | 113.99, -7.197 (2.6 mm further from the controller) |
 
 **Friction fit (original and PCB versions):** the plate has no screws. It's held in the case by friction, from the print's tolerance and layer lines, so the model has no gap between the plate and the case walls on purpose. The plate rests on a strip along the back edge and on four smaller pads. In the PCB version's case there are two pads, and three ledges on the outer side support the circuit board instead. The plate's five old screw holes were taken out on 21 December 2026.
 
-**Original version:** print the revision 3 case. It closes three leftover screw holes in the floor and thickens two 0.5 mm strips beside the battery pocket. The older case, `stl/nipboard_left_case.stl`, still has both faults but otherwise fits the same.
+**Print the revision 6 case, whichever version you build.** It has:
 
-**PCB version:** print the revision 4 case, `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl`. The revision 4 board fits no other case. The revision 3 case has a similar name without `rev4`, and its ledges would block the board. Don't print a case from `cad/nipboard_left_pcb.FCStd` or `cad/nipboard_right_pcb.FCStd` either. Those are older still.
+- five shallow wells in the floor for the encoder's legs, which cut into the floor of every case before revision 5
+- a flat underside, so it prints without supports
+- two holes in the floor, to [push the plate out](PRINTING.md#taking-the-plate-out)
+- a channel for the battery's leads
+- in the original version, a post under the inner thumb key
+
+In the original and bezel versions it also thickens two 0.5 mm strips beside the battery pocket, and in the original version it closes three leftover screw holes in the floor. The older cases, such as `stl/nipboard_left_case.stl`, still have those faults.
+
+**PCB version:** the revision 4 board needs the revision 6 case, `cad/revision/stl/nipboard_left_case_for_pcb_rev6.stl`. The revision 4 case fits the board too, but has no wells for the encoder's legs. The revision 3 case has a similar name with no `rev` number, and its ledges would block the board. Don't print a case from `cad/nipboard_left_pcb.FCStd` or `cad/nipboard_right_pcb.FCStd` either. Those are older still.
 
 The 5-way parts and the trackpoint stem extension are the same in all three. See [Display bezel version](#display-bezel-version) for details.
 
@@ -44,12 +52,17 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 
 | Path | What it is |
 | --- | --- |
-| `cad/revision/nipboard_left_rev3.FCStd`, `cad/revision/nipboard_right_rev3.FCStd` | Original version with the revision 3 case, both halves: copies of the models below with the case floor fixed |
-| `cad/revision/stl/nipboard_left_case_rev3.stl`, `cad/revision/stl/nipboard_right_case_rev3.stl` | Revision 3 cases for the original version. Print these. |
+| `cad/revision/nipboard_left_rev6.FCStd`, `cad/revision/nipboard_left_pcb_rev6.FCStd`, `cad/revision/nipboard_left_bezel_rev6.FCStd`, and the same with `right` | All three versions with the revision 6 case, both halves. `cad/scripts/revise_case_rev6.py` made them from revision 5. |
+| `cad/revision/stl/nipboard_left_case_rev6.stl`, `cad/revision/stl/nipboard_left_case_for_pcb_rev6.stl`, `cad/revision/stl/nipboard_left_case_for_bezel_rev6.stl`, and the same with `right` | Revision 6 cases. **Print these.** |
+| `cad/revision/nipboard_left_rev5.FCStd` and the other five with `rev5` | The step before, with only the wells for the encoder's legs. `cad/scripts/revise_encoder_wells.py` made them. |
+| `cad/revision/fiveway/` | Five new holders for the 5-way switch, compared. None is part of the models yet. |
+| `cad/revision/inspection/FINDINGS.md` | What the inspection of the whole model found, and what is still open |
+| `cad/revision/nipboard_left_rev3.FCStd`, `cad/revision/nipboard_right_rev3.FCStd` | Original version with the revision 3 case, before the encoder wells |
+| `cad/revision/stl/nipboard_left_case_rev3.stl`, `cad/revision/stl/nipboard_right_case_rev3.stl` | Revision 3 cases for the original version. Print revision 6 instead. |
 | `cad/nipboard_left.FCStd` | Original version, before the case floor was fixed: top plate, case, 5-way parts, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). Needs FreeCAD 26.3 or newer. |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
 | `cad/revision/nipboard_left_pcb_rev4.FCStd`, `cad/revision/nipboard_right_pcb_rev4.FCStd` | PCB version, revision 4, both halves. `cad/scripts/revise_pcb_case_rev4.py` made the changes to the case. |
-| `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl`, `cad/revision/stl/nipboard_right_case_for_pcb_rev4.stl` | Revision 4 cases for the PCB version. Print these. |
+| `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl`, `cad/revision/stl/nipboard_right_case_for_pcb_rev4.stl` | Revision 4 cases for the PCB version. Print revision 6 instead. |
 | `cad/revision/nipboard_left_pcb_rev3.FCStd`, `cad/revision/nipboard_right_pcb_rev3.FCStd`, `cad/revision/stl/nipboard_left_case_for_pcb.stl`, `cad/revision/stl/nipboard_right_case_for_pcb.stl` | Revision 3 of the PCB version. Its case is only for the revision 3 board. |
 | `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd` | The older PCB version. Don't print its case. |
 | `pcb/` | The circuit board, its order files and its paper fit test. Start with [pcb/PLAN.md](pcb/PLAN.md). |
@@ -58,15 +71,15 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `cad/parts/README.md` | Where each component model comes from, its licence, and how it's placed |
 | `cad/prototype/top_plate.FCStd` | Original prototype (FreeCAD 1.0), unchanged |
 | `stl/nipboard_left_plate.stl` | Top plate for the original and PCB versions |
-| `stl/nipboard_left_case.stl` | Older case for the original version. Print the revision 3 case instead. |
+| `stl/nipboard_left_case.stl` | Older case for the original version. Print revision 6 instead. |
 | `stl/nipboard_left_plate_for_bezel.stl` | Top plate for the bezel version |
-| `stl/nipboard_left_case_for_bezel.stl` | Case for the bezel version |
+| `stl/nipboard_left_case_for_bezel.stl` | Older case for the bezel version. Print revision 6 instead. |
 | `stl/nipboard_left_display_bezel.stl` | Display bezel, turned face down for printing |
 | `stl/nipboard_left_encoder_knob.stl` | Encoder knob, open side down |
 | `stl/nipboard_left_trackpoint_extension.stl` | Trackpoint stem extension, standing on its sleeve (all versions). Resin is best, because the square hole has to be accurate. |
 | `stl/nipboard_right_*.stl` | Plates, cases, bezel and 5-way parts for the right half |
 | `stl/keycaps/` | F, G, V, B and H, J, N, M keycaps with the corner cut for the trackpoint |
-| `PRINTING.md` | Print order, starting settings, and what to measure first |
+| `PRINTING.md` | Print order, starting settings, what to measure first, and how to fit the battery and take the plate out |
 | `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl` | 5-way switch bezel and tented base, which clip together and into the plate (left half, all versions) |
 | `step/nipboard_left_assembly.step` | Original plate, older case and 5-way parts as one STEP assembly. There is no STEP of the other versions. |
 | `images/` | Renders and the annotated top view. `cad/scripts/render_images.py` makes them again. |
@@ -197,7 +210,7 @@ Every part was checked against the plate, the case and the other parts. These ne
 
 | Where | What the model shows | Suggested fix |
 | --- | --- | --- |
-| Encoder legs and pins | They reach z -10.2, 0.7 mm into the case floor. (The support block, `Pad012`, was also too tall. Its top is now at z -6.6 in all versions, so the encoder body fits.) | Trim the legs and pins by 1 mm. |
+| Encoder legs and pins | They reach z -10.2, 0.7 mm below the case floor. The cases have had wells 1 mm deep for them since revision 5. Older cases don't. | Print a revision 6 case. For an older one, trim the legs and pins by 1 mm. |
 | Battery under the keys | The battery top is at z -3.5. The switches' centre posts come down to z -2.9, only 0.6 mm above it (their pins stop 1.4 mm above). | Keep the hand-wiring over the battery flat, or use a thinner cell. In the PCB version the hot-swap sockets come closer, about 0.45 mm above the battery, so keep any tape on it thin. |
 | Battery pocket | 62 × 50.5 mm fits a nominal 60 × 50 cell. Some sellers list 755060 cells at up to 62 × 50.5 mm, which would leave no room. | Measure your cell. |
 
