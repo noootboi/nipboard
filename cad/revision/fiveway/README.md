@@ -1,10 +1,12 @@
-# Five new holders for the 5-way switch
+# Six new holders for the 5-way switch
 
-Five ways to hold the 5-way switch more firmly than now. Each keeps the stick's angle and position, and each fits the switch you measured: 10 x 10.5 x 2.35 mm, with the 10.5 along the sides the legs come out of.
+Six ways to hold the 5-way switch more firmly than now. Each keeps the stick's angle and position, and each fits the switch you measured: 10 x 10.5 x 2.35 mm, with the 10.5 along the sides the legs come out of.
 
 **Nothing here has been printed or tried on real parts.** Every figure comes from the computer models.
 
-## My pick: the one-piece holder
+**The owner chose the sixth one, [`f_compact`](f_compact/NOTES.md), on 25 December 2026,** provided its test piece works. It is in the revision 7 plates in `cad/revision/`. The rest of this page is the comparison as it was before that.
+
+## My pick among the first five: the one-piece holder
 
 [`b_onepiece`](b_onepiece/NOTES.md) is the strongest when its parts sit tight. It is also the only one that stays within the limits in a 40 N knock whether the small gaps are closed or open. You can change the switch without taking the plate out of the case or pulling a keycap, and if the block breaks you don't reprint the plate.
 
@@ -21,6 +23,14 @@ Choose the built-in holder instead if any of these happens:
 - the three wires on each side don't fit past the switch
 - the screws strip the plate, or come through its underside
 - your thumb hits the block
+
+## A sixth one, for the smallest footprint
+
+[`f_compact`](f_compact/NOTES.md) came later, when the owner said that a small footprint matters most and strength less. It takes 11.8 x 12.8 mm of the plate instead of 18.2 x 15.7, has no screws, and clips together like the first holder. Its lowest safety factor at 20 N is 1.35 with the gaps closed and 1.16 with them open, and 0.75 and 0.65 in a 40 N knock: about as strong as the screwed one, and well above the present holder. It needs a new plate.
+
+| Front | Back |
+| --- | --- |
+| ![Compact holder from the front](f_compact/front.png) | ![Compact holder from the back](f_compact/back.png) |
 
 ## Compared
 

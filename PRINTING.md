@@ -18,6 +18,8 @@ All three versions use `stl/nipboard_left_trackpoint_extension.stl` and the 5-wa
 
 The right half uses the same names with `right` in place of `left`, plus `stl/nipboard_right_5way_base.stl` and `stl/nipboard_right_5way_bezel.stl`. Print the encoder knob and trackpoint extension a second time from the left files, because they are symmetric.
 
+**Plate revision 7** is new, and nothing of it has been printed yet. It has its own 5-way cap and trackpoint extension, and the old ones don't belong with it. See [5-way mount, plate revision 7](#5-way-mount-plate-revision-7) before you print it. The cases stay the same.
+
 **Don't mix the cases.** The original and PCB versions share a plate, but each needs its own case. The bezel version's plate and case fit only each other. Print the cases with `rev6` in their names. The PCB version's revision 6 case is the one for a board with "nipboard rev 4" printed on it.
 
 ## Print order
@@ -79,6 +81,25 @@ Print these with the plate, so you can test the clips before filling it. They ne
 - **Check:** nothing lifts when you pull on it, and the stick moves freely.
 - **To take it apart:** lift the back edge of the top clip to free the bezel, then tilt it forward and pull the post out. Squeeze the two legs toward each other under the plate to free the base.
 - **If it fails:** the hook sizes are `LEG_CATCH` and `CLIP_CATCH` at the top of `cad/scripts/add_fiveway_clips.py`.
+
+### 5-way mount, plate revision 7
+
+The smaller holder. Its leaning wall is part of the plate, so try it on a small piece before you print a whole plate. No glue and no screws.
+
+**First the test piece**
+- **Files:** `cad/revision/fiveway/f_compact/stl/left_test_piece.stl` and `cad/revision/stl/nipboard_left_5way_cap_rev7.stl`. Right half: the same with `right`.
+- **Orientation:** as exported. The test piece lies flat, the cap on its front face.
+- **Starting settings for the A1 with 0.4 mm nozzle:** PETG, 0.16 mm layers, 4 walls, 100% infill, no supports. About 22 minutes for both, plus start-up.
+- **Fit the switch:** solder the 6 wires to its legs, then push it into the cap from behind. The legs come out of the open sides.
+- **Fit the cap:** lead three wires past each side of the wall and down through the hole. Tilt the cap about 10 degrees, top toward you, put its hook into the slot at the bottom of the wall, and swing the top back until both clips click over the wall.
+- **Check:** both clips click without turning white, the switch doesn't rattle, the wires aren't pinched, and nothing moves when you push the stick hard in every direction.
+- **To take it off:** lift both clips from behind and swing the cap forward. Do this slowly and not often, because the clips bend across the print layers.
+- **If it fails:** the sizes are at the top of `cad/revision/fiveway/f_compact/build.py`. Don't print the plate yet.
+
+**Then the plate and the trackpoint extension**
+- **Plate:** `cad/revision/stl/nipboard_left_plate_rev7.stl` for the original and PCB versions, `cad/revision/stl/nipboard_left_plate_for_bezel_rev7.stl` for the bezel version. Flat as exported, with the same settings as the test piece. About an hour.
+- **Trackpoint extension:** `cad/revision/stl/nipboard_left_trackpoint_extension_rev7.stl`, the same file for both halves. Print it as in [step 1](#1-trackpoint-extension-all-versions), but with 100% infill. Its shaft is 3.0 mm thick.
+- **Check:** with everything fitted, push the trackpoint cap in all eight directions. The shaft must not touch the plate.
 
 ### 4. Trackpoint keycaps
 

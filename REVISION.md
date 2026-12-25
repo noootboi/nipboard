@@ -153,6 +153,15 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
   - Docs name revision 6 and have new steps for the battery, the wires' slack, getting the plate out and a thumb keycap test. Three pictures rendered again
   - Left for the plate batch, after the choice of holder: encoder hole 7.4 mm, TrackPoint shaft 3.0 mm
 - [x] F10 On branch `case-rev6`, from `origin/main`, for a pull request that the owner merges. The six rev 5 models go in as well, because the scripts need them, but not their STLs, so that nobody prints the wrong case
+- [x] F11 Sixth holder, `cad/revision/fiveway/f_compact`, for a small footprint (25 December 2026): made and checked in the model, then made stronger at the owner's request, still without screws: lowest safety factor 1.35 / 1.16 at 20 N. **The owner chose this one on 25 December 2026, provided its printed test piece works**
+- [x] F12 Plate revision 7, all six models: `cad/scripts/revise_plate_rev7.py`, made on copies of revision 6, which is unchanged (25 December 2026)
+  - This holder in the plates of all three versions, encoder hole 7.4 mm, TrackPoint shaft 3.0 mm with a 0.6 mm fillet. The case stays revision 6
+  - On the advisor's advice also the plate's TrackPoint hole, 4.0 to 4.5 mm. That leaves 0.75 mm around the thicker shaft instead of 0.5, and 1.28 mm of plate beside the hole
+  - Plate: holes -18.08 mm3, holder +613.96 mm3, equal to a separate trial. All six valid, one solid, same outline. No other part changed
+  - Fit: cap to the nearest keycap 3.08 mm, case 2.59, board 1.08. The encoder and switch overlap nothing. Seven STLs, all watertight. The left plate and the extension sliced without supports
+  - The old base, bezel and switch are hidden in the group `OldFiveWay2`. `check_3d.py` and `export_for_render.py` still look for them by name, so the pictures in `images/` show the old holder, and `space_below.json` was not made again
+- [ ] F13 **Waiting for the owner:** print and try the test piece. If it works, the revision 7 models can replace the main ones in `cad/` and `stl/`, with their figures in the README, and the pictures can be rendered again. If it doesn't, one correction to the holder, after asking the advisor
+- [x] F14 F11 and F12 are on branch `plate-rev7`, which starts from `case-rev6`, with their own pull request (25 December 2026, at the owner's request). Merge pull request 2 first
 
 ## Results
 

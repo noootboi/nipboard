@@ -1,4 +1,4 @@
-# nipboard: handoff (2026-12-24, after case revision 6)
+# nipboard: handoff (2026-12-25, after plate revision 7)
 
 DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZMK firmware. Work folder: `C:\nipboard v2\nipboard-pcb`. History, findings and decisions: `REVISION.md`, section F for this round.
 
@@ -6,16 +6,18 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 
 ## Done
 
-- Five holders for the 5-way switch, compared in `cad/revision/fiveway/README.md`. Four pass in the model, `a_dropin` doesn't.
+- Six holders for the 5-way switch, compared in `cad/revision/fiveway/README.md`. **The owner chose the sixth, `f_compact`** (one clip-on cap, no screws, smallest footprint), provided its printed test piece works.
 - Inspection of everything else: `cad/revision/inspection/FINDINGS.md`. No must-fix is open.
 - Case revision 6, all three versions, both halves: `cad/revision/nipboard_{left,right}{,_pcb,_bezel}_rev6.FCStd`, STLs in `cad/revision/stl/`. Made by `cad/scripts/revise_case_rev6.py` from the rev 5 models. The rev 4 PCB is unchanged and fits it.
+- Plate revision 7, all three versions, both halves: `cad/revision/nipboard_{left,right}{,_pcb,_bezel}_rev7.FCStd`, seven `*_rev7.stl` in `cad/revision/stl/`. Made by `cad/scripts/revise_plate_rev7.py` from the rev 6 models: `f_compact` in the plate, encoder hole 7.4 mm, TrackPoint hole 4.5 mm, TrackPoint shaft 3.0 mm. The cases are those of revision 6.
+- Case revision 6 and the first five holders are in pull request 2 (`case-rev6`), which the owner merges. `f_compact` and plate revision 7 are on `plate-rev7`, which starts from `case-rev6`, with their own pull request. Pull request 2 goes first.
 - Nothing has been printed, ordered or tried on real parts.
 
 ## Left
 
-1. **The owner picks a holder.** Recommended: `b_onepiece` if its test piece works, otherwise `e_integral`. Don't build one into the main models before that.
-2. **Then one plate batch** (ask the advisor agent first): the chosen holder in the plate of all three versions, the encoder hole at 7.4 mm (F5) and the TrackPoint extension's 3.0 mm shaft (F6, with a 4.5 mm hole in the plate if it rubs). Recheck only what changes.
-3. Still the owner's decision: whether the new PCB models replace `cad/nipboard_left_pcb.FCStd` and `nipboard_right_pcb.FCStd`. They said: only once the holder is chosen.
+1. **The owner prints and tries the test piece:** `cad/revision/fiveway/f_compact/stl/left_test_piece.stl` and `left_cap.stl`. The steps are in `PRINTING.md`, "5-way mount, plate revision 7".
+2. **If it works:** ask whether revision 7 may replace the main models and STLs in `cad/` and `stl/`. The owner said that waited for the holder. Then update the README's figures (7 mm, 4 mm, 2.4 mm, 0.8 mm and 1.5 mm) and render the pictures again: `check_3d.py` and `export_for_render.py` still look for `FiveWayBase` by name.
+3. **If it doesn't:** one correction to `f_compact/build.py`, after asking the advisor agent. Then make the revision 7 files again.
 4. Nice-to-haves are listed in `FINDINGS.md`. The owner wants them listed, not done.
 
 ## Decisions to keep

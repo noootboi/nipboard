@@ -44,6 +44,13 @@ In the original and bezel versions it also thickens two 0.5 mm strips beside the
 
 **PCB version:** the revision 4 board needs the revision 6 case, `cad/revision/stl/nipboard_left_case_for_pcb_rev6.stl`. The revision 4 case fits the board too, but has no wells for the encoder's legs. The revision 3 case has a similar name with no `rev` number, and its ledges would block the board. Don't print a case from `cad/nipboard_left_pcb.FCStd` or `cad/nipboard_right_pcb.FCStd` either. Those are older still.
 
+**Plate revision 7 (new, nothing printed yet):** this is a plate with a smaller holder for the 5-way switch, for all three versions. **Print the holder's small test piece first**, as described in [PRINTING.md](PRINTING.md#5-way-mount-plate-revision-7). Until that works, the plates in the table above stay the current ones. What's different:
+
+- The 5-way holder's leaning wall is part of the plate, and one clip-on cap holds the switch. It takes 11.8 × 12.8 mm of the plate instead of 18.2 × 15.7. The old 5-way parts don't fit this plate, and the new cap doesn't fit the old plates.
+- The encoder hole is 7.4 mm instead of 7, because printed holes come out small.
+- The trackpoint extension has a 3.0 mm shaft instead of 2.4, with a rounded foot, and its hole in the plate is 4.5 mm instead of 4. **Use the new extension with the new plate only.** In the old plate's hole it could rub.
+- The outline is the same, so the plate fits the revision 6 cases, the bezel and the circuit board as before.
+
 The 5-way parts and the trackpoint stem extension are the same in all three. See [Display bezel version](#display-bezel-version) for details.
 
 > **Before you print a case,** measure your battery, connectors and trackpoint module. The table is in [PRINTING.md](PRINTING.md#measure-before-printing-the-case).
@@ -54,8 +61,10 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | --- | --- |
 | `cad/revision/nipboard_left_rev6.FCStd`, `cad/revision/nipboard_left_pcb_rev6.FCStd`, `cad/revision/nipboard_left_bezel_rev6.FCStd`, and the same with `right` | All three versions with the revision 6 case, both halves. `cad/scripts/revise_case_rev6.py` made them from revision 5. |
 | `cad/revision/stl/nipboard_left_case_rev6.stl`, `cad/revision/stl/nipboard_left_case_for_pcb_rev6.stl`, `cad/revision/stl/nipboard_left_case_for_bezel_rev6.stl`, and the same with `right` | Revision 6 cases. **Print these.** |
+| `cad/revision/nipboard_left_rev7.FCStd`, `cad/revision/nipboard_left_pcb_rev7.FCStd`, `cad/revision/nipboard_left_bezel_rev7.FCStd`, and the same with `right` | All three versions with plate revision 7 in the revision 6 case. `cad/scripts/revise_plate_rev7.py` made them from revision 6. The old 5-way parts are still in there, hidden. |
+| `cad/revision/stl/nipboard_left_plate_rev7.stl`, `cad/revision/stl/nipboard_left_plate_for_bezel_rev7.stl`, `cad/revision/stl/nipboard_left_5way_cap_rev7.stl`, and the same with `right`; `cad/revision/stl/nipboard_left_trackpoint_extension_rev7.stl` for both halves | Plate revision 7 and its parts. Print the test piece in `cad/revision/fiveway/f_compact/stl/` first. |
 | `cad/revision/nipboard_left_rev5.FCStd` and the other five with `rev5` | The step before, with only the wells for the encoder's legs. `cad/scripts/revise_encoder_wells.py` made them. |
-| `cad/revision/fiveway/` | Five new holders for the 5-way switch, compared. None is part of the models yet. |
+| `cad/revision/fiveway/` | Six new holders for the 5-way switch, compared. The compact one, `f_compact`, is in the revision 7 plates. |
 | `cad/revision/inspection/FINDINGS.md` | What the inspection of the whole model found, and what is still open |
 | `cad/revision/nipboard_left_rev3.FCStd`, `cad/revision/nipboard_right_rev3.FCStd` | Original version with the revision 3 case, before the encoder wells |
 | `cad/revision/stl/nipboard_left_case_rev3.stl`, `cad/revision/stl/nipboard_right_case_rev3.stl` | Revision 3 cases for the original version. Print revision 6 instead. |
