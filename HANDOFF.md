@@ -1,4 +1,4 @@
-# nipboard: handoff (2026-12-25, after plate revision 7)
+# nipboard: handoff (2026-12-26, revision 7 is the main model)
 
 DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZMK firmware. Work folder: `C:\nipboard v2\nipboard-pcb`. History, findings and decisions: `REVISION.md`, section F for this round.
 
@@ -6,18 +6,19 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 
 ## Done
 
-- Six holders for the 5-way switch, compared in `cad/revision/fiveway/README.md`. **The owner chose the sixth, `f_compact`** (one clip-on cap, no screws, smallest footprint), provided its printed test piece works.
+- Six holders for the 5-way switch, compared in `cad/revision/fiveway/README.md`. **The owner chose the sixth, `f_compact`** (one clip-on cap, no screws, smallest footprint). The owner printed its test piece and reported on 26 December 2026 that it works.
 - Inspection of everything else: `cad/revision/inspection/FINDINGS.md`. No must-fix is open.
 - Case revision 6, all three versions, both halves: `cad/revision/nipboard_{left,right}{,_pcb,_bezel}_rev6.FCStd`, STLs in `cad/revision/stl/`. Made by `cad/scripts/revise_case_rev6.py` from the rev 5 models. The rev 4 PCB is unchanged and fits it.
 - Plate revision 7, all three versions, both halves: `cad/revision/nipboard_{left,right}{,_pcb,_bezel}_rev7.FCStd`, seven `*_rev7.stl` in `cad/revision/stl/`. Made by `cad/scripts/revise_plate_rev7.py` from the rev 6 models: `f_compact` in the plate, encoder hole 7.4 mm, TrackPoint hole 4.5 mm, TrackPoint shaft 3.0 mm. The cases are those of revision 6.
 - Case revision 6 and the first five holders are in pull request 2 (`case-rev6`), which the owner merges. `f_compact` and plate revision 7 are on `plate-rev7`, which starts from `case-rev6`, with their own pull request. Pull request 2 goes first.
-- Nothing has been printed, ordered or tried on real parts.
+- **The main models and STLs in `cad/` and `stl/` are now plate revision 7 in case revision 6** (26 December 2026, with the owner's yes). Scripts, README, PRINTING and the pictures follow. Results: `REVISION.md`, F13. Committed on `plate-rev7`, not pushed yet.
+- Apart from that test piece, nothing has been printed, ordered or tried on real parts.
 
 ## Left
 
-1. **The owner prints and tries the test piece:** `cad/revision/fiveway/f_compact/stl/left_test_piece.stl` and `left_cap.stl`. The steps are in `PRINTING.md`, "5-way mount, plate revision 7".
-2. **If it works:** ask whether revision 7 may replace the main models and STLs in `cad/` and `stl/`. The owner said that waited for the holder. Then update the README's figures (7 mm, 4 mm, 2.4 mm, 0.8 mm and 1.5 mm) and render the pictures again: `check_3d.py` and `export_for_render.py` still look for `FiveWayBase` by name.
-3. **If it doesn't:** one correction to `f_compact/build.py`, after asking the advisor agent. Then make the revision 7 files again.
+1. Ask the owner before pushing `plate-rev7` (pull request 3).
+2. The owner prints a whole plate, the trackpoint extension and a case. The steps are in `PRINTING.md`.
+3. Ask whether the four old 5-way STLs in `stl/` may go, and whether `step/nipboard_left_assembly.step` should be made again. It still shows the old parts.
 4. Nice-to-haves are listed in `FINDINGS.md`. The owner wants them listed, not done.
 
 ## Decisions to keep
@@ -33,7 +34,7 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 - `C:\nipboard v2\nipboard` is the owner's: read only. Don't change the main CAD, STL, STEP, `README.md` or `PRINTING.md` without a yes. Ask before overwriting a saved FreeCAD file or deleting the owner's objects. New models go in `cad/revision/`.
 - Ask before every commit and push, never to `main`. Commit as `noootboi` with the GitHub no-reply address in `git log`: the folder's own git settings hold another address. New work needs a new branch from `origin/main`.
 - Two autorouter runs at most, and ask first.
-- Never claim that something works on hardware.
+- Never claim that something works on hardware, unless the owner has reported it.
 
 ## Tools
 

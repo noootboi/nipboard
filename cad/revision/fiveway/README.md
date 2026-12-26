@@ -2,9 +2,9 @@
 
 Six ways to hold the 5-way switch more firmly than now. Each keeps the stick's angle and position, and each fits the switch you measured: 10 x 10.5 x 2.35 mm, with the 10.5 along the sides the legs come out of.
 
-**Nothing here has been printed or tried on real parts.** Every figure comes from the computer models.
+**Only the test piece of `f_compact` has been printed and tried.** The owner reported on 26 December 2026 that it works. Every figure here comes from the computer models.
 
-**The owner chose the sixth one, [`f_compact`](f_compact/NOTES.md), on 25 December 2026,** provided its test piece works. It is in the revision 7 plates in `cad/revision/`. The rest of this page is the comparison as it was before that.
+**The owner chose the sixth one, [`f_compact`](f_compact/NOTES.md), on 25 December 2026.** It is in the current plates in `cad/` and `stl/`. The rest of this page is the comparison as it was before that.
 
 ## My pick among the first five: the one-piece holder
 

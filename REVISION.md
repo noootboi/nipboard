@@ -159,8 +159,14 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
   - On the advisor's advice also the plate's TrackPoint hole, 4.0 to 4.5 mm. That leaves 0.75 mm around the thicker shaft instead of 0.5, and 1.28 mm of plate beside the hole
   - Plate: holes -18.08 mm3, holder +613.96 mm3, equal to a separate trial. All six valid, one solid, same outline. No other part changed
   - Fit: cap to the nearest keycap 3.08 mm, case 2.59, board 1.08. The encoder and switch overlap nothing. Seven STLs, all watertight. The left plate and the extension sliced without supports
-  - The old base, bezel and switch are hidden in the group `OldFiveWay2`. `check_3d.py` and `export_for_render.py` still look for them by name, so the pictures in `images/` show the old holder, and `space_below.json` was not made again
-- [ ] F13 **Waiting for the owner:** print and try the test piece. If it works, the revision 7 models can replace the main ones in `cad/` and `stl/`, with their figures in the README, and the pictures can be rendered again. If it doesn't, one correction to the holder, after asking the advisor
+  - The old base, bezel and switch are hidden in the group `OldFiveWay2`. `check_3d.py` and `export_for_render.py` still look for them by name, so the pictures in `images/` show the old holder, and `space_below.json` was not made again (done since, see F13)
+- [x] F13 The owner printed and tried the test piece: "Works, replace them" (26 December 2026). Plate revision 7 in case revision 6 is now the main model
+  - Replaced: the six models in `cad/`, and the plates, cases and trackpoint extension in `stl/`. New there: the 5-way caps and the PCB version's cases. Only the document's name inside each model differs from its `rev7` file
+  - The scripts that look for the old holder by name (`check_3d.py`, `survey_below.py`, `extract_positions.py`, `add_sockets.py`, `export_for_render.py`) now find the new one, and still work on older models
+  - Checks on copies of the new main models: all six valid, one solid per printed part, the same after a forced recompute. `check_stl`, `check_case`, `check_3d` and `check_fit` pass. `space_below.json` came out identical
+  - `positions_left.json` and `positions_right.json` still hold the old holder's clips, on purpose: the board was designed round them
+  - All the pictures in `images/` are rendered again, and the README and PRINTING follow the new models
+  - Left for the owner: the four old 5-way STLs in `stl/`, and `step/nipboard_left_assembly.step`, which is out of date. `make_right_half.py` doesn't know the new holder, so it must not be run
 - [x] F14 F11 and F12 are on branch `plate-rev7`, which starts from `case-rev6`, with their own pull request (25 December 2026, at the owner's request). Merge pull request 2 first
 
 ## Results

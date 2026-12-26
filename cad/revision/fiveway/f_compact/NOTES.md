@@ -10,9 +10,9 @@ Made on 25 December 2026, after the other five, because a small footprint matter
 
 The switch with its legs is 13.0 wide, so it can hardly get narrower.
 
-**Chosen by the owner on 25 December 2026, provided the test piece works.** The revision 7 models in `cad/revision/` have it in the plates of all three versions.
+**Chosen by the owner on 25 December 2026.** It is in the plates of all three versions, in `cad/` and `stl/`.
 
-**Nothing has been printed or tried on real parts.** Everything below comes from the computer models.
+**The test piece has been printed and tried, and works** (the owner, 26 December 2026). A whole plate hasn't been printed yet. The figures below come from the computer models.
 
 **Parts per half:** plate (changed) and cap. Board and case don't change.
 
@@ -47,6 +47,6 @@ The switch with its legs is 13.0 wide, so it can hardly get narrower.
 - The clips bend across the print layers: about 1 % strain (hand estimate), not far from what PETG takes there. Put the cap on slowly and don't take it off often.
 - A broken wall means a new plate. A broken cap is a 6 minute print.
 - The way for the wires has only had a quick check in the model: a bundle 1.5 mm thick passes on each side.
-- `stl/*_plate.stl` here is the plate with only this holder changed. **To build a keyboard, print the revision 7 plate from `cad/revision/stl/`:** it also has the wider encoder and TrackPoint holes.
+- `stl/*_plate.stl` here is the plate with only this holder changed. **To build a keyboard, print the plate from `stl/`:** it also has the wider encoder and TrackPoint holes.
 
 **The test piece must show:** the hook goes in, both clips click without whitening, the switch doesn't rattle, and three wires fit past each side.

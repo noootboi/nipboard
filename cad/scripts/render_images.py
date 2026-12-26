@@ -1,10 +1,10 @@
 # Renders the pictures in images/ from meshes made by export_for_render.py.
 #
 # 1. Export the models (FreeCAD 26.3), once per file:
-#    freecadcmd export_for_render.py -- cad/revision/nipboard_left_rev6.FCStd       <work>/mesh_left
-#    freecadcmd export_for_render.py -- cad/revision/nipboard_left_bezel_rev6.FCStd <work>/mesh_bezel
+#    freecadcmd export_for_render.py -- cad/nipboard_left.FCStd       <work>/mesh_left
+#    freecadcmd export_for_render.py -- cad/nipboard_left_bezel.FCStd <work>/mesh_bezel
 #    (add  --cut-caps <folder>  to use the cut F, G, V, B keycaps world_F.stl ...)
-#    (optional right half: cad/revision/nipboard_right_rev6.FCStd -> <work>/mesh_right)
+#    (optional right half: cad/nipboard_right.FCStd -> <work>/mesh_right)
 # 2. Render (Blender 4.4, EEVEE, headless):
 #    blender.exe -b -P render_images.py -- --left <work>/mesh_left --bezel <work>/mesh_bezel \
 #        [--right <work>/mesh_right] --out <folder> [--only name1,name2] [--width 1600] [--list]
@@ -136,10 +136,10 @@ def ann_layout(ctx):
             pts.append(P((cx + sx * math.cos(th) - sy * math.sin(th), cy + sx * math.sin(th) + sy * math.cos(th), 2.3)))
         items.append(dict(t="line", pts=pts, color="#4a86c8", width=2.2, dash=[3, 5]))
     # callouts
-    items.append(dict(t="circle", center=P((TP_AXIS[0], TP_AXIS[1], 2.3)), r=ctx.mm(2.0) + 6, color="#7b2d8e", width=4))
-    items.append(dict(t="label", text="Trackpoint hole \u00d84.0\nX 87.481  Y 12.793", anchor=P((TP_AXIS[0], TP_AXIS[1] + 2.0, 2.3)),
+    items.append(dict(t="circle", center=P((TP_AXIS[0], TP_AXIS[1], 2.3)), r=ctx.mm(2.25) + 6, color="#7b2d8e", width=4))
+    items.append(dict(t="label", text="Trackpoint hole \u00d84.5\nX 87.481  Y 12.793", anchor=P((TP_AXIS[0], TP_AXIS[1] + 2.25, 2.3)),
                       pos=P((90, 63.5, 0)), color="#7b2d8e", size=25))
-    items.append(dict(t="label", text="5-way (FW_X 67.0, FW_Y \u221211.0)\nstick aims \u221215.5\u00b0 at the main thumb key\nbase drops into a 0.4 mm recess,\nwires pass through the 5.6 \u00d7 4.2 hole",
+    items.append(dict(t="label", text="5-way (FW_X 67.0, FW_Y \u221211.0)\nstick aims \u221215.5\u00b0 at the main thumb key\nits leaning wall is part of the plate,\nand one cap clips onto it",
                       anchor=P((64, -13, 2.5)), pos=P((38, -29, 0)), color="#a05a10", size=25, align="center"))
     items.append(dict(t="label", text="nice!nano socket slots", anchors=[P((127.3, 22, 2.3)), P((113, 28, 2.3))], pos=P((127, 56, 0)), color="#333", size=24))
     items.append(dict(t="label", text="nice!view socket slot", anchor=P((114, 7.9, 2.3)), pos=P((131, -30.5, 0)), color="#333", size=24))
@@ -151,8 +151,8 @@ def ann_layout(ctx):
 
 def ann_recess(ctx):
     P = ctx.px
-    return [dict(t="label", text="0.4 mm recess for the 5-way base", anchor=P((64, -11.5, 1.9)), pos=(520, 960), color="#333", size=30),
-            dict(t="label", text="5.6 \u00d7 4.2 hole for the wires", anchor=P((63, -9.3, 1.9)), pos=(430, 250), color="#333", size=30)]
+    return [dict(t="label", text="Leaning wall of the 5-way holder, part of the plate", anchor=P((64.6, -12.6, 9.0)), pos=(1050, 960), color="#333", size=30),
+            dict(t="label", text="5.6 \u00d7 4.2 hole for the wires", anchor=P((59.0, -8.8, 2.3)), pos=(330, 250), color="#333", size=30)]
 
 
 def ann_tpcaps(ctx):
