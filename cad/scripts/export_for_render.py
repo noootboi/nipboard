@@ -183,7 +183,7 @@ def main():
             continue
         if "FiveWayCap" in names and OLD_FIVEWAY.match(n):
             continue
-        if half == "right" and not (n.endswith("_R") or "Right" in n):
+        if half == "right" and not (n.endswith("_R") or "Right" in n or n.startswith("PCB_")):
             continue  # hidden left masters
         if n == "CaseRight" and relieved:
             continue

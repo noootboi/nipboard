@@ -3,11 +3,15 @@
 # 1. Export the models (FreeCAD 26.3), once per file:
 #    freecadcmd export_for_render.py -- cad/nipboard_left.FCStd       <work>/mesh_left
 #    freecadcmd export_for_render.py -- cad/nipboard_left_bezel.FCStd <work>/mesh_bezel
+#    freecadcmd export_for_render.py -- cad/nipboard_left_pcb.FCStd   <work>/mesh_pcb
 #    (add  --cut-caps <folder>  to use the cut F, G, V, B keycaps world_F.stl ...)
-#    (optional right half: cad/nipboard_right.FCStd -> <work>/mesh_right)
+#    (optional right halves: cad/nipboard_right.FCStd -> <work>/mesh_right,
+#     cad/nipboard_right_pcb.FCStd -> <work>/mesh_pcb_right)
+#    Images named render_pcb_* show the PCB version. The others show the hand-wired
+#    version, except render_bezel_version. The plate is the same in both.
 # 2. Render (Blender 4.4, EEVEE, headless):
 #    blender.exe -b -P render_images.py -- --left <work>/mesh_left --bezel <work>/mesh_bezel \
-#        [--right <work>/mesh_right] --out <folder> [--only name1,name2] [--width 1600] [--list]
+#        --pcb <work>/mesh_pcb [--right <work>/mesh_right] [--pcb-right <work>/mesh_pcb_right] --out <folder> [--only name1,name2] [--width 1600] [--list]
 #
 # Blender draws the 3D part. Labels, axes and leader lines are drawn afterwards
 # with Pillow, which Blender does not ship, so the script calls FreeCAD's Python
@@ -33,11 +37,15 @@ BG = (0.93, 0.94, 0.95)
 CUT_C = (0.95, 0.60, 0.15)
 SMOOTH_GROUPS = {"keycap", "tp_cap", "knob", "encoder", "tp_extension", "battery", "bezel", "view", "nano", "fiveway_switch", "switch"}
 TRANSLUCENT = 0.16
+SECTIONED = ("plate", "case", "tp_module", "tp_extension", "tp_cap", "other")
 
 # Back wall of the case (outer face), see the model notes.
 WALL_P0 = (77.30, 57.83)
 WALL_ANG = math.radians(-13.067)
 TP_AXIS = (87.481, 12.793)
+
+
+PCB_SWITCH = (125.0, -7.3, -3.5)  # power switch on the circuit board, at the inner side wall
 
 
 def wall_pt(u, v=0.0, z=0.0):
@@ -109,6 +117,36 @@ image("render_back_edge.png", src="left", show={"plate", "case", "nano", "view",
       cam=dict(kind="persp", az="wall", el=12, lens=70, fit=("pt", wall_pt(30, 0, -1), 24), margin=0.0), ground=None, ann="back_edge")
 image("render_both_halves.png", src="left", show=ALL - {"bezel", "knob"}, size=(1600, 780), halves=True,
       cam=dict(kind="persp", az=0, el=52, lens=120, fit={"case"}, margin=0.04), ground="auto")
+
+# The switch-clip pockets are cut into the plate's underside, so they only show from below.
+image("render_plate_underside.png", src="left", show={"plate"}, size=(1600, 1000),
+      cam=dict(kind="ortho", az=0, el=-90, fit={"plate"}, margin=0.06), ground=None, ann="underside",
+      light=(0.45, 1.5), light_below=38)
+image("render_clip_pockets_closeup.png", src="left", show={"plate"}, size=(1600, 1100),
+      cam=dict(kind="persp", az=-25, el=-50, lens=95, fit=("pt", (41, 24, 0), 16), margin=0.0), ground=None, ann="pockets",
+      light=(0.45, 1.5), light_below=38)
+
+# The PCB version: only the views where it differs from the hand-wired one.
+# Its circuit board, sockets, power switch and reset button are in the group "other".
+PCB_ALL = ALL - {"bezel", "knob", "power_switch", "reset_button"}
+image("render_pcb_both_halves.png", src="pcb", show=PCB_ALL, size=(1600, 780), halves=True,
+      cam=dict(kind="persp", az=0, el=52, lens=120, fit={"case"}, margin=0.04), ground="auto")
+image("render_pcb_assembly_iso.png", src="pcb", show={"plate", "case", "fiveway", "other"}, size=(1600, 1100),
+      cam=dict(kind="persp", az=-28, el=38, lens=90, fit={"case"}, margin=0.06), ground="auto")
+image("render_pcb_board_in_case.png", src="pcb", show={"case", "encoder", "other"}, size=(1600, 1100),
+      cam=dict(kind="persp", az=-22, el=48, lens=90, fit={"case"}, margin=0.05), ground="auto")
+image("render_pcb_components_inside.png", src="pcb", show={"case", "encoder", "battery", "jst", "tp_module", "tp_extension"}, size=(1600, 1100),
+      cam=dict(kind="persp", az=-22, el=48, lens=90, fit={"case"}, margin=0.05), ground="auto")
+image("render_pcb_back_edge.png", src="pcb", show={"plate", "case", "nano", "view", "keycap", "switch", "other"}, size=(1600, 900),
+      cam=dict(kind="persp", az="wall", el=12, lens=70, fit=("pt", wall_pt(30, 0, -1), 24), margin=0.0), ground=None, ann="pcb_back_edge")
+image("render_pcb_power_switch.png", src="pcb", show={"plate", "case", "nano", "view", "keycap", "switch", "encoder", "other"}, size=(1600, 900),
+      cam=dict(kind="persp", az=77, el=12, lens=85, fit=("pt", PCB_SWITCH, 16), margin=0.0), ground=None, ann="pcb_switch")
+image("render_pcb_trackpoint_section.png", src="pcb", show={"plate", "case", "tp_module", "tp_extension", "tp_cap", "other"}, size=(1600, 1100),
+      section=dict(through=TP_AXIS, angle=90.0), cam=dict(kind="persp", az="section", el=22, lens=100, fit=("pt", (87.5, 12.8, 0), 19), margin=0.0),
+      ground=None, ann="section",
+      hide={"PCB_Copper_Parts"}, board_drop=0.03)  # copper and touching faces would show through the cut as streaks
+image("render_pcb_trackpoint_counterbores_underside.png", src="pcb", show={"case"}, size=(1600, 1100),
+      cam=dict(kind="ortho", az=0, el=-90, fit=("pt", (87.5, 12.8, -12), 20), margin=0.0), ground=None, ann="counterbores")
 
 
 # ---------------------------------------------------------------- annotation helpers (3D side)
@@ -189,8 +227,37 @@ def ann_back_edge(ctx):
     ]
 
 
+def pocket_pts(ctx, name):
+    """Middle of the four clip pockets of one switch, on the plate's underside."""
+    pl = next(o for o in ctx.meta("switch") if o["object"] == name)["placement"]
+    th = math.radians(pl["yaw_deg"])
+    return [ctx.px((pl["base"][0] + 7.5 * math.cos(th + k * math.pi / 2), pl["base"][1] + 7.5 * math.sin(th + k * math.pi / 2), 0.4)) for k in range(4)]
+
+
+def ann_underside(ctx):
+    a = pocket_pts(ctx, "SW_c0r1")
+    return [dict(t="label", text="Switch-clip pockets, four around every key", anchors=a, pos=(ctx.W * 0.7, ctx.H * 0.92), color="#333", size=30)]
+
+
+def ann_pockets(ctx):
+    return [dict(t="label", text="Clip pockets, 5 mm wide. They leave 1.5 mm\nof plate for the switch clips to hook under", anchors=pocket_pts(ctx, "SW_c2r1"),
+                 pos=(ctx.W * 0.5, ctx.H * 0.9), color="#333", size=30)]
+
+
+def ann_pcb_back_edge(ctx):
+    P = ctx.px
+    return [dict(t="label", text="Reset button, through a 1.6 mm hole", anchor=P((96.7, 53.3, -1.9)), pos=(ctx.W * 0.3, ctx.H * 0.86), color="#333", size=32),
+            dict(t="label", text="USB-C notch", anchor=P(wall_pt(48.1, 0.2, 3.4)), pos=P(wall_pt(54, 12, 18)), color="#333", size=32)]
+
+
+def ann_pcb_switch(ctx):
+    return [dict(t="label", text="Power switch on the circuit board,\nthrough a slot in the inner side wall", anchor=ctx.px((124.5, -7.3, -1.9)),
+                 pos=(ctx.W * 0.5, ctx.H * 0.86), color="#333", size=32)]
+
+
 ANN = {"layout": ann_layout, "recess": ann_recess, "tpcaps": ann_tpcaps, "counterbores": ann_counterbores,
-       "section": ann_section, "back_edge": ann_back_edge}
+       "section": ann_section, "back_edge": ann_back_edge,
+       "underside": ann_underside, "pockets": ann_pockets, "pcb_back_edge": ann_pcb_back_edge, "pcb_switch": ann_pcb_switch}
 
 
 # ================================================================ Blender side
@@ -411,14 +478,21 @@ if HAVE_BPY:
 
         # ---- geometry
         recs = import_set(dirs[spec["src"]], spec["show"])
+        for r in [r for r in recs if r["meta"]["object"] in spec.get("hide", ())]:
+            bpy.data.objects.remove(r["ob"])
+            recs.remove(r)
+        if spec.get("board_drop"):
+            for r in recs:
+                if r["meta"]["object"].startswith("PCB_"):
+                    r["ob"].data.transform(Matrix.Translation((0, 0, -spec["board_drop"])))
         halves_x = None
         if spec.get("halves"):
             xs = pts_of(recs, {"case"})[:, 0]
             gap = 25.0
             mx = xs.max() + gap / 2
-            if dirs.get("right"):
-                rman = load_manifest(dirs["right"])
-                rrecs = import_set(dirs["right"], spec["show"], tag="R_")
+            rkey = "pcb_right" if spec["src"] == "pcb" else "right"
+            if dirs.get(rkey):
+                rrecs = import_set(dirs[rkey], spec["show"], tag="R_")
                 # move the right model so its inner edge (smallest x if it is a mirror about x=0) faces the left half
                 rx = pts_of(rrecs, {"case"})[:, 0]
                 dx = xs.max() + gap - rx.min()
@@ -426,7 +500,7 @@ if HAVE_BPY:
                     r["v"] = r["v"] + np.array([dx, 0, 0])
                     r["ob"].location = (dx, 0, 0)
             else:
-                rrecs = import_set(dirs["left"], spec["show"], tag="R_", mirror_x=mx)
+                rrecs = import_set(dirs[spec["src"]], spec["show"], tag="R_", mirror_x=mx)
             recs += rrecs
         for r in recs:
             m = r["meta"]
@@ -443,14 +517,14 @@ if HAVE_BPY:
             keep = -1.0  # keep the side opposite the camera
             cut_normal = np.array(nrm)
             for r in recs:
-                if r["meta"]["group"] in ("plate", "case", "tp_module", "tp_extension", "tp_cap"):
+                if r["meta"]["group"] in SECTIONED:
                     bisect_mesh(r["ob"], pt, nrm, keep)
                     r["v"] = np.array([list(v.co) for v in r["ob"].data.vertices]) if len(r["ob"].data.vertices) else r["v"]
         translucent = spec.get("translucent", set())
         for r in recs:
             m = r["meta"]
             ob = r["ob"]
-            cutflag = bool(sec) and m["group"] in ("plate", "case", "tp_module", "tp_extension", "tp_cap")
+            cutflag = bool(sec) and m["group"] in SECTIONED
             ob.data.materials.append(material_for(m, translucent, cutflag))
             if m["group"] in SMOOTH_GROUPS:
                 smooth_object(ob, 30 if m["group"] != "keycap" else 40)
@@ -552,10 +626,22 @@ if HAVE_BPY:
         bgn.inputs["Color"].default_value = (*BG, 1)
         lw, ls_ = spec.get("light", (0.68, 0.70))
         bgn.inputs["Strength"].default_value = lw
+        if spec.get("light_below"):  # keep the backdrop as light as in the other pictures, so the plate stands out
+            nt = world.node_tree
+            seen = nt.nodes.new("ShaderNodeBackground")
+            seen.inputs["Color"].default_value = (*BG, 1)
+            mix = nt.nodes.new("ShaderNodeMixShader")
+            nt.links.new(nt.nodes.new("ShaderNodeLightPath").outputs["Is Camera Ray"], mix.inputs[0])
+            nt.links.new(bgn.outputs[0], mix.inputs[1])
+            nt.links.new(seen.outputs[0], mix.inputs[2])
+            nt.links.new(mix.outputs[0], nt.nodes["World Output"].inputs["Surface"])
         # sun from the upper left of the camera view
         la = math.radians(az if isinstance(az, (int, float)) else 0) + math.radians(-45)
         le = math.radians(72 if cd["el"] in (90, -90) else 55)
         ldir = Vector((math.sin(la) * math.cos(le), -math.cos(la) * math.cos(le), math.sin(le)))
+        if spec.get("light_below"):  # light the underside, this many degrees below the horizon
+            le = math.radians(spec["light_below"])
+            ldir = Vector((math.sin(la) * math.cos(le), -math.cos(la) * math.cos(le), -math.sin(le)))
         sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
         sc.collection.objects.link(sun)
         sun.data.energy = ls_
@@ -606,6 +692,8 @@ def main_blender():
     ap.add_argument("--left", required=True)
     ap.add_argument("--bezel")
     ap.add_argument("--right")
+    ap.add_argument("--pcb")
+    ap.add_argument("--pcb-right")
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="")
     ap.add_argument("--width", type=int, default=1600)
@@ -616,11 +704,14 @@ def main_blender():
     if a.list:
         print("\n".join(IMAGES))
         return
-    dirs = {"left": a.left, "bezel": a.bezel or a.left, "right": a.right}
+    dirs = {"left": a.left, "bezel": a.bezel or a.left, "right": a.right, "pcb": a.pcb, "pcb_right": a.pcb_right}
     only = [s if s.endswith(".png") else s + ".png" for s in a.only.split(",") if s]
     jobs = []
     for name, spec in IMAGES.items():
         if only and name not in only:
+            continue
+        if not dirs[spec["src"]]:
+            print("SKIP", name, "(no --%s folder)" % spec["src"])
             continue
         print("RENDER", name, flush=True)
         jobs.append(render_one(name, spec, a, dirs))
@@ -645,7 +736,8 @@ def annotate(jf):
     dr = ImageDraw.Draw(ov)
 
     def font(sz, bold=False):
-        for p in (("C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf"), "C:/Windows/Fonts/arial.ttf"):
+        for p in (("C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf"), "C:/Windows/Fonts/arial.ttf",
+                  "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
             try:
                 return ImageFont.truetype(p, int(sz * S))
             except Exception:
