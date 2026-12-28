@@ -10,15 +10,15 @@ The settings are for a **Bambu Lab A1 with a 0.4 mm nozzle**. Every part fits th
 
 | Version | Plate | Case | Extra parts |
 | --- | --- | --- | --- |
-| Original | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_rev3.stl` | None |
-| PCB (revision 4) | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
-| Display bezel | `stl/nipboard_left_plate_for_bezel.stl` | `stl/nipboard_left_case_for_bezel.stl` | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
+| Original | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_rev6.stl` | None |
+| PCB (revision 4 board) | `stl/nipboard_left_plate.stl` | `cad/revision/stl/nipboard_left_case_for_pcb_rev6.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
+| Display bezel | `stl/nipboard_left_plate_for_bezel.stl` | `cad/revision/stl/nipboard_left_case_for_bezel_rev6.stl` | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 
 All three versions use `stl/nipboard_left_trackpoint_extension.stl` and the 5-way parts `stl/5-way_top_2.stl` and `stl/5-way-bottom_2.stl`.
 
 The right half uses the same names with `right` in place of `left`, plus `stl/nipboard_right_5way_base.stl` and `stl/nipboard_right_5way_bezel.stl`. Print the encoder knob and trackpoint extension a second time from the left files, because they are symmetric.
 
-**Don't mix the cases.** The original and PCB versions share a plate, but each needs its own case. The bezel version's plate and case fit only each other. For the PCB version, the case must match the board: a board with "nipboard rev 4" printed on it needs the case with `rev4` in its name.
+**Don't mix the cases.** The original and PCB versions share a plate, but each needs its own case. The bezel version's plate and case fit only each other. Print the cases with `rev6` in their names. The PCB version's revision 6 case is the one for a board with "nipboard rev 4" printed on it.
 
 ## Print order
 
@@ -50,9 +50,10 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 
 ### 3. Case (last)
 
-- **File:** `cad/revision/stl/nipboard_left_case_rev3.stl` (original), `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl` (PCB) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
+- **File:** `cad/revision/stl/nipboard_left_case_rev6.stl` (original), `cad/revision/stl/nipboard_left_case_for_pcb_rev6.stl` (PCB) or `cad/revision/stl/nipboard_left_case_for_bezel_rev6.stl` (bezel)
 - **Orientation:** as exported, floor on the bed, opening up.
-- **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. Supports are needed under the case. The underside has two recesses, each about 70 × 20 mm and 1 mm above the bed, and the screw counterbores are 2 mm deep. Turn supports on for those.
+- **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. **No supports:** the underside is flat, apart from two rings 1 mm wide in the screw counterbores. The roofs of the openings in the walls are bridges of up to about 11 mm. If you leave automatic supports on, the slicer puts a little in those openings, where it is hard to get out. This was checked in the slicer, not in print.
+- **Clean up:** clear any sagging or stringing from the openings in the walls, and check that the two push holes in the floor (5 and 6 mm) are open.
 - **Check:** the plate sits on the case, the trackpoint posts take the module screws, and the battery, JST holder and switch pockets take their parts. Measure the items in the table below before you print the case.
 - **Friction fit (original and PCB versions):** the plate is held by friction, with no screws. The model has no gap between the plate and the case walls on purpose: the print's tolerance and layer lines make the grip. Try the bare plate in the case before you fit any parts to it.
 
@@ -61,7 +62,7 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 - **Before printing it:** do the paper fit test in [pcb/fit_test](pcb/fit_test/README.md).
 - **Ledges:** clear any stringing from the three small ledges on the outer wall. The board sits just above them, with 0.1 to 0.2 mm to spare.
 - **Thin wall:** the wall behind the recess for the power switch, on the inner side, is only about 0.6 mm thick. Check in the slicer's preview that it's there and has no gaps, and don't press hard on it.
-- **Power switch slot:** clear any stringing or support plastic from the slot, the recess outside it and the groove above it. The switch's handle comes down the groove when the board goes in.
+- **Power switch slot:** clear any stringing from the slot, the recess outside it and the groove above it. The switch's handle comes down the groove when the board goes in.
 - **Reset hole:** check that a pin goes through the 1.6 mm hole in the back wall.
 - **Check:** with the board fitted to the plate, it goes straight down into the case without force on the power switch, and the handle moves freely both ways. The handle ends about level with the bottom of the recess, so use a fingernail or a pen tip.
 
@@ -85,6 +86,19 @@ Print these with the plate, so you can test the clips before filling it. They ne
 - **Orientation:** as exported, top face down, with supports under the dish. Resin gives a better surface and stem fit.
 - **Check:** the cap presses onto a switch, and the red trackpoint cap moves without touching it.
 
+### 5. Thumb keycaps: test one first
+
+In the model, the thumb keycaps' corners come very close to the switch when the key is pressed all the way. Only a real switch can show whether they touch, so print one before you print all four.
+
+1. Print one thumb keycap the way you will print the rest, and clean its underside.
+2. Fix a switch so that it can't move. Without the cap, measure how far its stem goes down.
+3. Push the cap fully on, and measure how far its centre goes down.
+4. Hold it down, and slide a strip of printer paper between the cap and the switch at each corner.
+5. Press near each corner and each edge. The switch must work every time, without sticking.
+
+- **Pass:** the second distance is at most 0.2 mm less than the first, the paper goes in at all four corners, and step 5 works.
+- **If the corners touch:** file the inside of all four corners by the difference plus 0.2 mm, but at most 1.0 mm. Then test again.
+
 ## Measure before printing the case
 
 "Model" is from the FreeCAD file, and "README" is from the README. Fill in "Yours" from your own parts.
@@ -94,7 +108,7 @@ Print these with the plate, so you can test the clips before filling it. They ne
 | Battery | Length, cell and protection board | 60 mm (55 cell + 5 board) | 62.0 mm pocket | | Use a shorter cell. The pocket is in `Body001`, no Params cell |
 | Battery | Width | 50 mm | 50.5 mm pocket | | Same |
 | Battery | Thickness | 7.5 mm, top at z -3.5 | Top at or below z -3.5 (0.6 mm below the switches' centre posts at z -2.9, or about 0.45 mm below the PCB version's sockets) | | Use a thinner cell. The model has no swelling allowance |
-| Battery | Lead exit side | Leads exit through a 2.0 x 5.2 mm slot in the wall, case x 53.5 to 55.5, y 45.7 to 50.9 | Slot at the pocket's end | | Flip the cell, or move the slot in `Sketch022` |
+| Battery | Leads: thickness, and where they leave the cell | A channel 2 mm deep and 4.5 mm high runs along the pocket's end to a 4.0 x 5.0 mm notch at the back corner | Up to 1.7 mm thick, and more than 7 mm from the pocket's front corner | | Turn the cell over |
 | JST, narrow half (4.8 mm) | Body width | 4.85 mm slot, 6.7 mm long | Under 4.85 mm | | Widen the slot in the case sketch |
 | JST, wide half (5.8 mm) | Body width | 5.85 mm slot, 6.0 mm long | Under 5.85 mm | | Same |
 | JST pair | Height | 4.5 mm (z -9.5 to -5.0) | 6.5 mm, to stay under the switches' centre posts at z -2.9. PCB version: 4.5 mm, as modelled, because the board's parts hang lower | | Use a lower housing |
@@ -113,3 +127,26 @@ Print these with the plate, so you can test the clips before filling it. They ne
 The PCB version's power switch and reset button are soldered to the board, so they have no pockets to measure. Buy the exact parts listed in [pcb/PLAN.md](pcb/PLAN.md#parts-for-one-half).
 
 The USB-C notch floor is at z 2.4 in all the cases. The port's centre is at z 5.9. In the model, a plug body up to 12.35 x 6.5 mm clears the cases and the bezel.
+
+## Fitting the battery
+
+1. **Wrap it if there is no circuit board.** In the original and bezel versions, the switch pins end about 1.4 mm above the battery, before any solder. Clip and smooth the solder tails, and cover the battery with one layer of polyimide tape. The PCB version needs the tape too: see [pcb/PLAN.md](pcb/PLAN.md#building-a-half).
+2. **Lay a strip of plastic film under it,** lengthwise, so that you can lift it out later: about 10 x 100 mm and at most 0.1 mm thick. Bring one end up at each end of the battery, and fold it flat on the case there, never on top of the battery.
+3. **Push the battery away from its leads,** then press the leads into the channel at the pocket's end and lead them out through the notch. If they leave the cell at the front corner, turn the cell over. In one of the two halves you will probably have to.
+4. **PCB version:** battery, film and tape together may be at most 7.7 mm thick.
+
+To take the battery out, unplug it and pull both ends of the film. Never pry it out: a dented lithium battery can catch fire.
+
+**Leave about 80 mm of slack** in every wire between the case and the plate, or you can't lift the plate out: the battery's lead and the TrackPoint's cable and, in the original and bezel versions, the wires to the power switch and reset button. In the PCB version, fold the slack flat on the floor beside the battery. Hold the battery lead down next to J6 with a dab of hot glue, at most 2 mm high.
+
+## Taking the plate out
+
+The case has two holes in its floor to push the plate out through. The plate won't come up level, because the battery is in the way on the outer side. Whether it comes up easily depends on the print, and nobody has tried it yet.
+
+1. Pull the TrackPoint's red cap off. In the bezel version, take the bezel off too.
+2. Look into both holes, and move any wire out of the way.
+3. Take a blunt plastic or wooden rod, 4 mm thick and at least 30 mm long. Hold it upright, because a leaning rod can press on a switch.
+4. Push a few millimetres through the 5 mm hole, then through the 6 mm hole, in turns.
+5. When the inner end of the plate stands above the case's edge, grip it there and lift.
+
+The encoder's nut must be on, or the encoder stays behind.

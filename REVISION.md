@@ -124,6 +124,36 @@ Advisor's corrections to keep to:
 
 Routing, for the owner: the router was started **three** times on this layout, one more than the rule above allows: the real run (stopped after 23 minutes, 14 connections missing) and two short tests on a copy. The advisor's answer: no more starts without the owner's yes. The rest is done by scripts, two tries for each connection.
 
+### F. Encoder wells, 5-way holders, inspection, rev 5 case (asked 23 December 2026)
+
+Request: "fix all issues that you can, then use 10 subagents. 5 to create new possible versions of the 5 way switch holder, ensure that it is a solid fit and sturdy, you can change any and all aspects as long as it retains it's angle. then use 5 to inspect every other component of the 3d model for any improvements or issues. These models will be overseen by another 2 models". Later: faster, more subagents, and the second half in its own session.
+
+- [x] F1 A4-3 fixed: `cad/scripts/revise_encoder_wells.py` cuts five wells, 1 mm deep, in the case floor under the encoder's legs. Copies: `cad/revision/nipboard_{left,right}{,_pcb,_bezel}_rev5.FCStd`, STLs `cad/revision/stl/*_rev5.stl`. All six cases valid, one solid, watertight, no overlap with the encoder. `check_case.py` and `check_3d.py` pass on the PCB pair. Only the case changed, so the rev 4 board still fits
+- [x] F2 The bezel case still had the 0.5 mm floor strips (A6-1): filled in its rev 5 copies, now 1.5 mm
+- [x] F3 The models had been grey since `42bcaec` (saved from the shell). `cad/scripts/restore_colours.py` put the colours of `737a5fa` back in the six rev 5 files
+- [x] F4 All 21 pictures in `images/` rendered again from the rev 5 models and compared with the old ones
+- [x] F5 Five holders in `cad/revision/fiveway/<name>/`, each with its own `NOTES.md`
+  - Four pass on the computer: `b_onepiece`, `c_screwed`, `e_integral`, and `d_dovetail` after its one repair. `a_dropin` is "not ready": too weak even after its one repair. No design gets a second repair unless the owner picks it
+- [x] F6 Comparison for the owner in `cad/revision/fiveway/README.md`, checked by the overseer and the advisor (24 December 2026). Recommended: `b_onepiece` if its test piece works, otherwise `e_integral`. **Waiting for the owner's choice.** Don't build a holder into the main models before that, and don't reopen a design unless the owner picks it
+- [x] F7 Inspection of everything else, with its own overseer: `cad/revision/inspection/FINDINGS.md` (24 December 2026). Ten should-fixes hold up, no must-fix is open. Its own numbers F1 to F10 are not the steps of this list
+- [x] F8 Asked the owner on 24 December 2026. Answers:
+  - Docs: name the revision 5 cases, with the inspectors' small build-step corrections. Done in `README.md`, `PRINTING.md`, `pcb/PLAN.md` and `WIRING.md` (the encoder wires' loop)
+  - The two recesses under the case have no purpose: fill them
+  - Holder: the strongest design, and the plate may change. The owner makes the final choice from the comparison
+  - Findings: apply every should-fix that the inspection session has verified, as new revision files. Only list the nice-to-haves
+  - Getting the plate out: 5 to 6 mm push holes in the case floor. The friction fit stays as it is
+  - When holders and docs are done and checked: commit on a new branch from `origin/main`, push, open a pull request. The owner merges
+  - The PCB models in `cad/` are replaced only once the holder is chosen
+  - Their 5-way switch, measured ("about"): body 10 x 10.5 x 2.35 mm, legs 1.5 mm out from each side, round boss 5.3 mm across on the front, stalk 6.38 mm tall. The 10.5 runs along the sides the legs come out of (confirmed the same day), which is what all five holders assume. Every holder must fit this switch first
+- [x] F9 Case revision 6, all six cases, with the four verified case fixes: `cad/scripts/revise_case_rev6.py`, made on copies of revision 5, which is unchanged
+  - Both recesses filled, two push holes, a channel for the battery's leads, and in the hand-wired cases a post under the inner thumb key
+  - Every step changed the volume by exactly what the inspection measured. All six: valid, one solid, same size outside, watertight STL
+  - PCB pair: `space_below.json` made again (179 values changed, none to less room), then `check_fit.py`, `check_case.py` and `check_3d.py` pass
+  - Sliced with OrcaSlicer: no supports needed. What is left are bridges of up to about 11 mm over the openings in the walls, and two rings 1 mm wide in the screw counterbores
+  - Docs name revision 6 and have new steps for the battery, the wires' slack, getting the plate out and a thumb keycap test. Three pictures rendered again
+  - Left for the plate batch, after the choice of holder: encoder hole 7.4 mm, TrackPoint shaft 3.0 mm
+- [x] F10 On branch `case-rev6`, from `origin/main`, for a pull request that the owner merges. The six rev 5 models go in as well, because the scripts need them, but not their STLs, so that nobody prints the wrong case
+
 ## Results
 
 - 0.2: netlist, fit and both-sides checks pass. GitHub's build, firmware-errors, wiring and keymap runs passed at `de23c11`. The self-test passes too (9 minutes), and so do the wiring and STL checks.
