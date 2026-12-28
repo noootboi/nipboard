@@ -54,8 +54,8 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 
 - **File:** `stl/nipboard_left_case.stl` (original), `stl/nipboard_left_case_for_pcb.stl` (PCB) or `stl/nipboard_left_case_for_bezel.stl` (bezel)
 - **Orientation:** as exported, floor on the bed, opening up.
-- **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. **No supports:** the underside is flat, apart from two rings 1 mm wide in the screw counterbores. The roofs of the openings in the walls are bridges of up to about 11 mm. If you leave automatic supports on, the slicer puts a little in those openings, where it is hard to get out. This was checked in the slicer, not in print.
-- **Clean up:** clear any sagging or stringing from the openings in the walls, and check that the two push holes in the floor (5 and 6 mm) are open.
+- **Starting settings for the A1 with 0.4 mm nozzle:** 0.20 mm layers, 3 walls, 15% infill. **Supports from the build plate only:** the two cutouts for the tenting legs under the case are 68 × 21 mm, 1 mm above the bed. The openings in the walls need no supports: their roofs are bridges of up to about 11 mm, and supports there are hard to get out, so check in the preview that there are none. This case hasn't been sliced or printed yet.
+- **Clean up:** take the supports out of the two cutouts gently. The floor is only 0.5 mm thick where they reach under the edge of the battery pocket. Then clear any sagging or stringing from the openings in the walls, and check that the two push holes in the floor (5 and 6 mm) are open.
 - **Check:** the plate sits on the case, the trackpoint posts take the module screws, and the battery, JST holder and switch pockets take their parts. Measure the items in the table below before you print the case.
 - **Friction fit (original and PCB versions):** the plate is held by friction, with no screws. The model has no gap between the plate and the case walls on purpose: the print's tolerance and layer lines make the grip. Try the bare plate in the case before you fit any parts to it.
 
@@ -145,7 +145,7 @@ To take the battery out, unplug it and pull both ends of the film. Never pry it 
 The case has two holes in its floor to push the plate out through. The plate won't come up level, because the battery is in the way on the outer side. Whether it comes up easily depends on the print, and nobody has tried it yet.
 
 1. Pull the TrackPoint's red cap off. In the bezel version, take the bezel off too.
-2. Look into both holes, and move any wire out of the way.
+2. If a tenting leg covers the 6 mm hole, take it off. Look into both holes, and move any wire out of the way.
 3. Take a blunt plastic or wooden rod, 4 mm thick and at least 30 mm long. Hold it upright, because a leaning rod can press on a switch.
 4. Push a few millimetres through the 5 mm hole, then through the 6 mm hole, in turns.
 5. When the inner end of the plate stands above the case's edge, grip it there and lift.

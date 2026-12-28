@@ -138,7 +138,7 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
 - [x] F7 Inspection of everything else, with its own overseer: `cad/revision/inspection/FINDINGS.md` (24 December 2026). Ten should-fixes hold up, no must-fix is open. Its own numbers F1 to F10 are not the steps of this list
 - [x] F8 Asked the owner on 24 December 2026. Answers:
   - Docs: name the revision 5 cases, with the inspectors' small build-step corrections. Done in `README.md`, `PRINTING.md`, `pcb/PLAN.md` and `WIRING.md` (the encoder wires' loop)
-  - The two recesses under the case have no purpose: fill them
+  - The two recesses under the case have no purpose: fill them. **Withdrawn, see F15: they are for the tenting legs**
   - Holder: the strongest design, and the plate may change. The owner makes the final choice from the comparison
   - Findings: apply every should-fix that the inspection session has verified, as new revision files. Only list the nice-to-haves
   - Getting the plate out: 5 to 6 mm push holes in the case floor. The friction fit stays as it is
@@ -168,6 +168,9 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
   - All the pictures in `images/` are rendered again, and the README and PRINTING follow the new models
   - Left for the owner: the four old 5-way STLs in `stl/`, and `step/nipboard_left_assembly.step`, which is out of date. `make_right_half.py` doesn't know the new holder, so it must not be run
 - [x] F14 F11 and F12 are on branch `plate-rev7`, which starts from `case-rev6`, with their own pull request (25 December 2026, at the owner's request). Merge pull request 2 first
+- [x] F15 The owner, 28 December 2026: the cutouts under the case are for the tenting legs. A7d had shortened them and F9 had filled them in, so both were wrong. Case revision 7 has them back at 68 x 21 x 1 mm, in the six models in `cad/`, the case STLs in `stl/` and the STEPs in `step/`
+  - `cad/scripts/restore_leg_cutouts.py` switches off the four features that closed them. All six: -2827.7 mm3, valid, one solid, same size outside, watertight STL, and no point of the mesh above the cutouts moved
+  - The floor is 0.5 mm thick again over about 50 mm2 under the edge of the battery pocket (A6-1), as in the owner's design. The case needs supports in the cutouts again. Not sliced or printed
 
 ## Results
 

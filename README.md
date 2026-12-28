@@ -34,7 +34,7 @@ There are three versions of each half: the original, wired by hand; the PCB vers
 
 **Friction fit (original and PCB versions):** the plate has no screws. It's held in the case by friction, from the print's tolerance and layer lines, so the model has no gap between the plate and the case walls on purpose. The plate rests on a strip along the back edge and on four smaller pads. In the PCB version's case there are two pads, and three ledges on the outer side support the circuit board instead. The plate's five old screw holes were taken out on 21 December 2026.
 
-**The files in `cad/` and `stl/` are the current ones:** plate revision 7 in case revision 6. They replaced the older ones on 26 December 2026, after the 5-way holder's test piece had been printed and tried. The same models are in `cad/revision/` with `rev7` in their names.
+**The files in `cad/` and `stl/` are the current ones:** plate revision 7 in case revision 7. The plate went in on 26 December 2026, after the 5-way holder's test piece had been printed and tried. The case followed on 28 December, when the cutouts for the tenting legs came back. The models in `cad/revision/` with `rev6` or `rev7` in their names have those cutouts filled in, so don't print their cases.
 
 **The plate (revision 7):**
 
@@ -43,10 +43,10 @@ There are three versions of each half: the original, wired by hand; the PCB vers
 - The trackpoint extension has a 3.0 mm shaft instead of 2.4, with a rounded foot, and its hole in the plate is 4.5 mm instead of 4.
 - The outline is the same as before, so it also fits the older revision 6 prints, the bezel and the circuit board.
 
-**The case (revision 6):**
+**The case (revision 7):**
 
 - five shallow wells in the floor for the encoder's legs, which cut into the floor of every case before revision 5
-- a flat underside, so it prints without supports
+- two cutouts under the case for the tenting legs, 68 × 21 mm and 1 mm deep. They need supports, see [PRINTING.md](PRINTING.md#3-case-last)
 - two holes in the floor, to [push the plate out](PRINTING.md#taking-the-plate-out)
 - a channel for the battery's leads
 - in the original version, a post under the inner thumb key
@@ -67,9 +67,9 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd` | PCB version, with the revision 4 board in it |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
 | `cad/nipboard_right.FCStd`, `cad/nipboard_right_bezel.FCStd` | The right half, in the original and display bezel versions. See [Right half](#right-half). |
-| `cad/revision/nipboard_left_rev7.FCStd` and the other five with `rev7` | The same models as in `cad/`. `cad/scripts/revise_plate_rev7.py` made them from revision 6. |
+| `cad/revision/nipboard_left_rev7.FCStd` and the other five with `rev7` | The same plates as in `cad/`, but the case still has its tenting leg cutouts filled in. `cad/scripts/revise_plate_rev7.py` made them from revision 6, and `cad/scripts/restore_leg_cutouts.py` made the models in `cad/` from these. |
 | `cad/revision/nipboard_left_rev6.FCStd` and the other five with `rev6` | The step before: the same case with the old plate. `cad/scripts/revise_case_rev6.py` made them from revision 5. |
-| `cad/revision/stl/` | The STLs of each revision. The ones to print are also in `stl/`. |
+| `cad/revision/stl/` | The STLs of each revision. Print the ones in `stl/`: the `rev6` cases here have no cutouts for the tenting legs. |
 | `cad/revision/nipboard_left_rev5.FCStd` and the other five with `rev5` | The step before, with only the wells for the encoder's legs. `cad/scripts/revise_encoder_wells.py` made them. |
 | `cad/revision/fiveway/` | Six new holders for the 5-way switch, compared. The compact one, `f_compact`, is in the plates. |
 | `cad/revision/inspection/FINDINGS.md` | What the inspection of the whole model found, and what is still open |
@@ -95,7 +95,8 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `stl/keycaps/` | F, G, V, B and H, J, N, M keycaps with the corner cut for the trackpoint |
 | `PRINTING.md` | Print order, starting settings, what to measure first, and how to fit the battery and take the plate out |
 | `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl`, `stl/nipboard_right_5way_bezel.stl`, `stl/nipboard_right_5way_base.stl` | The old 5-way holder. It only fits plates printed before revision 7. |
-| `step/nipboard_left_assembly.step` | Out of date: the original version with the plate, case and 5-way holder from before revision 6, as one STEP assembly. There is no STEP of the current models. |
+| `step/nipboard_left_assembly.step` | Out of date: the original version with the plate, case and 5-way holder from before revision 6, as one STEP assembly. The other files in `step/` are current. |
+| `step/nipboard_*_case*.step` | One STEP file for each current case, in the same position as its STL |
 | `images/` | Renders and the annotated top view. `cad/scripts/render_images.py` makes them again. |
 | `concepts/` | Views from designing the display bezel. They predate the encoder knob. |
 | `config/`, `boards/shields/nipboard/`, `build.yaml` | ZMK firmware for both halves. See [FIRMWARE.md](FIRMWARE.md) for flashing and the pin map. |
@@ -249,7 +250,9 @@ Two overlaps in the model aren't real:
 
 - Made the first 5-way mount clip together, so it needed no glue. Plate revision 7 has replaced it. The base hooks under the plate at its tail and snaps in with two legs. The bezel has a post on its bottom edge that hooks through the base, and one wide clip on its top edge that snaps over the top of the base. That holds the switch between them and leaves both sides open for its pads. `cad/scripts/add_fiveway_clips.py` made it.
 
-- Gave the plates a smaller 5-way holder, and widened the encoder and trackpoint holes (revision 7, see [Three versions](#three-versions)). Gave the cases encoder wells, a flat underside, push holes and a channel for the battery's leads (revision 6).
+- Gave the plates a smaller 5-way holder, and widened the encoder and trackpoint holes (revision 7, see [Three versions](#three-versions)). Gave the cases encoder wells, push holes and a channel for the battery's leads (revision 6).
+
+- Brought back the two cutouts for the tenting legs under the cases (case revision 7). Revision 3 had shortened them and revision 6 had filled them in by mistake. `cad/scripts/restore_leg_cutouts.py` made the change.
 
 ## Still to check
 

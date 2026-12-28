@@ -36,6 +36,8 @@ Apply them in this order: F1, F4, F3, F2. F1 has to come before F2: otherwise it
 
 ### F1. Fill the two recesses under the case
 
+**Undone on 28 December 2026: they are the cutouts for the tenting legs. Don't fill them.** Case revision 7 has them back.
+
 From CASE-3. True on all six cases.
 
 - **Measured:** two recesses of 62 x 21 mm, 1 mm deep (z -12.5 to -11.5), turned 5°. Each also has a slit 0.004 mm wide at one end.

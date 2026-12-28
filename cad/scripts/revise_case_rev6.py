@@ -6,7 +6,8 @@
 or, on a copy that is already open:  revise6(FreeCAD.getDocument("nipboard_left_pcb_rev6"))
 
 What it adds to Body001, in this order (the ids are those of FINDINGS.md):
-  F1  two boxes that fill the recesses under the case, which have no purpose. No supports needed any more
+  F1  two boxes that fill the recesses under the case, which have no purpose. No supports needed any more.
+      WRONG: they are for the tenting legs. restore_leg_cutouts.py opens them again: run it afterwards
   F4  hand-wired cases only: a post under the inner thumb key
   F3  a channel in the battery pocket's end rib for the battery's leads
   F2  two push holes through the floor, to get the plate out. After F1, or F1 would close one again
