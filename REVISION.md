@@ -178,6 +178,8 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
   - The 5-way cap's top clips didn't click over and are too weak: 1.2 mm thick instead of 0.8, catch 0.35 instead of 0.3, 0.2 to 0.35 mm behind the wall instead of 0.1. Hand estimate: about 1.6 percent strain while clicking, against 1.0 before. The wall is unchanged. `fiveway/f_compact/build.py` makes the new cap; `f_compact.FCStd` there still shows the old one
   - Case support for the encoder a little higher: `Pad012` 2.9 to 3.2 mm, top at z -6.3. The modelled encoder ends at z -6.5, so they overlap by 0.2 mm on purpose. The old height was 29.5 layers of 0.2 mm, the new one is 31. Nothing else in the cases moved, and the tenting leg cutouts are open
   - Checks: all valid, one solid, STLs watertight, no overlaps between cap, bezel and plate, all other parts unchanged. The PCB scripts were not run again. **Not printed yet**
+- [x] F17 The owner, 28 December 2026: the slot for the microcontroller's middle pins was wrong. `fix_plate_holes.py` had moved it on 21 December. Back at the owner's corners in the hand-wired and bezel plates, left and right (`cad/scripts/restore_middle_pin_slot.py`): the STLs' corner points are identical to the last ones before the move, and no other point of the plates changed
+  - Open: the PCB version still has the moved slot, because the board's J1 holes were placed under it. Its board would have to change first
 
 ## Results
 

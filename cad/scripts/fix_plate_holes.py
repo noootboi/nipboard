@@ -1,5 +1,8 @@
 """Take the five screw holes out of the plate and move the middle-pad slot under the pads.
 
+WRONG about the slot: the owner wants it where it was. restore_middle_pin_slot.py put it back in the
+original and bezel versions on 28 December 2026. Don't run this again.
+
     freecadcmd.exe -c "import sys; sys.argv=['', r'PATH.FCStd']; exec(open(r'cad/scripts/fix_plate_holes.py').read())"
 
 Works on any of the six models (plain, _bezel and _pcb, left and right): they share

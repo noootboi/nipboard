@@ -40,6 +40,7 @@ There are three versions of each half: the original, wired by hand; the PCB vers
 
 - The 5-way holder's leaning wall is part of the plate, and one clip-on cap holds the switch. It takes 11.8 × 12.8 mm of the plate instead of 18.2 × 15.7.
 - The encoder hole is 6.6 mm, with a wider start at the bottom, so that the encoder's M7 × 0.75 bushing cuts its own thread. In the PCB version it stays 7.4 mm, because the encoder can't turn in the board's opening. So that version has its own plate.
+- The slot for the microcontroller's middle pins is back in its original place. Plates printed from files of 21 to 28 December 2026 have it in the wrong one. The PCB version's plate keeps the moved slot, because the board's holes are under it.
 - The trackpoint extension has a 3.0 mm shaft instead of 2.4, with a rounded foot, and its hole in the plate is 6 mm. The hole is midway between the four switches, with 0.53 mm of plate left at their corners.
 - The 5-way cap's two top clips are 1.2 mm thick instead of 0.8 and reach 0.1 to 0.25 mm further behind the wall. The cap also fits a revision 7 plate.
 - The display bezel's two tongues nearest the encoder have 0.2 mm of room per side instead of 0.05. The bezel also fits a revision 7 plate, with 0.15 mm.
@@ -259,6 +260,8 @@ Two overlaps in the model aren't real:
 - Brought back the two cutouts for the tenting legs under the cases (case revision 7). Revision 3 had shortened them and revision 6 had filled them in by mistake. `cad/scripts/restore_leg_cutouts.py` made the change.
 
 - After the owner tried printed parts: a 6 mm trackpoint hole, an encoder hole that the bushing cuts its thread into, thicker and longer clips on the 5-way cap, more room for the two bezel tongues near the encoder, and a support block under the encoder that is 0.3 mm higher (revision 8). `cad/scripts/revise_rev8.py` made the changes.
+
+- Put the slot for the microcontroller's middle pins back where the owner had it, in the original and bezel versions' plates. It had been moved by mistake on 21 December. `cad/scripts/restore_middle_pin_slot.py` made the change.
 
 ## Still to check
 

@@ -24,6 +24,7 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 ## Decisions to keep
 
 - The encoder's bushing cuts its thread into the plate (6.6 mm hole), except in the PCB version, where the encoder can't turn: keep 7.4 mm there.
+- **The slot for the microcontroller's middle pins stays where the owner had it,** centre (113.80, 14.22), 6.25 x 1.7 mm. Never move it. Only the PCB version has the moved one, over the board's J1.
 - **The two cutouts under the case, 68 x 21 x 1 mm, are for the tenting legs. Never fill or shorten them.** The floor is 0.5 mm thick where they reach under the battery pocket, as in the owner's design.
 - The owner's switch: body 10 x 10.5 x 2.35 mm, the 10.5 along the sides the legs come out of, boss 5.3 mm across, stalk 6.38 mm.
 - The plate is a friction fit: 0 mm gap, no ridges or screws. Push holes in the floor get it out.
