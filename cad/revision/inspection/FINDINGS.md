@@ -4,6 +4,8 @@
 
 **Everything here was measured in the model. Nothing has been printed or tried on real parts.** The inspection changed no model, STL or document.
 
+**Status, 25 December 2026:** F1 to F4 are in case revision 6. F5 and F6 are in the revision 7 models, together with a 4.5 mm TrackPoint hole in the plate, the way out that F6 names. F7 to F10 are in the docs.
+
 ## Result
 
 - No "must fix" is left. The one there was (the print guide named cases without room for the encoder's legs) is already corrected in the docs.

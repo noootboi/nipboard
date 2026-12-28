@@ -28,6 +28,8 @@ PROBE = -1.19            # anything here reaches into the board space
 BELOW_NAMES = ["Body001", "NiceNano", "NiceView", "EC11", "FiveWaySwitch", "TrackpointModule",
                "Battery", "TrackpointExtension", "FiveWayBase"]
 OTHER_NAMES = ["NanoSpacerL", "NanoSpacerR", "FiveWayBezel", "TrackpointCap", "TrackpointKeepOut"]
+# From plate revision 7 on, the 5-way switch has another holder. The old parts are still in those models, but hidden.
+HOLDER = {"FiveWayBase": "FiveWayCap", "FiveWaySwitch": "FiveWaySwitchMeasured"}
 LEFT_OUT = ["Body (plate)", "SW_* switches", "KC_* keycaps", "NanoSocketL/R", "NanoPins",
             "ViewSocket", "ViewPins", "ViewHeader"]
 
@@ -72,7 +74,8 @@ def inside(polylist, X, Y):
 def get(doc, name, right):
     if right:
         name = {"Body": "PlateRight", "Body001": "CaseRight", "FiveWayBase": "FiveWayBaseRight",
-                "FiveWayBezel": "FiveWayBezelRight"}.get(name, name + "_R")
+                "FiveWayBezel": "FiveWayBezelRight", "FiveWayCap": "FiveWayCapRight",
+                "FiveWaySwitchMeasured": "FiveWaySwitchMeasuredRight"}.get(name, name + "_R")
     o = doc.getObject(name)
     return None if o is None else o
 
@@ -89,7 +92,11 @@ def survey(path, side, X, Y, mask, names):
     who = np.full(X.shape, "", dtype=object)
     info = {}
     shapes = []
+    new = doc.getObject("FiveWayCap") is not None
     for n in names:
+        if new and n == "FiveWayBezel":
+            continue                    # the new cap is one part
+        n = HOLDER.get(n, n) if new else n
         o = get(doc, n, right)
         if o is None:
             info[n] = "missing"

@@ -30,7 +30,10 @@ ORIGIN = (30, 90)  # the board's (30, 90) is the model's (0, 0), as in check_3d.
 # Things the sockets must not touch, as in check_3d.py. The right model's names follow.
 NAMES = ["Body", "Body001", "EC11", "TrackpointModule", "TrackpointExtension", "FiveWayBase", "FiveWaySwitch",
          "Battery", "JST_PH", "PowerSwitch", "ResetButton", "NiceNano", "NiceView"]
-RIGHT = {"Body": "PlateRight", "Body001": "CaseRight", "FiveWayBase": "FiveWayBaseRight"}
+RIGHT = {"Body": "PlateRight", "Body001": "CaseRight", "FiveWayBase": "FiveWayBaseRight",
+         "FiveWayCap": "FiveWayCapRight", "FiveWaySwitchMeasured": "FiveWaySwitchMeasuredRight"}
+# From plate revision 7 on, the 5-way switch has another holder. The old parts are still in those models, but hidden.
+HOLDER = {"FiveWayBase": "FiveWayCap", "FiveWaySwitch": "FiveWaySwitchMeasured"}
 
 
 def sockets(pcb):
@@ -84,7 +87,9 @@ def main(pcb, model, side):
     obj = doc.addObject("Part::Feature", "PCB_Sockets")
     obj.Shape = Part.makeCompound([s for _, s in placed])
     bad = 0
+    new = doc.getObject("FiveWayCap") is not None
     for n in NAMES:
+        n = HOLDER.get(n, n) if new else n
         o = doc.getObject(RIGHT.get(n, n + "_R") if right else n)
         if o is None:
             raise SystemExit(f"{side}: {n} is not in the model")

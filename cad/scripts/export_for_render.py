@@ -19,13 +19,15 @@ import FreeCAD, Part
 SKIP_NAMES = {"Body002", "Body003", "Body004", "Binder", "Binder001", "Binder002",
               "TrackpointKeepOut", "TrackpointKeepOut_R", "ModuleReliefBox", "DisplayBezel", "KnobReliefCutter", "KnobTabCutter",
               "KnobReliefTool", "KnobRevolve", "KnobBore", "KnobFlute", "KnobFlutes"}
+# Left out when the model has the holder of plate revision 7: these are its old parts, hidden
+OLD_FIVEWAY = re.compile(r"^FiveWay(Base|Bezel)(Right)?$|^FiveWaySwitch(_R)?$")
 SKIP_PREFIX = ("Src_", "Binder", "OldFiveWay", "TPExt_", "Origin", "Sketch")
 
 # name -> group. Right-half names ("...Right") map to the same groups.
 GROUPS = [
     (r"^(Body|PlateRight)$", "plate"),
     (r"^(Body001|CaseRight|CaseRightRelieved)$", "case"),
-    (r"^FiveWay(Base|Bezel)(Right)?$", "fiveway"),
+    (r"^FiveWay(Base|Bezel|Cap)(Right)?$", "fiveway"),
     (r"^FiveWaySwitch", "fiveway_switch"),
     (r"^SW_", "switch"),
     (r"^KC_", "keycap"),
@@ -179,7 +181,9 @@ def main():
         n = o.Name
         if n in SKIP_NAMES or n.startswith(SKIP_PREFIX):
             continue
-        if half == "right" and not (n.endswith("_R") or "Right" in n):
+        if "FiveWayCap" in names and OLD_FIVEWAY.match(n):
+            continue
+        if half == "right" and not (n.endswith("_R") or "Right" in n or n.startswith("PCB_")):
             continue  # hidden left masters
         if n == "CaseRight" and relieved:
             continue

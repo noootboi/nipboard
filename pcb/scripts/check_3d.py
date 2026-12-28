@@ -17,7 +17,10 @@ V = FreeCAD.Vector
 THICKNESS = 1.2
 NAMES = ["Body", "Body001", "EC11", "TrackpointModule", "TrackpointExtension", "FiveWayBase", "FiveWaySwitch",
          "Battery", "JST_PH", "PowerSwitch", "ResetButton", "NiceNano", "NiceView"]
-RIGHT = {"Body": "PlateRight", "Body001": "CaseRight", "FiveWayBase": "FiveWayBaseRight"}
+RIGHT = {"Body": "PlateRight", "Body001": "CaseRight", "FiveWayBase": "FiveWayBaseRight",
+         "FiveWayCap": "FiveWayCapRight", "FiveWaySwitchMeasured": "FiveWaySwitchMeasuredRight"}
+# From plate revision 7 on, the 5-way switch has another holder. The old parts are still in those models, but hidden.
+HOLDER = {"FiveWayBase": "FiveWayCap", "FiveWaySwitch": "FiveWaySwitchMeasured"}
 
 
 def board(step, right):
@@ -41,7 +44,9 @@ def main(step, *models):
         box = b.BoundBox
         print(f"{side}: board x {box.XMin:.2f} to {box.XMax:.2f}, y {box.YMin:.2f} to {box.YMax:.2f}, {box.ZLength:.2f} mm thick")
         doc = FreeCAD.openDocument(model)
+        new = doc.getObject("FiveWayCap") is not None
         for n in NAMES:
+            n = HOLDER.get(n, n) if new else n
             o = doc.getObject(RIGHT.get(n, n + "_R") if right else n)
             if o is None:
                 raise SystemExit(f"{side}: {n} is not in the model")

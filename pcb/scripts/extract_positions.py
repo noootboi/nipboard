@@ -85,11 +85,15 @@ def name_nano_pins(points):
 def main(path, side, out):
     doc = FreeCAD.openDocument(path)
     right = side == "right"
+    # From plate revision 7 on, the 5-way switch has another holder. The old parts are still in the model, but hidden.
+    new = {"FiveWayBase": "FiveWayCap", "FiveWaySwitch": "FiveWaySwitchMeasured"} if doc.getObject("FiveWayCap") else {}
 
     def get(name):
         """The object for this half. The right model also holds the left half."""
+        name = new.get(name, name)
         if right:
-            name = {"Body": "PlateRight", "Body001": "CaseRight", "FiveWayBase": "FiveWayBaseRight"}.get(name, name + "_R")
+            name = {"Body": "PlateRight", "Body001": "CaseRight", "FiveWayBase": "FiveWayBaseRight", "FiveWayCap": "FiveWayCapRight",
+                    "FiveWaySwitchMeasured": "FiveWaySwitchMeasuredRight"}.get(name, name + "_R")
         o = doc.getObject(name)
         if o is None:
             raise SystemExit("not in the model: " + name)
