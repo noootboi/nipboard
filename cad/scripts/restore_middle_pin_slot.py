@@ -3,8 +3,9 @@
 fix_plate_holes.py moved it by about 4 mm and made it 11.3 mm long on 21 December 2026, which was wrong.
 These are its corners in the owner's prototype (cad/prototype/top_plate.FCStd, Sketch002).
 
-Run in FreeCAD's window on a copy of a hand-wired or bezel model:   restore_slot(FreeCAD.ActiveDocument)
-Not for the PCB version: the holes of the circuit board (J1) are under the moved slot. It doesn't save.
+Run in FreeCAD's window on a copy of any of the six models:   restore_slot(FreeCAD.ActiveDocument)
+The PCB version needs circuit board revision 5: revision 4 has its holes (J1) under the moved slot.
+It doesn't save.
 """
 import FreeCAD
 import Part
@@ -16,8 +17,6 @@ MOVED = [(111.8280, 19.0019), (122.8602, 16.4214), (122.4730, 14.7661), (111.440
 
 
 def restore_slot(doc):
-    if "_pcb" in doc.Name:
-        raise RuntimeError("the PCB version's slot has to stay over the board's holes")
     sk, body = doc.Sketch002, doc.Body
     near = lambda p: any(abs(p.x - x) + abs(p.y - y) < 0.01 for x, y in MOVED)
     old = [i for i, g in enumerate(sk.Geometry) if g.TypeId == "Part::GeomLineSegment" and near(g.StartPoint) and near(g.EndPoint)]

@@ -21,7 +21,7 @@ A wireless split keyboard with a trackpoint. Both halves are modeled. Only the t
 
 There are three versions of each half: the original, wired by hand; the PCB version, where [one circuit board](pcb/PLAN.md) replaces that wiring; and the display bezel version, also wired by hand. The original and PCB versions use the same plate, but each has its own case. The bezel version's plate and case fit only each other. This table is for the left half. The right half's files have the same names with `right` in place of `left`.
 
-| | Original | PCB (revision 4 board) | Display bezel |
+| | Original | PCB (revision 5 board) | Display bezel |
 | --- | --- | --- | --- |
 | Model | `cad/nipboard_left.FCStd` | `cad/nipboard_left_pcb.FCStd` | `cad/nipboard_left_bezel.FCStd` |
 | Plate | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate_for_pcb.stl` | `stl/nipboard_left_plate_for_bezel.stl` |
@@ -40,7 +40,7 @@ There are three versions of each half: the original, wired by hand; the PCB vers
 
 - The 5-way holder's leaning wall is part of the plate, and one clip-on cap holds the switch. It takes 11.8 × 12.8 mm of the plate instead of 18.2 × 15.7.
 - The encoder hole is 6.6 mm, with a wider start at the bottom, so that the encoder's M7 × 0.75 bushing cuts its own thread. In the PCB version it stays 7.4 mm, because the encoder can't turn in the board's opening. So that version has its own plate.
-- The slot for the microcontroller's middle pins is back in its original place. Plates printed from files of 21 to 28 December 2026 have it in the wrong one. The PCB version's plate keeps the moved slot, because the board's holes are under it.
+- The slot for the microcontroller's middle pins is back in its original place, in all three versions. Plates printed from files of 21 to 28 December 2026 have it in the wrong one. The PCB version needs the revision 5 board, whose holes for those wires are under the slot.
 - The trackpoint extension has a 3.0 mm shaft instead of 2.4, with a rounded foot, and its hole in the plate is 6 mm. The hole is midway between the four switches, with 0.53 mm of plate left at their corners.
 - The 5-way cap's two top clips are 1.2 mm thick instead of 0.8 and reach 0.1 to 0.25 mm further behind the wall. The cap also fits a revision 7 plate.
 - The display bezel's two tongues nearest the encoder have 0.2 mm of room per side instead of 0.05. The bezel also fits a revision 7 plate, with 0.15 mm.
@@ -57,7 +57,7 @@ There are three versions of each half: the original, wired by hand; the PCB vers
 
 **Don't mix old and new prints.** The old 5-way base and bezel (`stl/5-way-bottom_2.stl`, `stl/5-way_top_2.stl`, `stl/nipboard_right_5way_base.stl`, `stl/nipboard_right_5way_bezel.stl`) don't fit this plate, and the new cap doesn't fit an older plate. The new trackpoint extension could rub in an older plate's hole.
 
-**PCB version:** the revision 4 board needs this case. `cad/revision/stl/nipboard_left_case_for_pcb.stl` has the same file name but is the revision 3 case, and its ledges would block the board. Print the one in `stl/`.
+**PCB version:** the revision 5 board needs this plate and this case. `cad/revision/stl/nipboard_left_case_for_pcb.stl` has the same file name but is the revision 3 case, and its ledges would block the board. Print the one in `stl/`.
 
 The 5-way parts and the trackpoint stem extension are the same in all three. See [Display bezel version](#display-bezel-version) for details.
 
@@ -68,7 +68,7 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | Path | What it is |
 | --- | --- |
 | `cad/nipboard_left.FCStd` | Original version: top plate, case, 5-way cap, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). The old 5-way parts are still in there, hidden. Needs FreeCAD 26.3 or newer. |
-| `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd` | PCB version, with the revision 4 board in it |
+| `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd` | PCB version, with the revision 5 board in it |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
 | `cad/nipboard_right.FCStd`, `cad/nipboard_right_bezel.FCStd` | The right half, in the original and display bezel versions. See [Right half](#right-half). |
 | `cad/revision/nipboard_left_rev7.FCStd` and the other five with `rev7` | The step before, with plate revision 7 and the tenting leg cutouts filled in. `cad/scripts/revise_plate_rev7.py` made them from revision 6. `cad/scripts/restore_leg_cutouts.py` and then `cad/scripts/revise_rev8.py` made the models in `cad/` from these. |
@@ -89,7 +89,7 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `stl/nipboard_left_plate.stl` | Top plate for the original version |
 | `stl/nipboard_left_plate_for_pcb.stl` | Top plate for the PCB version, with a plain encoder hole |
 | `stl/nipboard_left_case.stl` | Case for the original version |
-| `stl/nipboard_left_case_for_pcb.stl` | Case for the PCB version, for the revision 4 board |
+| `stl/nipboard_left_case_for_pcb.stl` | Case for the PCB version, for the revision 5 board |
 | `stl/nipboard_left_plate_for_bezel.stl` | Top plate for the bezel version |
 | `stl/nipboard_left_case_for_bezel.stl` | Case for the bezel version |
 | `stl/nipboard_left_5way_cap.stl` | 5-way cap, on its front face (all versions) |
@@ -261,7 +261,7 @@ Two overlaps in the model aren't real:
 
 - After the owner tried printed parts: a 6 mm trackpoint hole, an encoder hole that the bushing cuts its thread into, thicker and longer clips on the 5-way cap, more room for the two bezel tongues near the encoder, and a support block under the encoder that is 0.3 mm higher (revision 8). `cad/scripts/revise_rev8.py` made the changes.
 
-- Put the slot for the microcontroller's middle pins back where the owner had it, in the original and bezel versions' plates. It had been moved by mistake on 21 December. `cad/scripts/restore_middle_pin_slot.py` made the change.
+- Put the slot for the microcontroller's middle pins back where the owner had it, in all the plates. It had been moved by mistake on 21 December. `cad/scripts/restore_middle_pin_slot.py` made the change, and circuit board revision 5 follows it.
 
 ## Still to check
 

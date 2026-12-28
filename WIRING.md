@@ -58,7 +58,7 @@ All GND pins are joined on the board, so use whichever is closest. There is only
 - A and B are the outer legs on the three-leg side. C, in the middle, is ground.
 - If the knob works backwards, swap A and B.
 
-**Reaching the middle pads.** The plate has a slot for them, 6.25 × 1.7 mm, where the owner put it. The PCB version's plate has a longer one instead, 11.3 × 1.7 mm, over the board's holes. That one serves both halves: the plate is mirrored and the nice!nano is not, so the left half's pads (101, 102, 107) sit in one end of it and the right half's in the other, with 107 in the middle on both. Solder three thin wires to the pads and lead them down through the slot. A plug doesn't fit through the slot, or in the 2 mm under the nice!nano. Instead, leave a loop of 10 to 15 mm folded flat there, with wire no more than 1 mm thick, so the nice!nano can still be lifted out. A clone's pads may sit elsewhere, so hold the board against the plate and look before you print.
+**Reaching the middle pads.** The plate has a slot for them, 6.25 × 1.7 mm, where the owner put it, in all three versions. It's about 3.4 mm to the side of the pads (101, 102, 107), so the wires run a short way under the nice!nano first. Solder three thin wires to the pads and lead them down through the slot. A plug doesn't fit through the slot, or in the 2 mm under the nice!nano. Instead, leave a loop of 10 to 15 mm folded flat there, with wire no more than 1 mm thick, so the nice!nano can still be lifted out. A clone's pads may sit elsewhere, so hold the board against the plate and look before you print.
 
 ## Thumb keys
 

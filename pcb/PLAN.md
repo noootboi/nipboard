@@ -2,7 +2,7 @@
 
 One circuit board that replaces the hand wiring in both halves. Use it one way up for the left half, and turn it over for the right. The pins and connections are those in [`WIRING.md`](../WIRING.md), so the firmware doesn't change.
 
-**Status:** drawn, routed and checked on the computer. Nothing has been ordered, and nothing has been tried on real parts. Read [Not checked on real parts](#not-checked-on-real-parts) before ordering.
+**Status:** revision 5, drawn, routed and checked on the computer. It differs from revision 4 only in J1, the three holes for the middle pads' wires, and the tracks round it. Nothing has been ordered, and nothing has been tried on real parts. Read [Not checked on real parts](#not-checked-on-real-parts) before ordering.
 
 Order **two boards, 1.2 mm thick**, two layers. The thickness matters: with 1.6 mm the hot-swap sockets would touch the battery.
 
@@ -115,7 +115,7 @@ The power switch (S1) and reset button (S2) are on the board, on its underside a
 
 ## Checks
 
-Run these after any change. All of them passed on 23 December 2026, on the revision 4 board with the revision 4 case. `check_fit.py`, `check_case.py` and `check_3d.py` passed again on 24 December with the revision 6 case, and on 26 December with plate revision 7 in it. Two project rules are in `board/nipboard.kicad_dru`: the ground pads of J3 and J4 may join the ground pour with one spoke instead of two, and the pours stay 0.35 mm from the edge.
+Run these after any change. All of them passed on 23 December 2026, on the revision 4 board with the revision 4 case. `check_fit.py`, `check_case.py` and `check_3d.py` passed again on 24 December with the revision 6 case, and on 26 December with plate revision 7 in it. All of them passed on 28 December, on the revision 5 board with plate and case revision 8. Two project rules are in `board/nipboard.kicad_dru`: the ground pads of J3 and J4 may join the ground pour with one spoke instead of two, and the pours stay 0.35 mm from the edge.
 
 | Script in `scripts/` | What it proves |
 | --- | --- |
@@ -128,7 +128,7 @@ Run these after any change. All of them passed on 23 December 2026, on the revis
 | `check_power.py` | The narrowest copper and the resistance from the battery to the controller, the vias that join the ground pours and carry each half's ground, the room round the aerial, and the gap from battery vias to other nets' solder pads. |
 | `check_order.py` | The order files are the board: it draws all nine Gerber files again, labels and paste included, and compares every hole. |
 | `check_3d.py` | A 3D model of the bare board doesn't cut into anything in either CAD half. |
-| `add_sockets.py` | Puts a simple model of the 20 hot-swap sockets into a copy of a CAD half, and checks that none touches anything. The revision 4 models already hold the board, its copper and the sockets. |
+| `add_sockets.py` | Puts a simple model of the 20 hot-swap sockets into a copy of a CAD half, and checks that none touches anything. The revision 4 models already hold the board, its copper and the sockets, and `cad/` has them with the revision 5 board. |
 
 ## Not checked on real parts
 
@@ -137,7 +137,7 @@ Run these after any change. All of them passed on 23 December 2026, on the revis
 - **Trimmed pads:** the pad for contact 1 loses a corner to the mirrored hole on all 20 keys, and one pad is 0.65 mm narrower on column 0. They should solder well, but the joints are smaller than Kailh recommends.
 - **What holds the board up:** the sockets grip the switch pins, and the nice!nano's sockets are soldered through the plate. There are no screws: the plate's screw holes were removed on 21 December 2026.
 - **J3 and J4:** their 2.95 mm height, the plug's length (there is 4 mm free in front of each) and which end is pin 1 weren't confirmed from JST's drawing. The pads follow KiCad's footprint. Check each cable wire against the printed names.
-- **Antenna:** poured ground is kept 4 mm away from the nice!nano's aerial on every side, but 90 mm of thin track and 8 vias for the last pins run under it, the same as on revision 3. Bluetooth range is untested.
+- **Antenna:** poured ground is kept 4 mm away from the nice!nano's aerial on every side, but 68 mm of thin track and 6 vias for the last pins run under it, and since revision 5 also J1 and its three wires, because the slot is there. Bluetooth range is untested.
 - **Power tracks:** 0.5 mm wide where there is room, and 0.25 mm in the narrowest places. From the battery lead to the controller that is 0.20 ohm on the left half and 0.22 on the right, so about 65 mV is lost at 0.3 A, the power switch's limit.
 - **nice!view and clone boards:** pin order is for genuine ones. Check yours.
 - **The battery goes into RAW,** which is the same as B+ on a genuine nice!nano, [says its maker](https://nicekeyboards.com/docs/nice-nano/getting-started/). Clones can differ, so do both tests in step 4 of the build.
@@ -157,6 +157,6 @@ Work continues with the default until you answer.
 ## Files
 
 - `board/`: the KiCad 9 project. `lib/` holds its symbols and footprints.
-- `positions_left.json`, `positions_right.json`: positions measured from the revision 4 CAD models. Made by `scripts/extract_positions.py`. The board was designed from them, so they still hold the old 5-way holder's clips, which `check_fit.py` and `check_outline.py` keep clear of. Plate revision 7 has nothing in the board's space there.
+- `positions_left.json`, `positions_right.json`: positions measured from the revision 4 CAD models, with the middle-pin slot put back on 28 December 2026. Made by `scripts/extract_positions.py`. The board was designed from them, so they still hold the old 5-way holder's clips, which `check_fit.py` and `check_outline.py` keep clear of. Plate revision 7 has nothing in the board's space there.
 - `space_below.json`: the free height under the board, the worse of the two halves. Made by `scripts/survey_below.py`.
-- `scripts/make_schematic.py`, then `make_board.py`, then `route.py`: write the schematic, place the parts and lay the tracks. `outline.py` holds the shape of the edge, and `routes.json` the tracks. If a part or the edge moves, `route.py` takes away the tracks that no longer fit and finds new ways for them with `connect.py`. Change the scripts, not the files they write. `make_board.py` deletes all tracks.
+- `scripts/make_schematic.py`, then `make_board.py`, then `route.py`: write the schematic, place the parts and lay the tracks. `outline.py` holds the shape of the edge, and `routes.json` the tracks. `reroute.py` is for when a part moves into a place too crowded for `route.py`: it moves signal tracks out of the way and writes `routes.json`. If a part or the edge moves, `route.py` takes away the tracks that no longer fit and finds new ways for them with `connect.py`. Change the scripts, not the files they write. `make_board.py` deletes all tracks.

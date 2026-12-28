@@ -1,8 +1,8 @@
-# Order files, rev 4
+# Order files, rev 5
 
-`nipboard-rev4-gerbers.zip` is what a board maker such as JLCPCB asks for. Nothing has been ordered or tried on real parts, so do the [paper fit test](../fit_test/README.md) first.
+`nipboard-rev5-gerbers.zip` is what a board maker such as JLCPCB asks for. Nothing has been ordered or tried on real parts, so do the [paper fit test](../fit_test/README.md) first.
 
-**This board needs the revision 4 case:** `cad/revision/stl/nipboard_left_case_for_pcb_rev4.stl` and `nipboard_right_case_for_pcb_rev4.stl`. It doesn't fit into an older one. `nipboard-rev3-gerbers.zip` is the older board, with the jagged edge, for the revision 3 case. Don't mix them.
+**This board needs the current plate and case for the PCB version:** `stl/nipboard_left_plate_for_pcb.stl` and `stl/nipboard_left_case_for_pcb.stl`, and the same with `right`. Don't order the older boards: `nipboard-rev4-gerbers.zip` has the holes for the middle pins' wires in the wrong place for the plate, and `nipboard-rev3-gerbers.zip` also has the jagged edge.
 
 | Setting | Value |
 | --- | --- |
@@ -21,5 +21,5 @@ Remake the files after any change to the board, zip them, and check that the zip
 ```
 kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,F.Paste,B.Paste,Edge.Cuts --subtract-soldermask --no-protel-ext -o out/ pcb/board/nipboard.kicad_pcb
 kicad-cli pcb export drill --format excellon --drill-origin absolute --excellon-units mm --excellon-separate-th -o out/ pcb/board/nipboard.kicad_pcb
-"C:/Program Files/KiCad/9.0/bin/python.exe" pcb/scripts/check_order.py pcb/order/nipboard-rev4-gerbers.zip
+"C:/Program Files/KiCad/9.0/bin/python.exe" pcb/scripts/check_order.py pcb/order/nipboard-rev5-gerbers.zip
 ```

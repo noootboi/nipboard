@@ -11,7 +11,7 @@ The settings are for a **Bambu Lab A1 with a 0.4 mm nozzle**. Every part fits th
 | Version | Plate | Case | Extra parts |
 | --- | --- | --- | --- |
 | Original | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_case.stl` | None |
-| PCB (revision 4 board) | `stl/nipboard_left_plate_for_pcb.stl` | `stl/nipboard_left_case_for_pcb.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
+| PCB (revision 5 board) | `stl/nipboard_left_plate_for_pcb.stl` | `stl/nipboard_left_case_for_pcb.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
 | Display bezel | `stl/nipboard_left_plate_for_bezel.stl` | `stl/nipboard_left_case_for_bezel.stl` | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 
 All three versions use `stl/nipboard_left_trackpoint_extension.stl` and the 5-way cap `stl/nipboard_left_5way_cap.stl`.
@@ -20,7 +20,7 @@ The right half uses the same names with `right` in place of `left`. Print the en
 
 **Don't mix old and new prints.** Since 28 December 2026 the plates in `stl/` are revision 8. The 5-way cap and the display bezel of revision 8 also fit a revision 7 plate. Both go with the 5-way cap and the thicker trackpoint extension. The old 5-way parts (`stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl`, `stl/nipboard_right_5way_base.stl`, `stl/nipboard_right_5way_bezel.stl`) don't fit them.
 
-**Don't mix the cases.** Each version has its own plate and its own case. The original and PCB versions' plates differ in the encoder hole and the slot for the microcontroller's middle pins. The bezel version's plate and case fit only each other. Print the cases from `stl/`, not from `cad/revision/stl/`, where older ones are kept. The PCB version's case in `stl/` is the one for a board with "nipboard rev 4" printed on it.
+**Don't mix the cases.** Each version has its own plate and its own case. The original and PCB versions' plates differ only in the encoder hole. The bezel version's plate and case fit only each other. Print the cases from `stl/`, not from `cad/revision/stl/`, where older ones are kept. The PCB version's case in `stl/` is the one for a board with "nipboard rev 5" printed on it.
 
 ## Print order
 
