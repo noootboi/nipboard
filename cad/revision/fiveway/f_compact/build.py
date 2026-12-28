@@ -44,7 +44,9 @@ C_BOTTOM, ROOF = 0.5, 13.3
 POCKET_Y, POCKET_V = 5.15, 5.40              # half sizes of the pocket: switch 10 x 10.5 x 2.35
 RIB_Y, RIB_V, RIB_W = 0.10, 0.12, 0.45       # crush ribs
 NIB, NIB_D, NIB_AT = 0.2, 0.8, 4.3
-CLIP_V, CATCH = (13.7, 14.5), 0.3            # the two clips on top: 0.8 thick, free from the front back
+CLIP_V, CATCH = (13.75, 14.95), 0.35         # the two clips on top: 1.2 thick, free from the front back (0.8 and 0.3 before 28 December 2026)
+REACH = (0.20, 0.35)                         # room between the wall's back and the catch, at its top and its tip. It was 0.1, and the
+                                             # printed cap stopped just short of clicking. The slope pulls the cap tight
 PEG, PEG_D, PEG_DEEP, PEG_RUN = 2.2, 1.3, 0.7, 0.5   # dimples, in case the switch has pegs on its back
 
 
@@ -119,18 +121,18 @@ def cap_part():
     cuts = [wbox(-1, LIP, VC - POCKET_V, VC + POCKET_V, YC - POCKET_Y, YC + POCKET_Y), cyl(-1, D + 1, VC, YC, OPEN_R),
             # frees the clips from the roof; round at the front, where they bend
             wbox(-1, LIP - 0.2, ROOF, CLIP_V[0], YC - HALF - 1, YC + HALF + 1),
-            Part.makeCylinder(0.2, 2 * HALF + 2, wall(LIP - 0.2, (ROOF + CLIP_V[0]) / 2, YC - HALF - 1), V(0, 1, 0))]
+            Part.makeCylinder((CLIP_V[0] - ROOF) / 2, 2 * HALF + 2, wall(LIP - 0.2, (ROOF + CLIP_V[0]) / 2, YC - HALF - 1), V(0, 1, 0))]
     hook = dvprism(HOOK, YC - HOOK_Y, YC + HOOK_Y)
     behind = dvprism([(-9, -3), (0.05, -3), (0.05, 9), (-9, 9)], -9, 9)
     add = [hook.cut([c.common(behind) for c in corners(HOOK_Y, SLOT_TOP - 0.1)])]
-    back = -W_T - 0.1
+    b0, b1 = -W_T - REACH[0], -W_T - REACH[1]
     cuts.append(wbox(-1, KEY_D + 0.15, VC + POCKET_V - 0.1, CLIP_V[1] + 1, YC - KEY_Y - KEY_GAP, YC + KEY_Y + KEY_GAP))   # room for the key
     for s in (1, -1):
         cuts.append(toe(TOE_GAP).common(box(-BIG, BIG, *side(s, TOE_Y - 0.15, HALF + 1), -5, 5)))
     for s in (1, -1):
         cuts.append(wbox(-1, LIP, VC - 4.1, VC + 4.1, *side(s, 4.9, HALF + 1)))     # open sides for the legs
-        add.append(dvprism([(LIP, CLIP_V[0]), (LIP, CLIP_V[1]), (back - 0.7, CLIP_V[1]), (back - 0.7, CLIP_V[0] + 0.1),
-                            (back - 0.2, W_TOP - CATCH), (back, W_TOP - CATCH), (back, CLIP_V[0])], *side(s, KEY_Y + KEY_GAP, HALF)))
+        add.append(dvprism([(LIP, CLIP_V[0]), (LIP, CLIP_V[1]), (b1 - 0.9, CLIP_V[1]), (b1 - 0.9, CLIP_V[0] + 0.2),
+                            (b1 - 0.2, W_TOP - CATCH), (b1, W_TOP - CATCH), (b0, CLIP_V[0])], *side(s, KEY_Y + KEY_GAP, HALF)))
     body = body.cut(cuts)
     rib = lambda tri: prism([wall(0.3, v, y) for y, v in tri], V(NX, 0, NZ) * (LIP - 0.2))
     w = RIB_W

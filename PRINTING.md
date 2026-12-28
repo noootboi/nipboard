@@ -11,16 +11,16 @@ The settings are for a **Bambu Lab A1 with a 0.4 mm nozzle**. Every part fits th
 | Version | Plate | Case | Extra parts |
 | --- | --- | --- | --- |
 | Original | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_case.stl` | None |
-| PCB (revision 4 board) | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_case_for_pcb.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
+| PCB (revision 4 board) | `stl/nipboard_left_plate_for_pcb.stl` | `stl/nipboard_left_case_for_pcb.stl` | The circuit board: see [pcb/PLAN.md](pcb/PLAN.md) |
 | Display bezel | `stl/nipboard_left_plate_for_bezel.stl` | `stl/nipboard_left_case_for_bezel.stl` | `stl/nipboard_left_display_bezel.stl`, `stl/nipboard_left_encoder_knob.stl` |
 
 All three versions use `stl/nipboard_left_trackpoint_extension.stl` and the 5-way cap `stl/nipboard_left_5way_cap.stl`.
 
 The right half uses the same names with `right` in place of `left`. Print the encoder knob and trackpoint extension a second time from the left files, because they are symmetric.
 
-**Don't mix old and new prints.** Since 26 December 2026 the plates in `stl/` are revision 7. They go with the 5-way cap and the thicker trackpoint extension. The old 5-way parts (`stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl`, `stl/nipboard_right_5way_base.stl`, `stl/nipboard_right_5way_bezel.stl`) don't fit them.
+**Don't mix old and new prints.** Since 28 December 2026 the plates in `stl/` are revision 8. The 5-way cap and the display bezel of revision 8 also fit a revision 7 plate. Both go with the 5-way cap and the thicker trackpoint extension. The old 5-way parts (`stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl`, `stl/nipboard_right_5way_base.stl`, `stl/nipboard_right_5way_bezel.stl`) don't fit them.
 
-**Don't mix the cases.** The original and PCB versions share a plate, but each needs its own case. The bezel version's plate and case fit only each other. Print the cases from `stl/`, not from `cad/revision/stl/`, where older ones are kept. The PCB version's case in `stl/` is the one for a board with "nipboard rev 4" printed on it.
+**Don't mix the cases.** Each version has its own plate and its own case. The original and PCB versions' plates differ only in the encoder hole. The bezel version's plate and case fit only each other. Print the cases from `stl/`, not from `cad/revision/stl/`, where older ones are kept. The PCB version's case in `stl/` is the one for a board with "nipboard rev 4" printed on it.
 
 ## Print order
 
@@ -37,7 +37,7 @@ The right half uses the same names with `right` in place of `left`. Print the en
 
 ### 2. Display bezel and plate (bezel version only)
 
-Print these before the case. They are the press-fit test. The bezel's four tongues press into the plate, and two press into the right case wall. Clearance is 0.05 mm per side, which is tight for FDM.
+Print these before the case. They are the press-fit test. The bezel's four tongues press into the plate, and two press into the right case wall. Clearance is 0.05 mm per side, which is tight for FDM. The two tongues nearest the encoder didn't fit, so since revision 8 they have 0.2 mm.
 
 - **Bezel:** `stl/nipboard_left_display_bezel.stl`, as exported, face down. Starting settings for the A1 with 0.4 mm nozzle: 0.16 mm layers, 3 walls, 20% infill.
 - **Plate:** `stl/nipboard_left_plate_for_bezel.stl`, flat as exported. Starting settings for the A1 with 0.4 mm nozzle: PETG, 0.16 mm layers, 4 walls, 100% infill, no supports, because the wall of the 5-way holder is part of it. About an hour.
@@ -46,7 +46,9 @@ Print these before the case. They are the press-fit test. The bezel's four tongu
 - **If the tongues are too tight or loose:** they have no Params cell. Change them in the model or sand them.
 - **If the knob binds on the D-shaft:** raise `Knob_Fit`. If it rubs the bezel: keep `Knob_Relief` under 1.0. If the EC11 travels more than 1.0 mm before it clicks: raise `Knob_Base` to `Plate_T` + 2.
 
-**Plate for the original and PCB versions:** `stl/nipboard_left_plate.stl`, flat as exported, with the same settings as the bezel version's plate.
+**Plate for the original version:** `stl/nipboard_left_plate.stl`, and for the PCB version `stl/nipboard_left_plate_for_pcb.stl`. Both flat as exported, with the same settings as the bezel version's plate.
+
+**Encoder (original and bezel versions):** screw it gently and straight into the bare plate from below, before you wire it. The 6.6 mm hole is meant to be tight, so that the thread cuts into the plastic. Then put its nut on. Not tried in print yet. The case's support block for it is 0.3 mm higher since revision 8, which in the model is 0.2 mm too high. If it lifts the plate, file a little off the block.
 
 **One-switch clip test (all versions):** before filling the plate, press one switch into one cutout. Print the plate without supports: the roofs of the clip pockets are only 5 mm wide and bridge on their own. Pass: the switch clicks in, sits flat, and stays put when you push it from below. If it doesn't click, check the pockets for sagging plastic, then lower `Clip_Web` from 1.5 to 1.4. If it clicks but rattles, raise `Clip_Web` to 1.6. To take a switch out, push its two clips inwards through the pockets under the plate.
 

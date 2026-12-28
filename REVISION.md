@@ -171,6 +171,13 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
 - [x] F15 The owner, 28 December 2026: the cutouts under the case are for the tenting legs. A7d had shortened them and F9 had filled them in, so both were wrong. Case revision 7 has them back at 68 x 21 x 1 mm, in the six models in `cad/`, the case STLs in `stl/` and the STEPs in `step/`
   - `cad/scripts/restore_leg_cutouts.py` switches off the four features that closed them. All six: -2827.7 mm3, valid, one solid, same size outside, watertight STL, and no point of the mesh above the cutouts moved
   - The floor is 0.5 mm thick again over about 50 mm2 under the edge of the battery pocket (A6-1), as in the owner's design. The case needs supports in the cutouts again. Not sliced or printed
+- [x] F16 The owner's findings from printed parts, 28 December 2026, and what revision 8 changes (`cad/scripts/revise_rev8.py`, all six models in `cad/`)
+  - Bezel posts near the encoder don't fit: those two tongues 4.6 x 1.3 instead of 4.9 x 1.5, their slots 5.1 x 1.7 instead of 5.0 x 1.6. 0.2 mm of room per side, 0.15 in a revision 7 plate. The other tongues are unchanged
+  - TrackPoint hole too small and not quite centred: 4.5 to 6.0 mm. In the model it was centred between the four switch cutouts to 0.002 mm, so it wasn't moved
+  - Encoder hole smaller, so that it threads into the plastic: 7.4 to 6.6 mm, 7.2 at the underside. Not in the PCB version, where the encoder sits in the board's square opening and can't turn. That version has its own plate now, `plate_for_pcb`
+  - The 5-way cap's top clips didn't click over and are too weak: 1.2 mm thick instead of 0.8, catch 0.35 instead of 0.3, 0.2 to 0.35 mm behind the wall instead of 0.1. Hand estimate: about 1.6 percent strain while clicking, against 1.0 before. The wall is unchanged. `fiveway/f_compact/build.py` makes the new cap; `f_compact.FCStd` there still shows the old one
+  - Case support for the encoder a little higher: `Pad012` 2.9 to 3.2 mm, top at z -6.3. The modelled encoder ends at z -6.5, so they overlap by 0.2 mm on purpose. The old height was 29.5 layers of 0.2 mm, the new one is 31. Nothing else in the cases moved, and the tenting leg cutouts are open
+  - Checks: all valid, one solid, STLs watertight, no overlaps between cap, bezel and plate, all other parts unchanged. The PCB scripts were not run again. **Not printed yet**
 
 ## Results
 

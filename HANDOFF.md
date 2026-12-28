@@ -1,4 +1,4 @@
-# nipboard: handoff (2026-12-28, plate and case revision 7 are the main model)
+# nipboard: handoff (2026-12-28, revision 8 is the main model)
 
 DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZMK firmware. Work folder: `C:\nipboard v2\nipboard-pcb`. History, findings and decisions: `REVISION.md`, section F for this round.
 
@@ -11,7 +11,7 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 - Case revision 6, all three versions, both halves: `cad/revision/nipboard_{left,right}{,_pcb,_bezel}_rev6.FCStd`, STLs in `cad/revision/stl/`. Made by `cad/scripts/revise_case_rev6.py` from the rev 5 models. The rev 4 PCB is unchanged and fits it.
 - Plate revision 7, all three versions, both halves: `cad/revision/nipboard_{left,right}{,_pcb,_bezel}_rev7.FCStd`, seven `*_rev7.stl` in `cad/revision/stl/`. Made by `cad/scripts/revise_plate_rev7.py` from the rev 6 models: `f_compact` in the plate, encoder hole 7.4 mm, TrackPoint hole 4.5 mm, TrackPoint shaft 3.0 mm. The cases are those of revision 6.
 - Case revision 6 and the first five holders are in pull request 2 (`case-rev6`), which the owner merges. `f_compact` and plate revision 7 are on `plate-rev7`, which starts from `case-rev6`, with their own pull request. Pull request 2 goes first.
-- **The main models and STLs in `cad/` and `stl/` are now plate revision 7 in case revision 7** (28 December 2026, with the owner's yes). Case revision 7 is revision 6 with the tenting leg cutouts back, made by `cad/scripts/restore_leg_cutouts.py`. Results: `REVISION.md`, F13 and F15. The models in `cad/revision/` still have the cutouts filled in. Pull requests 2, 3 and 4 are merged.
+- **The main models and STLs in `cad/` and `stl/` are now revision 8, plate and case** (28 December 2026, with the owner's yes). Revision 8 is `cad/scripts/revise_rev8.py`, five changes after the owner tried printed parts: see `REVISION.md`, F16. The PCB version now has its own plate. Case revision 7 was revision 6 with the tenting leg cutouts back, made by `cad/scripts/restore_leg_cutouts.py`. Results: `REVISION.md`, F13 and F15. The models in `cad/revision/` still have the cutouts filled in. Pull requests 2, 3 and 4 are merged.
 - Apart from that test piece, nothing has been printed, ordered or tried on real parts.
 
 ## Left
@@ -23,6 +23,7 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 
 ## Decisions to keep
 
+- The encoder's bushing cuts its thread into the plate (6.6 mm hole), except in the PCB version, where the encoder can't turn: keep 7.4 mm there.
 - **The two cutouts under the case, 68 x 21 x 1 mm, are for the tenting legs. Never fill or shorten them.** The floor is 0.5 mm thick where they reach under the battery pocket, as in the owner's design.
 - The owner's switch: body 10 x 10.5 x 2.35 mm, the 10.5 along the sides the legs come out of, boss 5.3 mm across, stalk 6.38 mm.
 - The plate is a friction fit: 0 mm gap, no ridges or screws. Push holes in the floor get it out.
