@@ -4,6 +4,17 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 
 **Goal, in the owner's words:** "start a new sesion, fix all issues that you can, then use 10 subagents. 5 to create new possible versions of the 5 way switch holder, ensure that it is a solid fit and sturdy, you can change any and all aspects as long as it retains it's angle. then use 5 to inspect every other component of the 3d model for any improvements or issues. These models will be overseen by another 2 models"
 
+## Revision 8 (29 December 2026): in `cad/revision/` only, not printed yet
+
+The owner's fixes after printing. Six models `cad/revision/nipboard_*_rev8.FCStd` and their `*_rev8.stl`, made by `cad/scripts/revise_rev8.py`. `cad/`, `stl/`, `step/`, `images/` and the README still hold revision 7 in case 6, until the owner says yes.
+
+- TrackPoint screw holes 2.2 to 2.0 mm. They were 2.2 in every earlier model, so nothing in the history explains why they grew.
+- Border above the plate 5.7 to 4.275 mm. In the bezel version it stays at full height under the display bezel, which stands on it.
+- Both thumb keys 0.2 mm away from the front wall.
+- 5-way holder `cad/revision/fiveway/g_tilted`: further back, 27 degrees instead of 17, bigger hook and clips. Its new cap goes with this plate only.
+- Encoder knob (bezel version) 14.3 to 12.6 mm tall. The encoder's 15 mm shaft doesn't allow much less.
+- **Open: the circuit board.** Its two thumb switches (D16 and D10) must also move 0.2 mm in +y before it is ordered: a switch's post has only 0.125 mm to spare in its hole. That needs KiCad.
+
 ## Done
 
 - Six holders for the 5-way switch, compared in `cad/revision/fiveway/README.md`. **The owner chose the sixth, `f_compact`** (one clip-on cap, no screws, smallest footprint). The owner printed its test piece and reported on 26 December 2026 that it works.
