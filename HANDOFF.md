@@ -4,16 +4,19 @@ DIY wireless split keyboard: FreeCAD 26.3 models, one reversible KiCad 9 PCB, ZM
 
 **Goal, in the owner's words:** "start a new sesion, fix all issues that you can, then use 10 subagents. 5 to create new possible versions of the 5 way switch holder, ensure that it is a solid fit and sturdy, you can change any and all aspects as long as it retains it's angle. then use 5 to inspect every other component of the 3d model for any improvements or issues. These models will be overseen by another 2 models"
 
-## Revision 8 (29 December 2026): in `cad/revision/` only, not printed yet
+## Revision 10 (30 December 2026): in `cad/revision/` only, not printed yet
 
-The owner's fixes after printing. Six models `cad/revision/nipboard_*_rev8.FCStd` and their `*_rev8.stl`, made by `cad/scripts/revise_rev8.py`. `cad/`, `stl/`, `step/`, `images/` and the README still hold revision 7 in case 6, until the owner says yes.
+The owner's fixes of 29 and 30 December, on top of revision 8. Six models `cad/revision/nipboard_*_rev10.FCStd` and their `*_rev10.stl`, made by `cad/scripts/revise_rev10.py` from the main models in `cad/`. `cad/`, `stl/`, `step/`, `images/` and the README still hold revision 8, until the owner says yes.
 
 - TrackPoint screw holes 2.2 to 2.0 mm. They were 2.2 in every earlier model, so nothing in the history explains why they grew.
 - Border above the plate 5.7 to 4.275 mm. In the bezel version it stays at full height under the display bezel, which stands on it.
 - Both thumb keys 0.2 mm away from the front wall.
-- 5-way holder `cad/revision/fiveway/g_tilted`: further back, 27 degrees instead of 17, bigger hook and clips. Its new cap goes with this plate only.
-- Encoder knob (bezel version) 14.3 to 12.6 mm tall. The encoder's 15 mm shaft doesn't allow much less.
+- Bezel case: the plate's ledge is gone under the thumb keys, for a small board there (asked for on 29 December in another session).
+- 5-way holder `cad/revision/fiveway/g_tilted`: further back, 27 degrees instead of 17, thicker hooks. **The cap's pocket is smooth: the owner wants no ribs, pins or dimples in it.** Its cap goes with this plate only.
+- 5-way knob `cad/revision/fiveway/knob`: 10.2 mm across and 6 mm tall instead of 13.6 and 8, hole 3.0 mm deep instead of 4.3. The shape comes from the Fulcrum keyboard (GPL-3.0).
+- **"The knob" of the 5-way switch is this one. The encoder knob stays as it is,** 14.31 mm tall.
 - **Open: the circuit board.** Its two thumb switches (D16 and D10) must also move 0.2 mm in +y before it is ordered: a switch's post has only 0.125 mm to spare in its hole. That needs KiCad.
+- Not in here: the bezel tongues of 4.8 x 1.4 mm and the TrackPoint stem with a 2.4 mm hole and a 2.1 mm pin ("revision 9", sent to the owner as files). The owner wanted to print them first.
 
 ## Done
 

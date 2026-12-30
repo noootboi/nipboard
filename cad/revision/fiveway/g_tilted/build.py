@@ -1,9 +1,9 @@
 """5-way holder "g_tilted": f_compact moved back, leaned further, with a stronger hook and stronger clips.
 No screws. The cap hooks in at the bottom and snaps over the top of the wall, as before.
 
-  <FreeCAD's python> build.py        writes parts/ and stl/ from ../../nipboard_left_rev7.FCStd (not saved)
+  <FreeCAD's python> build.py        writes parts/ and stl/ from cad/nipboard_left.FCStd (not saved)
 
-cad/scripts/revise_rev8.py puts it in the models. Local frame: origin at model (67, -11, 1.9), yaw -15.5 deg,
+cad/scripts/revise_rev10.py puts it in the models. Local frame: origin at model (67, -11, 1.9), yaw -15.5 deg,
 the same as f_compact's, so the plate's wire hole and the board's J5 pads keep their place.
 Wall frame: d out of the leaning face, y across, v up the face. Plate top is local z 0.4, underside z -1.9.
 """
@@ -15,7 +15,7 @@ import MeshPart
 
 V = FreeCAD.Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.normpath(os.path.join(HERE, "..", "..", "nipboard_left_rev7.FCStd"))
+SRC = os.path.normpath(os.path.join(HERE, "..", "..", "..", "nipboard_left.FCStd"))
 LEAN, BACK, UP = 27.0, 2.0, 1.4              # f_compact: 17, 0, 0. BACK is away from the thumb keys. UP makes room for the deeper slot
 NX, NZ = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
 TOP, UNDER = 0.4, -1.9                       # plate top and underside, local z
@@ -46,11 +46,10 @@ GROOVES, GROOVE_X, GROOVE_W, GROOVE_H = (-1.27, 1.27), (-6.0, -2.7), 1.5, 0.8
 # cap
 LIP, FRONT_T, OPEN_R = 2.50, 1.2, 4.0        # underside of the front, its thickness, opening round boss and stick
 C_BOTTOM, ROOF = -0.3, 13.3
-POCKET_Y, POCKET_V = 5.15, 5.40              # half sizes of the pocket: switch 10 x 10.5 x 2.35
-RIB_Y, RIB_V, RIB_W = 0.10, 0.12, 0.45       # crush ribs
-NIB, NIB_D, NIB_AT = 0.2, 0.8, 4.3
-CLIP_V, CATCH = (13.7, 14.8), 0.5            # the two clips on top: 1.1 thick at the front, free from there back
-CLIP_TIP, HEAD = 14.35, 1.0                  # they thin out to 0.65 at the wall's back, which spreads the bend; length of the head
+POCKET_Y, POCKET_V = 5.10, 5.35              # half sizes of the pocket: switch 10 x 10.5 x 2.35. Smooth inside: the owner wants no ribs or pins here
+CLIP_V, CATCH = (13.7, 15.5), 0.5            # the two clips on top: 1.8 thick at the front, free from there back
+CLIP_TIP, HEAD = 14.9, 1.5                   # they thin out to 1.2 at the wall's back, which spreads the bend; length of the head
+REACH = (0.20, 0.35)                         # room between the wall's back and the head, at its top and its tip (0.1 stopped just short of clicking in print)
 PEG, PEG_D, PEG_DEEP, PEG_RUN = 2.2, 1.3, 0.7, 0.5   # dimples, in case the switch has pegs on its back
 
 
@@ -132,26 +131,15 @@ def cap_part():
     hook = dvprism(HOOK, YC - HOOK_Y, YC + HOOK_Y)
     behind = dvprism([(-9, -3), (0.05, -3), (0.05, 9), (-9, 9)], -9, 9)
     add = [hook.cut([c.common(behind) for c in corners(HOOK_Y, SLOT_TOP - 0.1)])]
-    back = -W_T - 0.1
+    b0, b1 = -W_T - REACH[0], -W_T - REACH[1]
     cuts.append(wbox(-1, KEY_D + 0.15, VC + POCKET_V - 0.1, CLIP_V[1] + 1, YC - KEY_Y - KEY_GAP, YC + KEY_Y + KEY_GAP))   # room for the key
     for s in (1, -1):
         cuts.append(toe(TOE_GAP).common(box(-BIG, BIG, *side(s, TOE_Y - 0.15, HALF + 1), -5, 5)))
     for s in (1, -1):
         cuts.append(wbox(-1, LIP, VC - 4.1, VC + 4.1, *side(s, 4.9, HALF + 1)))     # open sides for the legs
-        add.append(dvprism([(LIP, CLIP_V[0]), (LIP, CLIP_V[1]), (LIP - 0.3, CLIP_V[1]), (back, CLIP_TIP), (back - HEAD, CLIP_TIP), (back - HEAD, W_TOP + 0.1),
-                            (back - 0.4, W_TOP - CATCH), (back, W_TOP - CATCH), (back, CLIP_V[0])], *side(s, KEY_Y + KEY_GAP, HALF)))
+        add.append(dvprism([(LIP, CLIP_V[0]), (LIP, CLIP_V[1]), (LIP - 0.3, CLIP_V[1]), (b1, CLIP_TIP), (b1 - HEAD, CLIP_TIP), (b1 - HEAD, W_TOP + 0.1),
+                            (b1 - 0.6, W_TOP - CATCH), (b1, W_TOP - CATCH), (b0, CLIP_V[0])], *side(s, KEY_Y + KEY_GAP, HALF)))
     body = body.cut(cuts)
-    rib = lambda tri: prism([wall(0.3, v, y) for y, v in tri], V(NX, 0, NZ) * (LIP - 0.2))
-    w = RIB_W
-    for s in (1, -1):
-        for v in (VC - 4.7, VC + 4.7):
-            y = YC + s * POCKET_Y
-            add.append(rib([(y + s * 0.1, v - w), (y - s * RIB_Y, v), (y + s * 0.1, v + w)]))
-        for y in (YC - 3.0, YC + 3.0):
-            v = VC + s * POCKET_V
-            add.append(rib([(y - w * 1.6, v + s * 0.1), (y, v - s * RIB_V), (y + w * 1.6, v + s * 0.1)]))
-        for t in (1, -1):
-            add.append(cyl(LIP - NIB, LIP + 0.05, VC + s * NIB_AT, YC + t * NIB_AT, NIB_D / 2))
     return one(body.fuse(add), "cap")
 
 
