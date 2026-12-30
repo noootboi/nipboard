@@ -192,8 +192,8 @@ class Placer:
         self.put("U1", *self.nano, self.tilt)
         v = d["view_pins"]
         self.put("J2", *self.page(*v[0]), self.tilt + 90)
-        # J1 goes under the middle-pad slot: the opening round pad 107, which is at
-        # the same place on both halves, so the slot is centred on it. J5 by its area.
+        # J1 goes under the owner's middle-pin slot, the opening nearest pad 107. The slot never
+        # moves: the board follows it. J5 by its area.
         p107 = pins["107"]
         middle = min(d["plate_openings"], key=lambda o: math.dist(
             p107, (sum(p[0] for p in o["points"]) / len(o["points"]), sum(p[1] for p in o["points"]) / len(o["points"]))))
@@ -205,7 +205,7 @@ class Placer:
             i = max(range(4), key=lambda i: math.dist(slot[i], slot[(i + 1) % 4]))
             p, q = sorted((slot[i], slot[(i + 1) % 4]))
             angle = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) + 90
-            off = (0, 0) if ref == "J1" else (1.27, 2.54)        # J1: centred between the two rows of jumpers
+            off = (0.3, -0.9) if ref == "J1" else (1.27, 2.54)   # J1: beside the jumpers that lie under one end of its slot
             dx, dy = rotate(*off, angle)
             self.put(ref, X - dx, Y - dy, angle)
         # The encoder's connector goes under the controller, at the USB end of the gap
@@ -269,7 +269,7 @@ class Placer:
                     size = 1.0 if ref in ("J1", "J6") or ref == "J5" and word != "DOWN" else (0.68, 0.8) if word == "DOWN" else 0.8
                     self.text(word, X + vx * out, Y + vy * out, face, angle + 180 if back else angle, size, just)
             half, j = ("LEFT", "JL") if face == "B" else ("RIGHT", "JR")
-            self.text("nipboard rev 4", *self.page(28.6, 33), face, 86, 1.2)
+            self.text("nipboard rev 5", *self.page(28.6, 33), face, 86, 1.2)
             self.text(f"{half} HALF underside", *self.page(39, 0.9), face, -4, 1.0)
             self.text(f"close all {j} jumpers", *self.page(39, -0.9), face, -4, 1.0)
 

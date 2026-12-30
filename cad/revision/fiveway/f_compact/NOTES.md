@@ -12,6 +12,8 @@ The switch with its legs is 13.0 wide, so it can hardly get narrower.
 
 **Chosen by the owner on 25 December 2026.** It is in the plates of all three versions, in `cad/` and `stl/`.
 
+**Changed on 28 December 2026:** the owner found that the top clips stopped just short of clicking over, and were too weak. They are now 1.2 mm thick instead of 0.8 and reach further behind the wall. Only the cap changed. The strength figures below are for the old clips.
+
 **The test piece has been printed and tried, and works** (the owner, 26 December 2026). A whole plate hasn't been printed yet. The figures below come from the computer models.
 
 **Parts per half:** plate (changed) and cap. Board and case don't change.

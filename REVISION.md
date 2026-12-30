@@ -138,7 +138,7 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
 - [x] F7 Inspection of everything else, with its own overseer: `cad/revision/inspection/FINDINGS.md` (24 December 2026). Ten should-fixes hold up, no must-fix is open. Its own numbers F1 to F10 are not the steps of this list
 - [x] F8 Asked the owner on 24 December 2026. Answers:
   - Docs: name the revision 5 cases, with the inspectors' small build-step corrections. Done in `README.md`, `PRINTING.md`, `pcb/PLAN.md` and `WIRING.md` (the encoder wires' loop)
-  - The two recesses under the case have no purpose: fill them
+  - The two recesses under the case have no purpose: fill them. **Withdrawn, see F15: they are for the tenting legs**
   - Holder: the strongest design, and the plate may change. The owner makes the final choice from the comparison
   - Findings: apply every should-fix that the inspection session has verified, as new revision files. Only list the nice-to-haves
   - Getting the plate out: 5 to 6 mm push holes in the case floor. The friction fit stays as it is
@@ -168,6 +168,23 @@ Request: "fix all issues that you can, then use 10 subagents. 5 to create new po
   - All the pictures in `images/` are rendered again, and the README and PRINTING follow the new models
   - Left for the owner: the four old 5-way STLs in `stl/`, and `step/nipboard_left_assembly.step`, which is out of date. `make_right_half.py` doesn't know the new holder, so it must not be run
 - [x] F14 F11 and F12 are on branch `plate-rev7`, which starts from `case-rev6`, with their own pull request (25 December 2026, at the owner's request). Merge pull request 2 first
+- [x] F15 The owner, 28 December 2026: the cutouts under the case are for the tenting legs. A7d had shortened them and F9 had filled them in, so both were wrong. Case revision 7 has them back at 68 x 21 x 1 mm, in the six models in `cad/`, the case STLs in `stl/` and the STEPs in `step/`
+  - `cad/scripts/restore_leg_cutouts.py` switches off the four features that closed them. All six: -2827.7 mm3, valid, one solid, same size outside, watertight STL, and no point of the mesh above the cutouts moved
+  - The floor is 0.5 mm thick again over about 50 mm2 under the edge of the battery pocket (A6-1), as in the owner's design. The case needs supports in the cutouts again. Not sliced or printed
+- [x] F16 The owner's findings from printed parts, 28 December 2026, and what revision 8 changes (`cad/scripts/revise_rev8.py`, all six models in `cad/`)
+  - Bezel posts near the encoder don't fit: those two tongues 4.6 x 1.3 instead of 4.9 x 1.5, their slots 5.1 x 1.7 instead of 5.0 x 1.6. 0.2 mm of room per side, 0.15 in a revision 7 plate. The other tongues are unchanged
+  - TrackPoint hole too small and not quite centred: 4.5 to 6.0 mm. In the model it was centred between the four switch cutouts to 0.002 mm, so it wasn't moved
+  - Encoder hole smaller, so that it threads into the plastic: 7.4 to 6.6 mm, 7.2 at the underside. Not in the PCB version, where the encoder sits in the board's square opening and can't turn. That version has its own plate now, `plate_for_pcb`
+  - The 5-way cap's top clips didn't click over and are too weak: 1.2 mm thick instead of 0.8, catch 0.35 instead of 0.3, 0.2 to 0.35 mm behind the wall instead of 0.1. Hand estimate: about 1.6 percent strain while clicking, against 1.0 before. The wall is unchanged. `fiveway/f_compact/build.py` makes the new cap; `f_compact.FCStd` there still shows the old one
+  - Case support for the encoder a little higher: `Pad012` 2.9 to 3.2 mm, top at z -6.3. The modelled encoder ends at z -6.5, so they overlap by 0.2 mm on purpose. The old height was 29.5 layers of 0.2 mm, the new one is 31. Nothing else in the cases moved, and the tenting leg cutouts are open
+  - Checks: all valid, one solid, STLs watertight, no overlaps between cap, bezel and plate, all other parts unchanged. The PCB scripts were not run again. **Not printed yet**
+- [x] F17 The owner, 28 December 2026: the slot for the microcontroller's middle pins was wrong. `fix_plate_holes.py` had moved it on 21 December. Back at the owner's corners in the hand-wired and bezel plates, left and right (`cad/scripts/restore_middle_pin_slot.py`): the STLs' corner points are identical to the last ones before the move, and no other point of the plates changed
+- [x] F18 The slot back in the PCB version too, and circuit board revision 5 to match (28 December 2026, at the owner's request)
+  - J1's three holes are under the slot, 1.7 mm apart instead of 2.0 and towards one end, because solder jumpers lie under the other. No plate over any hole, on both halves
+  - `pcb/scripts/reroute.py` (new, not Freerouting) laid the signal tracks round it again. No part but J1 moved. Tracks 3339 mm instead of 3360, 242 vias instead of 237, 68 mm of track under the aerial instead of 90
+  - Made with KiCad 9.0.9. First the same scripts rebuilt revision 4 with the same track length and vias. `check_netlist`, `check_sides` and its self-test, `check_fit`, `check_outline` and its self-test, `check_power`, `check_order`, `check_3d` and `check_case` pass
+  - Not built or tried. J1 is now at the nice!nano's aerial end, as the owner's slot is
+- [x] F19 Every left part compared with the owner's first files, by subtracting the models and by slicing the STLs: only the changes that were asked for or agreed are there. No part overlaps another, except the switch clips and the encoder's support, both on purpose
 
 ## Results
 

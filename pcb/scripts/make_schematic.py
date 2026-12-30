@@ -391,8 +391,8 @@ FOOTPRINTS = {
     "JST_Reversible_1x05": plug(*PLUGS[PLUG_TYPE]),
     "PCM12_Reversible": slide_switch(),
     "EVQP7C_Reversible": side_button(),
-    "Holes_MiddlePads": footprint("Holes_MiddlePads", "3 holes, 2 mm apart, for the wires to the nice!nano's middle pads",
-                                  "\n".join([pad(str(i + 1), 0, 2 * (i - 1), 1.4, 0.8, shape="circle" if i else "rect") for i in range(3)] + [fp_box(1, 3, "F.CrtYd", 0.05)]), -4),
+    "Holes_MiddlePads": footprint("Holes_MiddlePads", "3 holes, 1.7 mm apart, for the wires to the nice!nano's middle pads",
+                                  "\n".join([pad(str(i + 1), 0, 1.7 * (i - 1), 1.4, 0.8, shape="circle") for i in range(3)] + [fp_box(1, 2.5, "F.CrtYd", 0.05)]), -4),
     "NiceNano_Sockets": footprint(
         "NiceNano_Sockets", "nice!nano v2, components up, on two 12-pin sockets. USB end at the top. Holes A1-A12 and B1-B12",
         "\n".join([pad(HOLES[i], -7.62 if i < 12 else 7.62, -13.97 + 2.54 * (i % 12), 1.6, 1.0, shape="rect" if i == 0 else "circle")

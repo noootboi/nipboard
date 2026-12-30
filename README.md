@@ -13,7 +13,7 @@ A wireless split keyboard with a trackpoint. Both halves are modeled. Only the t
 - nice!nano (clone) controller and nice!view display, mounted on top of the plate on hot-swap (quick-disconnect) pins
 - 755060 3000 mAh Li-ion battery with a 2-pin JST connector
 - Power switch and reset button on the edge with the USB-C port
-- EC11 rotary encoder under the controller, through a 7.4 mm hole in the plate
+- EC11 rotary encoder under the controller, in a 6.6 mm hole in the plate that its thread cuts into (7.4 mm in the PCB version)
 - Tented 5-way switch next to the thumb keys
 - Lenovo T430 trackpoint module, with its stick extended up between four keys
 
@@ -21,10 +21,10 @@ A wireless split keyboard with a trackpoint. Both halves are modeled. Only the t
 
 There are three versions of each half: the original, wired by hand; the PCB version, where [one circuit board](pcb/PLAN.md) replaces that wiring; and the display bezel version, also wired by hand. The original and PCB versions use the same plate, but each has its own case. The bezel version's plate and case fit only each other. This table is for the left half. The right half's files have the same names with `right` in place of `left`.
 
-| | Original | PCB (revision 4 board) | Display bezel |
+| | Original | PCB (revision 5 board) | Display bezel |
 | --- | --- | --- | --- |
 | Model | `cad/nipboard_left.FCStd` | `cad/nipboard_left_pcb.FCStd` | `cad/nipboard_left_bezel.FCStd` |
-| Plate | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate_for_bezel.stl` |
+| Plate | `stl/nipboard_left_plate.stl` | `stl/nipboard_left_plate_for_pcb.stl` | `stl/nipboard_left_plate_for_bezel.stl` |
 | Case | `stl/nipboard_left_case.stl` | `stl/nipboard_left_case_for_pcb.stl` | `stl/nipboard_left_case_for_bezel.stl` |
 | 5-way cap | `stl/nipboard_left_5way_cap.stl` | The same | The same |
 | Trackpoint extension | `stl/nipboard_left_trackpoint_extension.stl`, for both halves | The same | The same |
@@ -34,26 +34,30 @@ There are three versions of each half: the original, wired by hand; the PCB vers
 
 **Friction fit (original and PCB versions):** the plate has no screws. It's held in the case by friction, from the print's tolerance and layer lines, so the model has no gap between the plate and the case walls on purpose. The plate rests on a strip along the back edge and on four smaller pads. In the PCB version's case there are two pads, and three ledges on the outer side support the circuit board instead. The plate's five old screw holes were taken out on 21 December 2026.
 
-**The files in `cad/` and `stl/` are the current ones:** plate revision 7 in case revision 6. They replaced the older ones on 26 December 2026, after the 5-way holder's test piece had been printed and tried. The same models are in `cad/revision/` with `rev7` in their names.
+**The files in `cad/` and `stl/` are the current ones:** revision 8, from 28 December 2026. It answers what the owner found in printed parts, and hasn't been printed itself yet. The models in `cad/revision/` with `rev6` or `rev7` in their names have those cutouts filled in, so don't print their cases.
 
-**The plate (revision 7):**
+**The plate (revision 8):**
 
 - The 5-way holder's leaning wall is part of the plate, and one clip-on cap holds the switch. It takes 11.8 × 12.8 mm of the plate instead of 18.2 × 15.7.
-- The encoder hole is 7.4 mm instead of 7, because printed holes come out small.
-- The trackpoint extension has a 3.0 mm shaft instead of 2.4, with a rounded foot, and its hole in the plate is 4.5 mm instead of 4.
+- The encoder hole is 6.6 mm, with a wider start at the bottom, so that the encoder's M7 × 0.75 bushing cuts its own thread. In the PCB version it stays 7.4 mm, because the encoder can't turn in the board's opening. So that version has its own plate.
+- The slot for the microcontroller's middle pins is back in its original place, in all three versions. Plates printed from files of 21 to 28 December 2026 have it in the wrong one. The PCB version needs the revision 5 board, whose holes for those wires are under the slot.
+- The trackpoint extension has a 3.0 mm shaft instead of 2.4, with a rounded foot, and its hole in the plate is 6 mm. The hole is midway between the four switches, with 0.53 mm of plate left at their corners.
+- The 5-way cap's two top clips are 1.2 mm thick instead of 0.8 and reach 0.1 to 0.25 mm further behind the wall. The cap also fits a revision 7 plate.
+- The display bezel's two tongues nearest the encoder have 0.2 mm of room per side instead of 0.05. The bezel also fits a revision 7 plate, with 0.15 mm.
 - The outline is the same as before, so it also fits the older revision 6 prints, the bezel and the circuit board.
 
-**The case (revision 6):**
+**The case (revision 8):**
 
 - five shallow wells in the floor for the encoder's legs, which cut into the floor of every case before revision 5
-- a flat underside, so it prints without supports
+- the support block under the encoder is 0.3 mm higher, because the printed one stopped short of it
+- two cutouts under the case for the tenting legs, 68 × 21 mm and 1 mm deep. They need supports, see [PRINTING.md](PRINTING.md#3-case-last)
 - two holes in the floor, to [push the plate out](PRINTING.md#taking-the-plate-out)
 - a channel for the battery's leads
 - in the original version, a post under the inner thumb key
 
 **Don't mix old and new prints.** The old 5-way base and bezel (`stl/5-way-bottom_2.stl`, `stl/5-way_top_2.stl`, `stl/nipboard_right_5way_base.stl`, `stl/nipboard_right_5way_bezel.stl`) don't fit this plate, and the new cap doesn't fit an older plate. The new trackpoint extension could rub in an older plate's hole.
 
-**PCB version:** the revision 4 board needs this case. `cad/revision/stl/nipboard_left_case_for_pcb.stl` has the same file name but is the revision 3 case, and its ledges would block the board. Print the one in `stl/`.
+**PCB version:** the revision 5 board needs this plate and this case. `cad/revision/stl/nipboard_left_case_for_pcb.stl` has the same file name but is the revision 3 case, and its ledges would block the board. Print the one in `stl/`.
 
 The 5-way parts and the trackpoint stem extension are the same in all three. See [Display bezel version](#display-bezel-version) for details.
 
@@ -64,12 +68,12 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | Path | What it is |
 | --- | --- |
 | `cad/nipboard_left.FCStd` | Original version: top plate, case, 5-way cap, and reference models of every component (switches, keycaps, nice!nano, nice!view, EC11, trackpoint, battery, JST, 5-way switch). The old 5-way parts are still in there, hidden. Needs FreeCAD 26.3 or newer. |
-| `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd` | PCB version, with the revision 4 board in it |
+| `cad/nipboard_left_pcb.FCStd`, `cad/nipboard_right_pcb.FCStd` | PCB version, with the revision 5 board in it |
 | `cad/nipboard_left_bezel.FCStd` | Display bezel version: the same model with the bezel, encoder knob, and matching plate and case |
 | `cad/nipboard_right.FCStd`, `cad/nipboard_right_bezel.FCStd` | The right half, in the original and display bezel versions. See [Right half](#right-half). |
-| `cad/revision/nipboard_left_rev7.FCStd` and the other five with `rev7` | The same models as in `cad/`. `cad/scripts/revise_plate_rev7.py` made them from revision 6. |
+| `cad/revision/nipboard_left_rev7.FCStd` and the other five with `rev7` | The step before, with plate revision 7 and the tenting leg cutouts filled in. `cad/scripts/revise_plate_rev7.py` made them from revision 6. `cad/scripts/restore_leg_cutouts.py` and then `cad/scripts/revise_rev8.py` made the models in `cad/` from these. |
 | `cad/revision/nipboard_left_rev6.FCStd` and the other five with `rev6` | The step before: the same case with the old plate. `cad/scripts/revise_case_rev6.py` made them from revision 5. |
-| `cad/revision/stl/` | The STLs of each revision. The ones to print are also in `stl/`. |
+| `cad/revision/stl/` | The STLs of each revision. Print the ones in `stl/`: the `rev6` cases here have no cutouts for the tenting legs. |
 | `cad/revision/nipboard_left_rev5.FCStd` and the other five with `rev5` | The step before, with only the wells for the encoder's legs. `cad/scripts/revise_encoder_wells.py` made them. |
 | `cad/revision/fiveway/` | Six new holders for the 5-way switch, compared. The compact one, `f_compact`, is in the plates. |
 | `cad/revision/inspection/FINDINGS.md` | What the inspection of the whole model found, and what is still open |
@@ -82,9 +86,10 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `cad/scripts/` | Scripts that make the right half, the switch-clip pockets, the 5-way clips, the switch models, the cut keycaps and the pictures |
 | `cad/parts/README.md` | Where each component model comes from, its licence, and how it's placed |
 | `cad/prototype/top_plate.FCStd` | Original prototype (FreeCAD 1.0), unchanged |
-| `stl/nipboard_left_plate.stl` | Top plate for the original and PCB versions |
+| `stl/nipboard_left_plate.stl` | Top plate for the original version |
+| `stl/nipboard_left_plate_for_pcb.stl` | Top plate for the PCB version, with a plain encoder hole |
 | `stl/nipboard_left_case.stl` | Case for the original version |
-| `stl/nipboard_left_case_for_pcb.stl` | Case for the PCB version, for the revision 4 board |
+| `stl/nipboard_left_case_for_pcb.stl` | Case for the PCB version, for the revision 5 board |
 | `stl/nipboard_left_plate_for_bezel.stl` | Top plate for the bezel version |
 | `stl/nipboard_left_case_for_bezel.stl` | Case for the bezel version |
 | `stl/nipboard_left_5way_cap.stl` | 5-way cap, on its front face (all versions) |
@@ -95,7 +100,8 @@ The 5-way parts and the trackpoint stem extension are the same in all three. See
 | `stl/keycaps/` | F, G, V, B and H, J, N, M keycaps with the corner cut for the trackpoint |
 | `PRINTING.md` | Print order, starting settings, what to measure first, and how to fit the battery and take the plate out |
 | `stl/5-way_top_2.stl`, `stl/5-way-bottom_2.stl`, `stl/nipboard_right_5way_bezel.stl`, `stl/nipboard_right_5way_base.stl` | The old 5-way holder. It only fits plates printed before revision 7. |
-| `step/nipboard_left_assembly.step` | Out of date: the original version with the plate, case and 5-way holder from before revision 6, as one STEP assembly. There is no STEP of the current models. |
+| `step/nipboard_left_assembly.step` | Out of date: the original version with the plate, case and 5-way holder from before revision 6, as one STEP assembly. The other files in `step/` are current. |
+| `step/nipboard_*_case*.step`, `step/nipboard_*_plate*.step`, `step/nipboard_*_5way_cap.step`, `step/nipboard_*_display_bezel.step` | One STEP file for each current case, plate, 5-way cap and display bezel, in the same position as its STL |
 | `images/` | Renders and the annotated top view. `cad/scripts/render_images.py` makes them again. |
 | `concepts/` | Views from designing the display bezel. They predate the encoder knob. |
 | `config/`, `boards/shields/nipboard/`, `build.yaml` | ZMK firmware for both halves. See [FIRMWARE.md](FIRMWARE.md) for flashing and the pin map. |
@@ -134,7 +140,7 @@ The 5-way holder, its wire hole, its cap and the reference switch all follow `FW
 
 A bezel covers the nice!view and sits flush with the right and back sides of the case.
 
-- **Fit:** four tongues press into the plate and two into the right case wall, with 0.05 mm clearance per side. Print the bezel and plate first to test the fit before printing the case.
+- **Fit:** four tongues press into the plate and two into the right case wall, with 0.05 mm clearance per side. The two tongues nearest the encoder have 0.2 mm, because they didn't fit in print. Print the bezel and plate first to test the fit before printing the case.
 - **Plate:** the five plate screw holes are gone. A 1.2 mm ledge in the case supports the plate along the thumb and right side. The two trackpoint module screws stay.
 - **Opening the case:** pull the bezel off, then put a flat screwdriver (up to about 6 mm wide and 1.2 mm thick) in the pry notch at the plate's right edge. Go gently, because the case wall is only 1 mm thick at the slot beside the notch.
 - **Encoder knob:** 17.2 mm across and 14.3 mm tall, with a bore for a 6 mm D-shaft. At rest it clears the plate by 1.0 mm, the case by 1.0 mm and the bezel by 0.6 mm.
@@ -161,9 +167,9 @@ The trackpoint module (a Lenovo T430) screws to two posts on the case floor, dir
 
 - The screws go in from under the case through a 1 mm floor and the 3 mm post. Use M2 × 5 mm, because the T430's bracket holes are threaded. The heads sit in 4.2 mm counterbores, flush with the underside.
 - The holes are 19 mm apart, either side of the stick. The T430's board is fixed to the bracket, so the module is one rigid piece, about 29 × 31 mm. It sits square to the case with the board toward the thumb keys. In the model it clears the case floor by 2 mm, the switches above by 2.3 mm and the encoder by 3.9 mm (1.3 mm on the right half). The battery's JST leads pass its back corner, so keep them flat.
-- The stem extension (`TrackpointExtension`) has three parts: a 5 mm sleeve over the 2.2 mm square stick, a 3.0 mm shaft with a 0.6 mm fillet at its foot, through the 4.5 mm plate hole (0.75 mm clearance all round), and a 2.2 mm square pin for the T430 cap. It runs from z -3.7 to 11 and follows `TPM_PostH` and `TPM_CapTop`. A 3 mm steel rod with printed or brass end pieces will be stiffer than a printed shaft.
+- The stem extension (`TrackpointExtension`) has three parts: a 5 mm sleeve over the 2.2 mm square stick, a 3.0 mm shaft with a 0.6 mm fillet at its foot, through the 6 mm plate hole (1.5 mm clearance all round), and a 2.2 mm square pin for the T430 cap. It runs from z -3.7 to 11 and follows `TPM_PostH` and `TPM_CapTop`. A 3 mm steel rod with printed or brass end pieces will be stiffer than a printed shaft.
 - The sleeve's 2.3 mm square hole leaves 0.87 mm of wall at the corners, and the top of the sleeve is 0.7 mm thick. It clears the plate by 0.6 mm and the switches by 1.5 mm.
-- The sleeve is too wide for the plate hole. Push the extension onto the stick before you fit the plate, then add the cap from above.
+- In a plate before revision 8 the sleeve is too wide for the hole. Push the extension onto the stick before you fit the plate, then add the cap from above.
 - The cap top is at z 12, about 1 mm above the highest point of the home-row keycaps. The four keycaps around it (F, G, V, B) need their corners cut back to the red keep-out cylinder (radius 4.75 mm). Print them from `stl/keycaps/`. In the FreeCAD files they're still shown uncut, so the cap overlaps them there.
 
 ![Trackpoint cap between the four keycaps](images/render_trackpoint_closeup.png)
@@ -181,7 +187,7 @@ Everything sits in the **Components** group. Each part is placed where it goes i
   - Thumbs: Saddle in KLP's Choc size (17.5 × 16.5 mm). Two 18 mm caps would overlap by up to 1.5 mm at the thumb keys. The Choc-size ones clear each other by 0.2 mm.
 - **nice!nano**: components facing up and USB-C toward the back wall. Its underside is 2 mm above the plate, on the plastic of its pin headers, which plug into low-profile sockets in the plate recesses.
 - **nice!view**: header in the plate slot, with the display over the nano. It clears the nano by 0.5 mm, and its top is at z 10.3, 2.3 mm above the case walls. Its header sits 1.1 mm proud of a 5 mm socket, so support it there with a 1.1 mm spacer or use a taller socket.
-- **EC11 encoder**: bushing up through the 7.4 mm hole, with its frame against the plate underside. The model has a 15 mm shaft.
+- **EC11 encoder**: screwed up into the 6.6 mm hole from below, before it is wired and before the plate goes into the case, then held with its nut. Its frame ends against the plate's underside. In the PCB version the bushing goes straight up through a 7.4 mm hole. The model has a 15 mm shaft.
 - **Battery**: a 755060 cell in the floor pocket, with its leads through the wall notch.
 - **JST connector**: a basic JST PH 2-pin pair in the holder, sized to its 5.85 mm and 4.85 mm slots.
 - **5-way switch**: modelled on the measured one, with a 10 × 10.5 × 2.35 mm body and a 6.4 mm stick, in the clip-on cap.
@@ -249,7 +255,13 @@ Two overlaps in the model aren't real:
 
 - Made the first 5-way mount clip together, so it needed no glue. Plate revision 7 has replaced it. The base hooks under the plate at its tail and snaps in with two legs. The bezel has a post on its bottom edge that hooks through the base, and one wide clip on its top edge that snaps over the top of the base. That holds the switch between them and leaves both sides open for its pads. `cad/scripts/add_fiveway_clips.py` made it.
 
-- Gave the plates a smaller 5-way holder, and widened the encoder and trackpoint holes (revision 7, see [Three versions](#three-versions)). Gave the cases encoder wells, a flat underside, push holes and a channel for the battery's leads (revision 6).
+- Gave the plates a smaller 5-way holder, and widened the encoder and trackpoint holes (revision 7, see [Three versions](#three-versions)). Gave the cases encoder wells, push holes and a channel for the battery's leads (revision 6).
+
+- Brought back the two cutouts for the tenting legs under the cases (case revision 7). Revision 3 had shortened them and revision 6 had filled them in by mistake. `cad/scripts/restore_leg_cutouts.py` made the change.
+
+- After the owner tried printed parts: a 6 mm trackpoint hole, an encoder hole that the bushing cuts its thread into, thicker and longer clips on the 5-way cap, more room for the two bezel tongues near the encoder, and a support block under the encoder that is 0.3 mm higher (revision 8). `cad/scripts/revise_rev8.py` made the changes.
+
+- Put the slot for the microcontroller's middle pins back where the owner had it, in all the plates. It had been moved by mistake on 21 December. `cad/scripts/restore_middle_pin_slot.py` made the change, and circuit board revision 5 follows it.
 
 ## Still to check
 

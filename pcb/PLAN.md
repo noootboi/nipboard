@@ -2,7 +2,7 @@
 
 One circuit board that replaces the hand wiring in both halves. Use it one way up for the left half, and turn it over for the right. The pins and connections are those in [`WIRING.md`](../WIRING.md), so the firmware doesn't change.
 
-**Status:** drawn, routed and checked on the computer. Nothing has been ordered, and nothing has been tried on real parts. Read [Not checked on real parts](#not-checked-on-real-parts) before ordering.
+**Status:** revision 5, drawn, routed and checked on the computer. It differs from revision 4 only in J1, the three holes for the middle pads' wires, and the tracks round it. Nothing has been ordered, and nothing has been tried on real parts. Read [Not checked on real parts](#not-checked-on-real-parts) before ordering.
 
 Order **two boards, 1.2 mm thick**, two layers. The thickness matters: with 1.6 mm the hot-swap sockets would touch the battery.
 
@@ -111,11 +111,11 @@ The model counts rows from the bottom and the wiring counts from the top. The po
 
 The power switch (S1) and reset button (S2) are on the board, on its underside at the edge, worked through the case wall. The power switch is on the inner side, where the wall is 2 mm thin: its handle sits in a slot with a recess outside it. The reset button is on the back wall, pressed with a pin through a 1.6 mm hole. The case has a support under the board beside each: two posts for the power switch, as the encoder comes up 2 mm behind it, and a block behind the reset button that takes the push of the pin. The battery's lead is soldered to J6; a JST PH socket on the board has no room underneath.
 
-**The case for this board is `stl/nipboard_left_case_for_pcb.stl` (revision 6), and the same with `right`.** Revision 4 fits the board too, but its floor has no room for the encoder's legs. In older cases three small ledges on the left stand where the board now has its straight edge, so the board doesn't fit them. From revision 4 on, those ledges end under the board, so the board rests on them and backs the plate. The plate is a friction fit, held by the print's tolerance and layer lines. Measure the battery before printing: the pocket is for a 755060 cell, with no room for swelling. The models are `cad/nipboard_left_pcb.FCStd` and `cad/nipboard_right_pcb.FCStd`. `cad/scripts/revise_encoder_wells.py`, `revise_case_rev6.py` and `revise_plate_rev7.py` made them from revision 4. The plates in `stl/` fit the case. The handle ends about level with the bottom of its recess, so move it with a fingernail or a pen tip.
+**The case for this board is `stl/nipboard_left_case_for_pcb.stl` (revision 8), and the same with `right`.** Revision 4 fits the board too, but its floor has no room for the encoder's legs. In older cases three small ledges on the left stand where the board now has its straight edge, so the board doesn't fit them. From revision 4 on, those ledges end under the board, so the board rests on them and backs the plate. The plate is a friction fit, held by the print's tolerance and layer lines. Measure the battery before printing: the pocket is for a 755060 cell, with no room for swelling. The models are `cad/nipboard_left_pcb.FCStd` and `cad/nipboard_right_pcb.FCStd`. `cad/scripts/revise_encoder_wells.py`, `revise_case_rev6.py`, `revise_plate_rev7.py`, `restore_leg_cutouts.py` and `revise_rev8.py` made them from revision 4. The plate for it is `stl/nipboard_left_plate_for_pcb.stl`: the others have a smaller encoder hole, and the encoder can't be screwed into that with the board on. The handle ends about level with the bottom of its recess, so move it with a fingernail or a pen tip.
 
 ## Checks
 
-Run these after any change. All of them passed on 23 December 2026, on the revision 4 board with the revision 4 case. `check_fit.py`, `check_case.py` and `check_3d.py` passed again on 24 December with the revision 6 case, and on 26 December with plate revision 7 in it. Two project rules are in `board/nipboard.kicad_dru`: the ground pads of J3 and J4 may join the ground pour with one spoke instead of two, and the pours stay 0.35 mm from the edge.
+Run these after any change. All of them passed on 23 December 2026, on the revision 4 board with the revision 4 case. `check_fit.py`, `check_case.py` and `check_3d.py` passed again on 24 December with the revision 6 case, and on 26 December with plate revision 7 in it. All of them passed on 28 December, on the revision 5 board with plate and case revision 8. Two project rules are in `board/nipboard.kicad_dru`: the ground pads of J3 and J4 may join the ground pour with one spoke instead of two, and the pours stay 0.35 mm from the edge.
 
 | Script in `scripts/` | What it proves |
 | --- | --- |
@@ -128,7 +128,7 @@ Run these after any change. All of them passed on 23 December 2026, on the revis
 | `check_power.py` | The narrowest copper and the resistance from the battery to the controller, the vias that join the ground pours and carry each half's ground, the room round the aerial, and the gap from battery vias to other nets' solder pads. |
 | `check_order.py` | The order files are the board: it draws all nine Gerber files again, labels and paste included, and compares every hole. |
 | `check_3d.py` | A 3D model of the bare board doesn't cut into anything in either CAD half. |
-| `add_sockets.py` | Puts a simple model of the 20 hot-swap sockets into a copy of a CAD half, and checks that none touches anything. The revision 4 models already hold the board, its copper and the sockets. |
+| `add_sockets.py` | Puts a simple model of the 20 hot-swap sockets into a copy of a CAD half, and checks that none touches anything. The revision 4 models already hold the board, its copper and the sockets, and `cad/` has them with the revision 5 board. |
 
 ## Not checked on real parts
 
@@ -137,7 +137,7 @@ Run these after any change. All of them passed on 23 December 2026, on the revis
 - **Trimmed pads:** the pad for contact 1 loses a corner to the mirrored hole on all 20 keys, and one pad is 0.65 mm narrower on column 0. They should solder well, but the joints are smaller than Kailh recommends.
 - **What holds the board up:** the sockets grip the switch pins, and the nice!nano's sockets are soldered through the plate. There are no screws: the plate's screw holes were removed on 21 December 2026.
 - **J3 and J4:** their 2.95 mm height, the plug's length (there is 4 mm free in front of each) and which end is pin 1 weren't confirmed from JST's drawing. The pads follow KiCad's footprint. Check each cable wire against the printed names.
-- **Antenna:** poured ground is kept 4 mm away from the nice!nano's aerial on every side, but 90 mm of thin track and 8 vias for the last pins run under it, the same as on revision 3. Bluetooth range is untested.
+- **Antenna:** poured ground is kept 4 mm away from the nice!nano's aerial on every side, but 68 mm of thin track and 6 vias for the last pins run under it, and since revision 5 also J1 and its three wires, because the slot is there. Bluetooth range is untested.
 - **Power tracks:** 0.5 mm wide where there is room, and 0.25 mm in the narrowest places. From the battery lead to the controller that is 0.20 ohm on the left half and 0.22 on the right, so about 65 mV is lost at 0.3 A, the power switch's limit.
 - **nice!view and clone boards:** pin order is for genuine ones. Check yours.
 - **The battery goes into RAW,** which is the same as B+ on a genuine nice!nano, [says its maker](https://nicekeyboards.com/docs/nice-nano/getting-started/). Clones can differ, so do both tests in step 4 of the build.
@@ -157,6 +157,6 @@ Work continues with the default until you answer.
 ## Files
 
 - `board/`: the KiCad 9 project. `lib/` holds its symbols and footprints.
-- `positions_left.json`, `positions_right.json`: positions measured from the revision 4 CAD models. Made by `scripts/extract_positions.py`. The board was designed from them, so they still hold the old 5-way holder's clips, which `check_fit.py` and `check_outline.py` keep clear of. Plate revision 7 has nothing in the board's space there.
+- `positions_left.json`, `positions_right.json`: positions measured from the revision 4 CAD models, with the middle-pin slot put back on 28 December 2026. Made by `scripts/extract_positions.py`. The board was designed from them, so they still hold the old 5-way holder's clips, which `check_fit.py` and `check_outline.py` keep clear of. Plate revision 7 has nothing in the board's space there.
 - `space_below.json`: the free height under the board, the worse of the two halves. Made by `scripts/survey_below.py`.
-- `scripts/make_schematic.py`, then `make_board.py`, then `route.py`: write the schematic, place the parts and lay the tracks. `outline.py` holds the shape of the edge, and `routes.json` the tracks. If a part or the edge moves, `route.py` takes away the tracks that no longer fit and finds new ways for them with `connect.py`. Change the scripts, not the files they write. `make_board.py` deletes all tracks.
+- `scripts/make_schematic.py`, then `make_board.py`, then `route.py`: write the schematic, place the parts and lay the tracks. `outline.py` holds the shape of the edge, and `routes.json` the tracks. `reroute.py` is for when a part moves into a place too crowded for `route.py`: it moves signal tracks out of the way and writes `routes.json`. If a part or the edge moves, `route.py` takes away the tracks that no longer fit and finds new ways for them with `connect.py`. Change the scripts, not the files they write. `make_board.py` deletes all tracks.
